@@ -1003,7 +1003,7 @@ function noteText(k) {
   if (k === 'query') return clean(S.text).trim();
   if (k === 'look') { const d = document.createElement('div'); d.innerHTML = lookHTML(); d.querySelectorAll('.mini').forEach(m => m.remove());
     const say = d.textContent.replace(/\s+/g, ' ').trim();
-    if (look[0] === '@') { const b = look.slice(1); return say + '\n' + plain(ask(db, `SELECT * FROM buildings WHERE name = '${b}'`)) + (b === 'Storehouse' ? '\n' + plain(ask(db, 'SELECT * FROM stores')) : ''); }
+    if (look[0] === '@') { const b = look.slice(1); return `The ${b} is a row in the buildings table:\n` + plain(ask(db, `SELECT * FROM buildings WHERE name = '${b}'`)) + (b === 'Storehouse' ? "\nWhat's inside it is the stores table:\n" + plain(ask(db, 'SELECT * FROM stores')) : ''); }
     return say + '\n' + plain(ask(db, `SELECT * FROM villagers WHERE name = '${look}'`)); }
   if (k === 'rows') return ran + '\n' + plain(rows);
   return '';
