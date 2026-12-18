@@ -10,14 +10,6 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}butto
 header{display:flex;align-items:center;justify-content:space-between;padding:8px 0}header h1{font-size:19px;margin:0}
 .plain{background:#fff;border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:8px 14px}
 .main{background:var(--go);color:#fff;border:0;border-radius:10px;min-height:48px;padding:10px 22px;font-weight:650}
-#island{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(5,54px);background:var(--sea);border-radius:12px;overflow:hidden;gap:1px}
-#island i{font:11px/1 system-ui;color:#3b3a22;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px}
-.tg{background:#a5cc7e}.ts{background:#eeddaa}.tf{background:#eba768}.th{background:#cfa77b}.tw{background:transparent}
-.v{position:relative;z-index:1;background:none;border:0;padding:3px 0;margin:0 -8px;display:flex;flex-direction:column;align-items:center;font-size:11.5px;line-height:1.15;border-radius:9px}
-.v b{width:25px;height:25px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;font-size:13px}
-.v.on b{background:var(--lamp);box-shadow:0 0 0 4px #ffd35c99}.v span{font-weight:650}
-.v u{width:34px;height:5px;background:#fff;border:1px solid var(--ink);border-radius:3px;overflow:hidden;display:block}.v s{display:block;height:100%;background:#c2502c;transition:width .9s}
-.v em{position:absolute;top:-13px;background:#fff;border:1.5px solid var(--ink);border-radius:8px;padding:2px 6px;font-style:normal;font-weight:650;white-space:nowrap;z-index:3}
 #look{margin:6px 0 0;min-height:2.9em}.small,#look,#tip{font-size:14.5px;color:var(--soft)}
 body.typing #scene{display:none}
 #kind{font-weight:700;color:var(--go);margin:10px 0 2px}#ask{margin:0 0 12px}
@@ -38,7 +30,30 @@ pre{white-space:pre-wrap;font-size:14px;margin:0 0 12px;overflow-wrap:anywhere}c
 .scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:10px;background:#fff}table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #dde9e7;white-space:nowrap}th{background:#e4f0ee}tr:last-child td{border:0}.n{text-align:right;font-variant-numeric:tabular-nums}td i{color:var(--soft)}
 #build{display:contents}#pieces{position:sticky;top:0;z-index:5}#palette .swipe{flex-wrap:nowrap;overflow-x:auto;margin-right:-14px;padding:0 14px 6px 0}.swipe .chip{flex:none}#moveon{margin-bottom:22px}main>div>details{margin-top:18px}#keys button{white-space:nowrap}
 footer{border-top:1.5px solid var(--line);margin-top:28px;padding-top:12px}#loading{padding:40px 0}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+#island{position:relative;display:block;background:#5fb4c9;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 2px #ffffff55,0 6px 18px #17323a22}
+#island>svg{position:absolute;inset:0;width:100%;height:100%}
+#island .wave{animation:wave 4s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:translateX(0);opacity:.2}50%{transform:translateX(6px);opacity:.9}}
+#island .flame{transform-origin:0 2px;animation:flick .5s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scale(1,1)}to{transform:scale(.88,1.12)}}
+#island .glow{animation:glow 1.6s ease-in-out infinite alternate}@keyframes glow{to{opacity:.5;transform:scale(1.25)}}
+.v{position:absolute;z-index:1;transform:translate(-50%,-72%);background:none;border:0;padding:0;margin:0;display:flex;flex-direction:column;align-items:center;font-size:11px;line-height:1.1;width:58px}
+.v i{display:block;width:40px;height:51px;animation:bob 2.6s ease-in-out infinite;animation-delay:inherit;transform-origin:50% 92%}
+.v i svg{width:100%;height:100%;overflow:visible}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-1.5px) scale(1.03,.97)}}
+.v span{font-weight:700;background:#fffffff0;border-radius:8px;padding:1px 6px;margin-top:-3px;box-shadow:0 1px 0 #17323a33;color:var(--ink)}
+.v u{width:30px;height:5px;background:#fff;border:1px solid var(--ink);border-radius:3px;overflow:hidden;display:block;margin-top:2px}
+.v s{display:block;height:100%;background:#e0613a;transition:width .9s}
+.v.on i{filter:drop-shadow(0 0 5px #ffd35c) drop-shadow(0 0 3px #ffd35c);animation:hop .6s ease-in-out 3}
+.v.on span{background:var(--lamp)}
+.v.on,.v.sel{z-index:2}
+.v.sel span{background:var(--ink);color:#fff}
+@keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-8px)}}
+.v em{position:absolute;top:-4px;background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:2px 7px;font-style:normal;font-weight:700;white-space:nowrap;z-index:3;animation:pop .35s ease-out,fade .6s ease-in 3.2s forwards}
+@keyframes fade{to{opacity:0;transform:translateY(-6px)}}
+.v em::after{content:"";position:absolute;left:50%;bottom:-5px;width:7px;height:7px;background:#fff;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:translateX(-50%) rotate(45deg)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style></head><body><main>
 <p id="loading">Opening the island…</p>
 <div id="game" hidden>
@@ -575,8 +590,6 @@ INSERT INTO buildings VALUES (1,'Campfire','fire',1),(2,'Storehouse','storage',1
 const HIDDEN = SCHEMA + `INSERT INTO villagers VALUES (1,'Ash','farmer',51,39),(2,'Bryn','fisher',50,40),(3,'Cole','fisher',49,41),(4,'Dot',NULL,90,5),(5,'Elm','elder',5,95),(6,'Fig','builder',100,70),(7,'Gale','gatherer',30,12);
 INSERT INTO stores VALUES (1,'rope',3),(2,'fish',70);
 INSERT INTO buildings VALUES (1,'Hearth','fire',1),(2,'Shed','storage',1),(3,'Dock',NULL,2);`;
-const SPOTS = {Drift:[0,2],Marigold:[5,1],Towers:[3,3],Onion:[2,1],Habit:[2,2],Boogaloo:[4,2]};
-const MAP = ['~~gggg~~','~ggggggs','sggfgggs','~gggghg~','~~ssss~~']; // ~ sea, s sand, g grass, f fire, h storehouse
 
 /* ===== SAVE ===== */
 const KEY = 'sqlIslandVillage.prototype2';
@@ -740,13 +753,78 @@ function nextDay() {
 function hint() { const t = task(); if (!t) return; $('sql').blur(); hints++; if (hints > 1) { setText(t.ref); msg = {say:'Here is one that works. Read it through, then tap Run.'}; } else msg = {say:t.hint}; rows = null; save(); draw(); }
 
 /* ===== DRAWING ===== */
+const HEX = 26, HW = HEX * Math.sqrt(3), ROWH = HEX * 1.5, PADX = 10, PADY = 34;
+// ~ sea, s sand, g grass, t tree, f campfire, h storehouse, p farm plot, b bush, r rock, d dock (over water)
+const MAP = [
+  '~~sss~~~',
+  '~sgtgps~',
+  'ssggfggs',
+  '~shgbggs',
+  '~sgggrsd',
+  '~~sss~~~'];
+const SPOTS = {Onion:[1,2], Marigold:[4,1], Habit:[3,2], Boogaloo:[6,2], Towers:[3,4], Drift:[6,4]};
+const LOOKS = { // body colour, accessory
+  Drift:['#5aa9d6','cap'], Marigold:['#f0a24b','straw'], Towers:['#e86f5a','helmet'],
+  Onion:['#b48ad8','leaf'], Habit:['#8fbf86','beard'], Boogaloo:['#ff8fb1','sprout']};
+const hc = (c, r) => [PADX + HW * (c + 0.5 + 0.5 * (r & 1)), PADY + HEX + ROWH * r];
+const hexPts = (x, y, s = HEX) => [0,1,2,3,4,5].map(i => { const a = Math.PI / 180 * (60 * i - 30); return (x + s * Math.cos(a)).toFixed(1) + ',' + (y + s * Math.sin(a)).toFixed(1); }).join(' ');
+const ISLAND_W = PADX * 2 + HW * (MAP[0].length + 0.5), ISLAND_H = PADY + HEX * 2 + ROWH * (MAP.length - 1) + 16;
+const PROPS = {
+  t: `<ellipse cx="2" cy="6" rx="12" ry="4" fill="#0002"/><rect x="-2.5" y="-6" width="5" height="12" rx="2" fill="#8a5a3b"/><circle cx="0" cy="-14" r="11" fill="#4f9a4f"/><circle cx="-6" cy="-10" r="7" fill="#5fae5a"/><circle cx="5" cy="-19" r="6" fill="#74c06a"/>`,
+  b: `<ellipse cx="1" cy="4" rx="12" ry="3.5" fill="#0002"/><circle cx="-6" cy="0" r="6" fill="#5fae5a"/><circle cx="5" cy="-1" r="7" fill="#4f9a4f"/><circle cx="0" cy="-5" r="6" fill="#74c06a"/><circle cx="-2" cy="-6" r="1.6" fill="#ff8fb1"/><circle cx="6" cy="-3" r="1.6" fill="#fff4a8"/>`,
+  r: `<ellipse cx="1" cy="4" rx="11" ry="3" fill="#0002"/><path d="M-10 4 Q-9 -6 -2 -8 Q7 -9 10 3 Z" fill="#a9b2b0"/><path d="M-4 -6 Q2 -9 6 -4" stroke="#cfd6d4" stroke-width="2" fill="none"/>`,
+  f: `<ellipse cx="0" cy="5" rx="14" ry="4.5" fill="#0002"/><circle r="12" cy="1" fill="#ffd35c" opacity=".25" class="glow"/><rect x="-11" y="1" width="22" height="5" rx="2.5" fill="#8a5a3b" transform="rotate(14)"/><rect x="-11" y="1" width="22" height="5" rx="2.5" fill="#a06a45" transform="rotate(-14)"/><g class="flame"><path d="M0 -16 C7 -8 8 -2 0 3 C-8 -2 -7 -8 0 -16Z" fill="#ff8a3d"/><path d="M0 -9 C4 -4 4 -1 0 2 C-4 -1 -4 -4 0 -9Z" fill="#ffd35c"/></g>`,
+  h: `<ellipse cx="1" cy="6" rx="17" ry="4.5" fill="#0002"/><rect x="-13" y="-10" width="26" height="16" rx="2" fill="#d9a46b"/><path d="M-17 -9 L0 -22 L17 -9 Z" fill="#b5533c"/><path d="M-17 -9 L0 -22 L17 -9" stroke="#8e3f2d" stroke-width="2" fill="none" stroke-linejoin="round"/><rect x="-4" y="-4" width="8" height="10" rx="1.5" fill="#7a4a2e"/><path d="M-13 -3 H-6 M6 -3 H13" stroke="#b98754" stroke-width="1.5"/>`,
+  p: `<g transform="scale(1,.62)"><rect x="-15" y="-15" width="30" height="30" rx="4" fill="#9b6b45" transform="rotate(45)"/></g><path d="M-10 -1 L10 -1 M-6 -6 L6 -6 M-6 4 L6 4" stroke="#7e5434" stroke-width="2.4" stroke-linecap="round"/><g fill="#6fbf5a"><circle cx="-7" cy="-3" r="2.4"/><circle cx="0" cy="-3" r="2.4"/><circle cx="7" cy="-3" r="2.4"/><circle cx="-3" cy="2" r="2.4"/><circle cx="4" cy="2" r="2.4"/></g>`,
+  d: `<g><rect x="-16" y="-8" width="30" height="13" rx="2" fill="#b98754"/><path d="M-10 -8 V5 M-4 -8 V5 M2 -8 V5 M8 -8 V5" stroke="#946a40" stroke-width="1.4"/><rect x="-15" y="5" width="3" height="7" fill="#7a5532"/><rect x="10" y="5" width="3" height="7" fill="#7a5532"/></g><path d="M18 2 q8 -10 16 0 z" fill="#e8f2f0" stroke="#7a5532" stroke-width="1.2"/>`};
+function islandSVG() {
+  let shallow = '', tiles = '', props = '';
+  const land = c => c !== '~' && c !== 'd';
+  MAP.forEach((row, r) => [...row].forEach((c, k) => {
+    const [x, y] = hc(k, r);
+    if (land(c)) shallow += `<polygon points="${hexPts(x, y + 4, HEX * 1.32)}"/>`;
+  }));
+  MAP.forEach((row, r) => [...row].forEach((c, k) => {
+    const [x, y] = hc(k, r);
+    if (land(c)) {
+      const sand = c === 's', alt = (k * 7 + r * 3) % 3 === 0;
+      const top = sand ? (alt ? '#f4e2b0' : '#efd9a2') : (alt ? '#a8d67f' : '#9acd74');
+      const side = sand ? '#d2b077' : '#6f9e4f', dirt = sand ? '#c29d63' : '#8a6a48';
+      tiles += `<polygon points="${hexPts(x, y + 9)}" fill="${dirt}"/><polygon points="${hexPts(x, y + 5)}" fill="${side}"/><polygon points="${hexPts(x, y)}" fill="${top}" stroke="${sand ? '#e3c98d' : '#8cc066'}" stroke-width="1.2"/>`;
+      if (c === 'g' && (k + r) % 2 === 0) tiles += `<g fill="#7fb85d"><path d="M${x - 9} ${y + 6} l2 -5 l2 5z"/><path d="M${x + 7} ${y - 7} l2 -5 l2 5z"/></g>`;
+      if (c === 'g' && (k * r) % 4 === 1) tiles += `<circle cx="${x + 10}" cy="${y + 6}" r="2" fill="#fff"/><circle cx="${x + 10}" cy="${y + 6}" r=".9" fill="#ffd35c"/>`;
+    }
+    if (PROPS[c]) props += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${PROPS[c]}</g>`;
+  }));
+  const waves = [[40, 22], [300, 16], [30, 230], [330, 205], [180, 258]].map(([x, y], i) => `<path class="wave" style="animation-delay:${-i * 1.3}s" d="M${x} ${y} q5 -4 10 0 t10 0" />`).join('');
+  return `<svg viewBox="0 0 ${ISLAND_W.toFixed(0)} ${ISLAND_H.toFixed(0)}" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+<defs><radialGradient id="sea" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#9fdbe2"/><stop offset="1" stop-color="#5fb4c9"/></radialGradient></defs>
+<rect width="100%" height="100%" fill="url(#sea)"/><g fill="none" stroke="#e6f7f7" stroke-width="2" stroke-linecap="round" opacity=".7">${waves}</g>
+<g fill="#bfeae9" opacity=".75">${shallow}</g>${tiles}${props}</svg>`;
+}
+function folkSVG(n, small) {
+  const [col, acc] = LOOKS[n], S = small ? .82 : 1;
+  const hat = {
+    cap: `<path d="M-10 -21 Q0 -32 10 -21 Z" fill="#2f6d97"/><rect x="2" y="-23" width="12" height="3.5" rx="1.7" fill="#2f6d97"/>`,
+    straw: `<ellipse cx="0" cy="-21" rx="15" ry="3.6" fill="#f3d77a"/><path d="M-8 -21 Q0 -33 8 -21 Z" fill="#f3d77a"/><rect x="-8" y="-24" width="16" height="2.6" fill="#d9534f"/>`,
+    helmet: `<path d="M-11 -20 Q0 -35 11 -20 Z" fill="#ffd35c"/><rect x="-13" y="-21.5" width="26" height="3.5" rx="1.7" fill="#f0b92e"/>`,
+    leaf: `<path d="M0 -24 Q-12 -34 -4 -40 Q4 -32 0 -24Z" fill="#5fae5a"/><path d="M0 -24 Q10 -32 14 -27 Q8 -21 0 -24Z" fill="#74c06a"/>`,
+    beard: `<path d="M-8 -5 Q0 6 8 -5 Q4 -2 0 -3 Q-4 -2 -8 -5Z" fill="#fff"/><path d="M-9 -21 Q0 -27 9 -21" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="12" y="-22" width="2.6" height="24" rx="1.3" fill="#8a5a3b"/><circle cx="13.3" cy="-23" r="3" fill="#5fae5a"/>`,
+    sprout: `<path d="M0 -21 V-28" stroke="#4f9a4f" stroke-width="2"/><path d="M0 -28 Q-9 -33 -9 -27 Q-4 -24 0 -28Z" fill="#74c06a"/><path d="M0 -28 Q9 -35 10 -28 Q5 -24 0 -28Z" fill="#5fae5a"/>`}[acc];
+  return `<svg viewBox="-18 -42 36 46" aria-hidden="true"><g transform="scale(${S})"><ellipse cx="0" cy="1" rx="11" ry="3.5" fill="#0003"/>
+<path d="M-12 0 Q-13 -22 0 -23 Q13 -22 12 0 Z" fill="${col}"/><path d="M-12 0 Q-13 -22 0 -23 Q13 -22 12 0 Z" fill="none" stroke="#17323a" stroke-width="1.6"/>
+<circle cx="-4.5" cy="-12" r="1.9" fill="#17323a"/><circle cx="4.5" cy="-12" r="1.9" fill="#17323a"/><circle cx="-4" cy="-12.6" r=".6" fill="#fff"/><circle cx="5" cy="-12.6" r=".6" fill="#fff"/>
+<ellipse cx="-8" cy="-8" rx="2.4" ry="1.4" fill="#ff7a8a" opacity=".55"/><ellipse cx="8" cy="-8" rx="2.4" ry="1.4" fill="#ff7a8a" opacity=".55"/><path d="M-2 -8 Q0 -6 2 -8" stroke="#17323a" stroke-width="1.2" fill="none" stroke-linecap="round"/>${hat}</g></svg>`;
+}
 function drawIsland() {
-  const v = ask(db, 'SELECT name, hunger, energy FROM villagers').rows; let h = '';
-  MAP.forEach((r, y) => [...r].forEach((c, x) => { h += `<i class="t${c === '~' ? 'w' : c}" style="grid-area:${y + 1}/${x + 1}">${c === 'f' ? 'fire' : c === 'h' ? 'stores' : ''}</i>`; }));
-  v.forEach(([n, hu]) => { const [x, y] = SPOTS[n]; h += `<button class="v${picked.includes(n) ? ' on' : ''}" data-look="${n}" style="grid-area:${y + 1}/${x + 1 + (x < 1 ? 1 : 0)}" aria-label="${n}, hunger ${hu}">${thanks && picked.includes(n) ? `<em>${thanks}</em>` : ''}<b>${n[0]}</b><span>${n}</span><u><s style="width:${hu}%"></s></u></button>`; });
+  const v = ask(db, 'SELECT name, hunger, energy FROM villagers').rows; let h = islandSVG();
+  v.forEach(([n, hu], i) => { const [k, r] = SPOTS[n] || [3, 3], [x, y] = hc(k, r);
+    h += `<button class="v${picked.includes(n) ? ' on' : ''}${look === n ? ' sel' : ''}" data-look="${n}" style="left:${(x / ISLAND_W * 100).toFixed(2)}%;top:${(y / ISLAND_H * 100).toFixed(2)}%;animation-delay:${-i * .37}s" aria-label="${n}, hunger ${hu}">${thanks && picked.includes(n) ? `<em>${thanks}</em>` : ''}<i>${folkSVG(n, n === 'Boogaloo')}</i><span>${n}</span><u><s style="width:${hu}%"></s></u></button>`; });
+  $('island').style.aspectRatio = `${ISLAND_W.toFixed(0)} / ${ISLAND_H.toFixed(0)}`;
   $('island').innerHTML = h;
   $('look').textContent = look ? `${look}. ${FOLK[look]}` : 'The bar under each name is hunger. Tap someone to meet them.';
 }
+
 const chip = (s, cls = '') => `<button class="chip ${cls}" data-add="${esc(s)}">${esc(s)}</button>`;
 function drawDoor() {
   const type = S.door === 'type'; $('door').hidden = !S.door || S.passed; $('choose').hidden = !!S.door;
