@@ -112,13 +112,22 @@ body.notes-open #toast{bottom:calc(62vh + 12px)}
  #notes{position:sticky;top:0;height:100vh;transform:none;border:0;border-left:2px solid var(--line);border-radius:0;box-shadow:none;transition:none;padding:12px 0 16px 20px;background:var(--paper)}
  #notesBtn,.nclose{display:none}#toast{bottom:24px}
 }
+#trace{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}#trace:empty{display:none}
+#trace li{font-size:14.5px;color:var(--soft);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;animation:pop .3s ease-out}
+#trace li code{font-size:13.5px;font-weight:700;color:var(--kw);background:#f6eef4;border-radius:5px;padding:1px 5px;margin-right:4px}
+#trace li.now{border-color:var(--go)}
+#island .sign rect{transition:fill .3s}#island .sign.lit rect:not([width="4"]){fill:#ffd35c}
+.v.scan i{animation:scan 1s ease-in-out infinite}@keyframes scan{50%{filter:drop-shadow(0 0 6px #fff)}}
+.v.out{opacity:.28;filter:grayscale(1);transition:opacity .35s,filter .35s}
+#skipPlace{margin-top:8px}
+#run:disabled{opacity:.6}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style></head><body><div class="wrap"><main>
 <p id="loading">Opening the island…</p>
 <div id="game" hidden>
 <div id="scene"><header><h1 id="day"></h1><span class="hbtns"><button class="plain" id="notesBtn" aria-expanded="false">Notes</button><button class="plain" id="next-day">Next day</button></span></header>
-<div id="island"></div><p id="look" aria-live="polite"></p></div>
-<div id="task"><div id="habit"></div><div><p id="kind"></p><p id="ask"></p></div><button class="noteit" data-note="ask">Note it</button></div>
+<div id="island"></div><ol id="trace" aria-live="polite"></ol><p id="look" aria-live="polite"></p></div>
+<div id="task"><div id="habit"></div><div><p id="kind"></p><p id="ask"></p><button class="plain" id="skipPlace" hidden>Start from the beginning</button></div><button class="noteit" data-note="ask">Note it</button></div>
 <div id="moveon" class="two"><button class="main" id="go">Move on</button><button class="plain" id="stay">Stay a while</button></div>
 <div id="answer" aria-live="polite"></div>
 <div id="choose"><p>How would you like to ask? You can switch any time.</p><div class="two"><button class="plain" id="cBuild">Build it from pieces</button><button class="plain" id="cType">Type it myself</button></div></div>
@@ -612,38 +621,55 @@ const FOLK = {
   Boogaloo: 'Child. Has been dancing since breakfast. No job yet.'
 };
 const DAY_DONE = "You've completed the day, would you like to move on?";
+// Each quest teaches one concept. How much of the query is filled in depends on how she has been doing
+// with that concept (S.m), not on the day: 0 = full worked example, 1 = last piece missing,
+// 2 = only the shape, 3 = blank. A clean solve removes one more piece; a struggle keeps the same amount.
 const TASKS = [
- {day:1, kind:'Watch one', start:'SELECT * FROM villagers', ref:'SELECT * FROM villagers', goal:'Show me the whole villagers table, every row and every column.',
-  ask:"Welcome ashore. I'm Habit, the elder. Everyone here is written down in a table called villagers. This query reads the whole table. First choose below how you'd like to ask. The query will be ready for you either way, so then just tap Run.",
+ {day:1, place:true, ref:"SELECT name, job FROM villagers WHERE energy > 50",
+  goal:"Welcome ashore. I'm Habit, the elder. Before we start: do you already know a little SQL? If so, show me the name and job of everyone with energy above 50, from the villagers table, and I'll skip what you know. If not, tap \"Start from the beginning\". Either way is perfect.",
+  ok:"You know this already. I'll skip the examples and go straight to the requests. I've set my help to Hints only. You can change that at the bottom of the page.",
+  hint:'You need SELECT with two columns, FROM villagers, and WHERE energy > 50.'},
+ {day:1, concept:'select', ref:'SELECT * FROM villagers',
+  teach:"Everyone here is written down in a table called villagers. This query reads the whole table. First choose below how you'd like to ask. The query will be ready for you either way, so then just tap Run.",
+  goal:'Everyone here is written down in a table called villagers. Show me the whole table, every row and every column.',
   ok:"That's all six of us. Each row is one villager. Each column is one thing we know about them. Boogaloo's job says NULL, which means nothing is written there.",
-  hint:'It is ready to go. Just tap Run.'},
- {day:1, kind:'Finish one', start:'SELECT name, ___ FROM villagers', ref:'SELECT name, job FROM villagers', goal:'Show me each name and job, and nothing else.',
-  ask:'The * meant "every column". You can name the columns you want instead. Fill the gap so I see each name and job.',
+  hint:'* means every column. Ask for it from the villagers table.'},
+ {day:1, concept:'select', ref:'SELECT name, job FROM villagers',
+  teach:'The * meant "every column". You can name the columns you want instead. This one asks for each name and job. Tap Run.',
+  goal:'The * meant "every column". You can name the columns you want instead. Show me each name and job, and nothing else.',
   ok:'Names and jobs, nothing extra. You choose the columns after SELECT, with a comma between them.',
-  hint:'The missing piece is the name of the column that holds their jobs.'},
- {day:1, kind:'Write one', start:'', ref:'SELECT name, hunger FROM villagers',
-  ask:"Supper is coming. Show me everyone's name and hunger, and nothing else. Hunger runs from 0 (full) to 100 (very hungry).",
-  ok:'Now I can see who to worry about. You wrote that from nothing.',
-  hint:'Same shape as the last one: SELECT, two columns with a comma, FROM, then the table.'},
- {day:2, kind:'Watch one', start:"SELECT * FROM villagers WHERE job = 'fisher'", ref:"SELECT * FROM villagers WHERE job = 'fisher'", goal:'Show me everything about the villagers whose job is fisher, and no one else.',
-  ask:"Good morning. Today we look for particular people. WHERE keeps only the rows that match. Words go in single quotes, spelled just as the table spells them. Tap Run.",
+  hint:'After SELECT, name the two columns with a comma between them: name and job.'},
+ {day:1, concept:'select', ref:'SELECT name, hunger FROM villagers',
+  teach:"Supper is coming. This one shows everyone's name and hunger. Hunger runs from 0 (full) to 100 (very hungry). Tap Run.",
+  goal:"Supper is coming. Show me everyone's name and hunger, and nothing else. Hunger runs from 0 (full) to 100 (very hungry).",
+  ok:'Now I can see who to worry about.',
+  hint:'Same shape as names and jobs: SELECT, two columns with a comma, FROM, then the table.'},
+ {day:2, concept:'where', ref:"SELECT * FROM villagers WHERE job = 'fisher'",
+  teach:"Good morning. Today we look for particular people. WHERE keeps only the rows that match. Words go in single quotes, spelled just as the table spells them. Tap Run.",
+  goal:"Good morning. Today we look for particular people. WHERE keeps only the rows that match, and words go in single quotes, spelled just as the table spells them. Show me everything about the villagers whose job is fisher.",
   ok:'Only Drift. The other rows are still in the table. WHERE just left them out of the answer.',
-  hint:'It is ready to go. Just tap Run.'},
- {day:2, kind:'Finish one', start:'SELECT name FROM villagers WHERE hunger > ___', ref:'SELECT name FROM villagers WHERE hunger > 50', who:'hunger', goal:'Find the names of everyone with hunger above 50, and the helpers will feed them.',
-  ask:'Anyone with hunger above 50 needs a meal. Whoever your query returns is who the helpers will feed.',
+  hint:"After WHERE comes the column, then =, then the word in single quotes: job = 'fisher'."},
+ {day:2, concept:'where', ref:'SELECT name FROM villagers WHERE hunger > 50', who:'hunger',
+  teach:'Anyone with hunger above 50 needs a meal. This query finds them, and whoever it returns is who the helpers will feed. Tap Run.',
+  goal:'Anyone with hunger above 50 needs a meal. Find their names. Whoever your query returns is who the helpers will feed.',
   ok:'The helpers went to exactly the people you found.',
-  hint:'The gap wants a number. Above 50 means > 50.',
+  hint:'Above 50 means > 50, after WHERE hunger.',
   then:["UPDATE villagers SET hunger = 10 WHERE hunger > 50","UPDATE stores SET amount = amount - 3 WHERE item = 'fish'"], thanks:'Thank you!'},
- {day:2, kind:'Write one', start:'', ref:'SELECT name FROM villagers WHERE energy < 40', who:'energy',
-  ask:'Some of us are worn out. Find everyone with energy below 40, and the helpers will bring them blankets.',
+ {day:2, concept:'where', ref:'SELECT name FROM villagers WHERE energy < 40', who:'energy',
+  teach:'Some of us are worn out. This finds everyone with energy below 40, and the helpers will bring them blankets. Tap Run.',
+  goal:'Some of us are worn out. Find the names of everyone with energy below 40, and the helpers will bring them blankets.',
   ok:'Blankets delivered. They will sleep well.',
-  hint:'Like the last one, but the column is energy, and "below" is <.',
+  hint:'Like the hungry ones, but the column is energy, and "below" is <.',
   then:["UPDATE villagers SET energy = 80 WHERE energy < 40","UPDATE stores SET amount = amount - 2 WHERE item = 'blankets'"], thanks:'So cozy!'},
- {day:2, kind:'From yesterday', start:'', ref:'SELECT * FROM stores',
-  ask:'One from yesterday, in a new place. The storehouse has its own table, called stores. Show me everything in it.',
+ {day:2, concept:'select', ref:'SELECT * FROM stores',
+  teach:'One from yesterday, in a new place. The storehouse has its own table, called stores. This reads all of it. Tap Run.',
+  goal:'One from yesterday, in a new place. The storehouse has its own table, called stores. Show me everything in it.',
   ok:'You opened a table you had never seen and read it. If you fed people and gave out blankets, the fish and blankets are lower now.',
   hint:'Your very first query read a whole table. Use the same shape with a different table name.'}
 ];
+const KINDS = ['Watch one', 'Finish one', 'Fill the shape', 'Write one'];
+const FADE_NOTE = ['', ' I wrote most of it. Fill the gap at the end.', ' I laid out the shape. Fill each gap.', ''];
+const HINT_STEPS = ['A nudge', 'A clue', 'The shape', 'Almost all of it', 'The whole answer'];
 /* ===== THE ISLAND'S DATA ===== */
 const SCHEMA = `CREATE TABLE villagers (id INTEGER PRIMARY KEY, name TEXT, job TEXT, hunger INTEGER, energy INTEGER);
 CREATE TABLE stores (id INTEGER PRIMARY KEY, item TEXT, amount INTEGER);
@@ -657,7 +683,7 @@ INSERT INTO stores VALUES (1,'rope',3),(2,'fish',70);
 INSERT INTO buildings VALUES (1,'Hearth','fire',1),(2,'Shed','storage',1),(3,'Dock',NULL,2);`;
 
 /* ===== SAVE ===== */
-const KEY = 'sqlIslandVillage.prototype2';
+const KEY = 'sqlIslandVillage.prototype3';
 let ran = '', SQL, db, hidden, S, msg = null, rows = null, picked = [], thanks = null, sel = null, cur = 0, hints = 0, look = null, canSave = true;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -665,7 +691,7 @@ function save() {
   S.db = btoa(String.fromCharCode(...db.export()));
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { canSave = false; }
 }
-function fresh() { db = new SQL.Database(); db.run(HOME); S = {day:1, done:[], door:null, text:TASKS[0].start, passed:false, rest:false, guide:'guided', fast:[]}; }
+function fresh() { db = new SQL.Database(); db.run(HOME); S = {day:1, done:[], door:null, text:'', passed:false, rest:false, guide:'guided', fast:[], m:{select:0, where:0}}; S.text = startOf(TASKS[0]); }
 function load() {
   hidden = new SQL.Database(); hidden.run(HIDDEN);
   let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { canSave = false; }
@@ -716,7 +742,7 @@ const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and 
 function judge(t, sql, res) { // '' means right; otherwise what the elder says
   const want = ask(db, t.ref);
   let other = null; try { other = ask(hidden, sql); } catch (e) {}
-  const lucky = 'Those are the right rows today. But your query points at these people in particular, so it would miss someone if the island changed. Can you describe what they have in common?';
+  const lucky = "Those are the right rows today, but your rule isn't quite the one I asked for, so on another day it could pick the wrong ones. Read the request once more and check your rule against it.";
   if (t.who) {
     const got = peopleIn(db, res), need = peopleIn(db, want);
     if (!got) return "I can't tell who these rows are. Ask for the name column, so the helpers know where to go.";
@@ -785,37 +811,108 @@ function quiet(sql, res) { // queries that run without complaint but probably do
   }
   return '';
 }
-function run() {
-  const sql = clean(S.text).trim(), t = task(); ran = sql; picked = []; thanks = null; rows = null; look = null;
+let busy = false, outs = [], trace = null;
+const pause = ms => new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
+function traceOf(sql) { // the clauses of a simple query, in the order the database really works through them
+  const t = tok(sql), U = t.map(x => x.toUpperCase()), f = U.indexOf('FROM'), w = U.indexOf('WHERE');
+  if (U[0] !== 'SELECT' || f < 0) return null;
+  return {cols: join(t.slice(1, f)), table: t[f + 1], where: w > 0 ? join(t.slice(w + 1)) : ''};
+}
+async function showRun(sql, res) { // let her watch the query work on the island before the answer appears
+  const tr = traceOf(sql); if (!tr) return;
+  const table = tr.table.toLowerCase(), steps = [];
+  scrollTo({top:0, behavior:'smooth'}); outs = []; look = null; picked = []; thanks = null; drawIsland();
+  const say = () => { $('trace').innerHTML = steps.map((s, i) => `<li${i === steps.length - 1 ? ' class="now"' : ''}><code>${esc(s[0])}</code> ${esc(s[1])}</li>`).join(''); };
+  const sign = document.querySelector(`#island [data-sign="${table}"]`);
+  const n = (() => { try { return ask(db, `SELECT COUNT(*) FROM ${tr.table}`).rows[0][0]; } catch (e) { return '?'; } })();
+  steps.push([`FROM ${tr.table}`, `First, open the ${tr.table} table: all ${n} rows.`]); say();
+  if (sign) sign.classList.add('lit');
+  if (table === 'villagers') document.querySelectorAll('#island .v').forEach(v => v.classList.add('scan'));
+  await pause(900);
+  if (tr.where) {
+    let keep = null; if (table === 'villagers') try { keep = ask(db, `SELECT name FROM villagers WHERE ${tr.where}`).rows.map(r => r[0]); } catch (e) {}
+    steps.push([`WHERE ${tr.where}`, keep ? `Keep only the rows where that's true: ${keep.length} kept, ${n - keep.length} left out.` : `Keep only the rows where that's true: ${res.rows.length} kept.`]); say();
+    if (keep) for (const v of document.querySelectorAll('#island .v')) { if (!keep.includes(v.dataset.look)) { v.classList.add('out'); outs.push(v.dataset.look); await pause(220); } }
+    await pause(700);
+  }
+  steps.push([`SELECT ${tr.cols}`, tr.cols === '*' ? 'Show every column of the rows that are left.' : `Show only ${tr.cols.split(',').length === 1 ? 'that column' : 'those columns'} for the rows that are left.`]); say();
+  await pause(800);
+  if (sign) sign.classList.remove('lit');
+  trace = steps;
+}
+async function run() {
+  if (busy) return; busy = true; $('run').disabled = true;
+  try { await runInner(); } finally { busy = false; $('run').disabled = false; }
+}
+async function runInner() {
+  if (document.activeElement) document.activeElement.blur();
+  const sql = clean(S.text).trim(), t = task(); ran = sql; picked = []; thanks = null; rows = null; look = null; trace = null; outs = []; $('trace').innerHTML = '';
   if (S.text !== sql) S.text = sql;
   if (!sql) { msg = {say:'Nothing to run yet. A question usually starts with SELECT.'}; return done(); }
   let res;
-  try { res = ask(db, sql); } catch (e) { msg = {say: explainError(e.message, sql)}; return done(); }
+  try { res = ask(db, sql); } catch (e) { tries++; msg = {say: explainError(e.message, sql)}; return done(); }
   if (!/^(SELECT|WITH|VALUES|PRAGMA|EXPLAIN)$/i.test(tok(sql)[0] || '')) { msg = {say:'That kind of query changes the island. We will learn those on a later day. I kept everything just as it was.'}; return done(); }
+  msg = null; draw(); await showRun(sql, res);
   rows = res;
   if (/\bvillagers\b/i.test(sql)) picked = peopleIn(db, res) || [];
   const odd = quiet(sql, res);
   if (!t || S.passed) { msg = {say: odd || (res.rows.length ? `${res.rows.length} row${res.rows.length === 1 ? '' : 's'}. Ask anything you like.` : 'That ran fine, and nothing matched.')}; return done(); }
   const wrong = judge(t, sql, res);
-  if (wrong) { msg = {say: odd || wrong}; return done(); }
+  if (wrong) { tries++; msg = {say: odd || wrong}; return done(); }
   msg = {say: t.ok + (odd ? ' ' + odd : ''), good:true};
+  learned(t);
   if (t.then) { t.then.forEach(q => db.run(q)); msg.wrote = t.then; thanks = t.thanks; }
   S.passed = true; save(); done();
 }
+function learned(t) { // the help shrinks as she succeeds, and grows back only if she asks for the whole answer
+  S.m = S.m || {select:0, where:0};
+  if (t.place) { S.m = {select:3, where:3}; S.guide = 'hints'; return; }
+  const L = levelOf(t), plan = hintPlan(t), used = hints ? plan[Math.min(hints, plan.length) - 1] : -1;
+  if (used === 4) S.m[t.concept] = Math.max(0, L - 1);
+  else if (used < 2 && tries <= 1) S.m[t.concept] = Math.min(3, L + 1);
+}
 function done() { if (document.activeElement) document.activeElement.blur(); save(); draw(); scrollTo({top:0, behavior:'smooth'}); }
 function setText(s) { S.text = s; sel = null; ptab = 'clauses'; const t = tok(s), g = t.indexOf('___'); cur = t.length; if (g >= 0) sel = g; }
+function fresh_quest() { msg = rows = thanks = look = trace = null; picked = []; outs = []; hints = 0; tries = 0; if ($('trace')) $('trace').innerHTML = ''; setText(startOf(task())); }
 function advance() { // marks the current task finished and moves to whatever is next
   const i = taskId(); if (i >= 0) S.done.push(i);
-  S.passed = false; S.rest = false; msg = rows = thanks = look = null; picked = []; hints = 0; setText(task() ? task().start : '');
+  S.passed = false; S.rest = false; fresh_quest();
 }
 function nextDay() {
   const before = taskId();
   if (S.passed) advance();
   db.run('UPDATE villagers SET hunger = MIN(100, hunger + 5)'); S.day++; S.rest = false;
-  if (taskId() !== before) { msg = rows = thanks = null; picked = []; hints = 0; setText(task() ? task().start : ''); }
+  if (taskId() !== before) fresh_quest();
   save(); draw(); scrollTo(0, 0);
 }
-function hint() { const t = task(); if (!t) return; $('sql').blur(); hints++; if (hints > 1) { setText(t.ref); msg = {say:'Here is one that works. Read it through, then tap Run.'}; } else msg = {say:t.hint}; rows = null; save(); draw(); }
+/* ===== FADING: how much help each quest gives ===== */
+const plainWord = x => /^[\p{L}_]/u.test(x) && !KW.includes(x.toUpperCase());
+const blankable = x => plainWord(x) || /^'|^\d|^\*$/.test(x);
+function shape(ref, L) { // backward fading: the last piece goes first
+  const t = tok(ref);
+  if (L <= 0) return ref;
+  if (L >= 3) return '';
+  if (L === 1) { for (let i = t.length - 1; i >= 0; i--) if (blankable(t[i])) { t[i] = '___'; break; } return join(t); }
+  return join(t.map(x => blankable(x) ? '___' : x));
+}
+const levelOf = t => !t ? 3 : t.place ? 3 : (S.fast || []).includes(TASKS.indexOf(t)) ? 3 : Math.min(3, (S.m || {})[t.concept] || 0);
+const startOf = t => t ? shape(t.ref, levelOf(t)) : '';
+let tries = 0;
+function hintPlan(t) { // which help steps make sense at this level: never offer less than she already has
+  const L = levelOf(t); return [0, 1, ...(L >= 3 ? [2] : []), ...(L >= 2 ? [3] : []), 4];
+}
+function hint() {
+  const t = task(); if (!t) return; $('sql').blur();
+  const plan = hintPlan(t), step = plan[Math.min(hints, plan.length - 1)]; hints++;
+  const table = (tok(t.ref)[tok(t.ref).findIndex(x => x.toUpperCase() === 'FROM') + 1]) || 'villagers';
+  if (step === 0) msg = {say: `A nudge: look in the ${table} table${/WHERE/i.test(t.ref) ? ', and think about which rows you want to keep' : ''}.`};
+  if (step === 1) msg = {say: t.hint};
+  if (step === 2) { setText(shape(t.ref, 2)); msg = {say: 'Here is the shape, with a gap for each piece.'}; }
+  if (step === 3) { setText(shape(t.ref, 1)); msg = {say: 'Here it is with only the last piece missing.'}; }
+  if (step === 4) { setText(t.ref); msg = {say: 'Here is one that works. Read it through, then tap Run.'}; }
+  rows = null; save(); draw();
+}
+const nextHint = t => { const plan = hintPlan(t); return hints < plan.length ? `Hint: ${HINT_STEPS[plan[hints]].toLowerCase()}` : 'Hint'; };
 
 /* ===== DRAWING ===== */
 const HEX = 26, HW = HEX * Math.sqrt(3), ROWH = HEX * 1.5, PADX = 10, PADY = 40;
@@ -843,7 +940,7 @@ const PROPS = {
   p: `<g transform="scale(1,.62)"><rect x="-15" y="-15" width="30" height="30" rx="4" fill="#9b6b45" transform="rotate(45)"/></g><path d="M-10 -1 L10 -1 M-6 -6 L6 -6 M-6 4 L6 4" stroke="#7e5434" stroke-width="2.4" stroke-linecap="round"/><g fill="#6fbf5a"><circle cx="-7" cy="-3" r="2.4"/><circle cx="0" cy="-3" r="2.4"/><circle cx="7" cy="-3" r="2.4"/><circle cx="-3" cy="2" r="2.4"/><circle cx="4" cy="2" r="2.4"/></g>`,
   d: `<rect x="-16" y="-8" width="30" height="13" rx="2" fill="#b98754"/><path d="M-10 -8 V5 M-4 -8 V5 M2 -8 V5 M8 -8 V5" stroke="#946a40" stroke-width="1.4"/><rect x="-15" y="5" width="3" height="7" fill="#7a5532"/><rect x="10" y="5" width="3" height="7" fill="#7a5532"/><path d="M14 2 q8 -10 16 0 z" fill="#e8f2f0" stroke="#7a5532" stroke-width="1.2"/>`};
 const sign = (x, y, text, sub) => { const w = text.length * 7.6 + 16;
-  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-2" y="-2" width="4" height="16" fill="#7a5532"/><rect x="${-w / 2}" y="-17" width="${w}" height="${sub ? 24 : 17}" rx="4" fill="#fff7e6" stroke="#7a5532" stroke-width="2"/><text y="-5" text-anchor="middle" class="signt">${text}</text>${sub ? `<text y="4" text-anchor="middle" class="signs">${sub}</text>` : ''}</g>`; };
+  return `<g data-sign="${text}" class="sign" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-2" y="-2" width="4" height="16" fill="#7a5532"/><rect x="${-w / 2}" y="-17" width="${w}" height="${sub ? 24 : 17}" rx="4" fill="#fff7e6" stroke="#7a5532" stroke-width="2"/><text y="-5" text-anchor="middle" class="signt">${text}</text>${sub ? `<text y="4" text-anchor="middle" class="signs">${sub}</text>` : ''}</g>`; };
 function islandSVG() {
   let shallow = '', tiles = '', props = '', edge = '';
   const land = c => c !== '~' && c !== 'd', at = (k, r) => (MAP[r] || '')[k] || '~';
@@ -908,7 +1005,7 @@ function drawIsland() {
   const pos = (x, y) => `left:${(x / ISLAND_W * 100).toFixed(2)}%;top:${(y / ISLAND_H * 100).toFixed(2)}%`;
   MAP.forEach((row, r) => [...row].forEach((c, k) => { if (SPOTS_OF[c]) { const [x, y] = hc(k, r); h += `<button class="spot${look === SPOTS_OF[c] ? ' sel' : ''}" data-look="${SPOTS_OF[c]}" style="${pos(x, y)}" aria-label="${SPOTS_OF[c].slice(1)}"></button>`; } }));
   v.forEach(([n, job, hu], i) => { const [k, r] = SPOTS[n] || [3, 3], [x, y] = hc(k, r);
-    h += `<button class="v${picked.includes(n) ? ' on' : ''}${look === n ? ' sel' : ''}" data-look="${n}" style="${pos(x, y)};animation-delay:${-i * .37}s" aria-label="${n}, ${job || 'no job'}, hunger ${hu}">${thanks && picked.includes(n) ? `<em>${thanks}</em>` : ''}<i>${folkSVG(n, n === 'Boogaloo')}</i><span>${n}<small${job === null ? ' class="nul"' : ''}>${job === null ? 'NULL' : esc(job)}</small></span><u><s style="width:${hu}%"></s></u></button>`; });
+    h += `<button class="v${picked.includes(n) ? ' on' : ''}${look === n ? ' sel' : ''}${outs.includes(n) ? ' out' : ''}" data-look="${n}" style="${pos(x, y)};animation-delay:${-i * .37}s" aria-label="${n}, ${job || 'no job'}, hunger ${hu}">${thanks && picked.includes(n) ? `<em>${thanks}</em>` : ''}<i>${folkSVG(n, n === 'Boogaloo')}</i><span>${n}<small${job === null ? ' class="nul"' : ''}>${job === null ? 'NULL' : esc(job)}</small></span><u><s style="width:${hu}%"></s></u></button>`; });
   $('island').style.aspectRatio = `${ISLAND_W.toFixed(0)} / ${ISLAND_H.toFixed(0)}`;
   $('island').innerHTML = h;
   $('look').innerHTML = lookHTML() + (look ? '<button class="noteit" data-note="look">Note it</button>' : '');
@@ -917,8 +1014,8 @@ function drawIsland() {
 const chip = (s, cls = '') => `<button class="chip ${cls}" data-add="${esc(s)}">${esc(s)}</button>`;
 let ptab = 'clauses';
 const fastOn = () => (S.fast || []).includes(taskId());
-const canFast = () => { const t = task(); return !!(t && t.goal && !S.passed && !fastOn()); };
-const locked = () => { const t = task(); return !!(t && t.kind === 'Watch one' && !S.passed && !fastOn()); };
+const canFast = () => { const t = task(); return !!(t && !t.place && levelOf(t) < 3 && !S.passed); };
+const locked = () => { const t = task(); return !!(t && levelOf(t) === 0 && !S.passed); };
 const guide = () => S.guide || 'guided';
 const CMP = ['=','>','<','>=','<=','<>'];
 function suggestTab(t) { // after a piece is added, open the drawer most likely needed next
@@ -931,7 +1028,7 @@ function suggestTab(t) { // after a piece is added, open the drawer most likely 
 }
 function drawDoor() {
   const type = S.door === 'type', lock = locked(), t0 = task();
-  if (lock && S.text !== t0.start) setText(t0.start); // the worked example can't be lost
+  if (lock && S.text !== startOf(t0)) setText(startOf(t0)); // the worked example can't be lost
   $('door').hidden = !S.door || S.passed; $('choose').hidden = !!S.door;
   $('dBuild').setAttribute('aria-pressed', !type); $('dType').setAttribute('aria-pressed', type); $('build').hidden = type; $('palette').hidden = type || lock; $('type').hidden = !type;
   $('door').classList.toggle('locked', lock);
@@ -960,11 +1057,10 @@ function draw() {
   const t = task(); drawIsland();
   $('day').textContent = 'Day ' + S.day;
   const over = !t && S.done.length === TASKS.length;
-  $('kind').textContent = t ? t.kind : over ? 'End of the prototype' : 'Day complete';
-  $('ask').textContent = t ? t.ask : over ? 'That is everything in this first test. The island is yours: run any SELECT you like.' : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
-  if (t && fastOn() && !S.passed) { $('kind').textContent = 'Fast lane: write one'; $('ask').textContent = t.goal; }
-  document.querySelectorAll('#guide button').forEach(b => b.setAttribute('aria-pressed', b.dataset.guide === guide()));
-  $('ask').hidden = S.passed; $('task').hidden = S.passed && !!t; $('habit').innerHTML = folkSVG('Habit'); $('moveon').hidden = !!t || over || S.rest; $('hint').hidden = !t || S.passed || !S.door || guide() === 'off'; $('hint').textContent = hints ? 'Show me one that works' : 'Hint';
+  $('kind').textContent = t ? (t.place ? 'Quick check (optional)' : KINDS[levelOf(t)]) : over ? 'End of the prototype' : 'Day complete';
+  $('ask').textContent = t ? (t.place ? t.goal : levelOf(t) === 0 ? t.teach : t.goal + (guide() === 'guided' ? FADE_NOTE[levelOf(t)] : '')) : over ? 'That is everything in this first test. The island is yours: run any SELECT you like.' : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
+    document.querySelectorAll('#guide button').forEach(b => b.setAttribute('aria-pressed', b.dataset.guide === guide()));
+  $('ask').hidden = S.passed; $('task').hidden = S.passed && !!t; $('habit').innerHTML = folkSVG('Habit'); $('moveon').hidden = !!t || over || S.rest; $('hint').hidden = !t || S.passed || !S.door || guide() === 'off' || levelOf(t) === 0; if (t) $('hint').textContent = nextHint(t); $('skipPlace').hidden = !(t && t.place && !S.passed);
   $('warn').hidden = canSave; drawDoor();
   let h = '';
   if (msg) { h += `<div class="say${msg.good ? ' good' : ''}"><button class="noteit" data-note="say">Note it</button><b>${ELDER}</b><p>${esc(msg.say)}</p>${msg.raw ? `<details><summary>What the database said</summary><code>${esc(msg.raw)}</code></details>` : ''}${msg.wrote ? `<p class="small">What the helpers wrote to do it:</p><pre>${esc(msg.wrote.join(';\n'))};</pre>` : ''}${S.passed && msg.good ? '<button class="main" id="next">Carry on</button>' : ''}</div>`; }
@@ -982,12 +1078,13 @@ function wire() {
   on('clear', () => { setText(''); save(); drawDoor(); });
   on('del', () => { const t = tok(S.text), i = sel !== null ? sel : cur - 1; t.splice(i, 1); S.text = join(t); sel = null; cur = i; save(); drawDoor(); });
   on('again', () => { $('sure').hidden = false; }); on('no', () => { $('sure').hidden = true; });
-  on('yes', () => { const d = S.door, g = S.guide; fresh(); S.door = d; S.guide = g || 'guided'; $('sure').hidden = true; msg = rows = thanks = look = null; picked = []; hints = 0; setText(S.text); save(); draw(); scrollTo(0, 0); });
+  on('yes', () => { const d = S.door, g = S.guide; fresh(); S.door = d; S.guide = g || 'guided'; $('sure').hidden = true; fresh_quest(); save(); draw(); scrollTo(0, 0); });
   document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.add !== undefined) addPiece(b.dataset.add);
     else if (b.dataset.piece !== undefined) { const i = +b.dataset.piece; if (sel === i) { sel = null; cur = i + 1; } else sel = i; drawDoor(); }
     else if (b.dataset.guide) { S.guide = b.dataset.guide; save(); draw(); }
-    else if (b.id === 'fast') { S.fast = [...(S.fast || []), taskId()]; setText(''); hints = 0; msg = null; save(); draw(); }
+    else if (b.id === 'fast') { S.fast = [...(S.fast || []), taskId()]; setText(''); hints = 0; tries = 0; msg = null; save(); draw(); }
+    else if (b.id === 'skipPlace') { advance(); save(); draw(); scrollTo(0, 0); }
     else if (b.dataset.tab) { ptab = b.dataset.tab; drawDoor(); }
     else if (b.dataset.look) { look = look === b.dataset.look ? null : b.dataset.look; drawIsland(); }
     else if (b.id === 'next') { advance(); save(); draw(); scrollTo(0, 0); } });
