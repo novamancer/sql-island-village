@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SQL Island Village: input test</title>
+<title>SQL Island Village</title>
+<meta name="theme-color" content="#5fb4c9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SQL Island">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>
 :root{--ink:#17323a;--soft:#4c686d;--sea:#a9d8dc;--paper:#f5faf8;--line:#b9d0cf;--go:#1d6b57;--lamp:#ffd35c;--kw:#7a2e6b;color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -1031,5 +1038,6 @@ async function start() {
   } catch (e) { $('loading').textContent = "The island's database could not start in this browser. Please try opening the file in Chrome or Safari. (" + e.message + ')'; }
 }
 start();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body></html>
