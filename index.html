@@ -28,7 +28,7 @@ body.typing #scene{display:none}
 .say{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}.say.good{border-color:var(--go);background:#eaf6ef}.say p{margin:3px 0 8px}
 pre{white-space:pre-wrap;font-size:14px;margin:0 0 12px;overflow-wrap:anywhere}code{font-size:14px}summary{min-height:32px;cursor:pointer}
 .scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:10px;background:#fff}table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #dde9e7;white-space:nowrap}th{background:#e4f0ee}tr:last-child td{border:0}.n{text-align:right;font-variant-numeric:tabular-nums}td i{color:var(--soft)}
-#build{display:contents}#pieces{position:sticky;top:0;z-index:5}#palette .swipe{flex-wrap:nowrap;overflow-x:auto;margin-right:-14px;padding:0 14px 6px 0}.swipe .chip{flex:none}#moveon{margin-bottom:22px}main>div>details{margin-top:18px}#keys button{white-space:nowrap}
+#build{display:block}#palette .swipe{flex-wrap:nowrap;overflow-x:auto;margin-right:-14px;padding:0 14px 6px 0}.swipe .chip{flex:none}#moveon{margin-bottom:22px}main>div>details{margin-top:18px}#keys button{white-space:nowrap}
 footer{border-top:1.5px solid var(--line);margin-top:28px;padding-top:12px}#loading{padding:40px 0}
 #island{position:relative;display:block;background:#5fb4c9;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 2px #ffffff55,0 6px 18px #17323a22}
 #island>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -37,8 +37,8 @@ footer{border-top:1.5px solid var(--line);margin-top:28px;padding-top:12px}#load
 #island .flame{transform-origin:0 2px;animation:flick .5s ease-in-out infinite alternate}
 @keyframes flick{from{transform:scale(1,1)}to{transform:scale(.88,1.12)}}
 #island .glow{animation:glow 1.6s ease-in-out infinite alternate}@keyframes glow{to{opacity:.5;transform:scale(1.25)}}
-.v{position:absolute;z-index:1;transform:translate(-50%,-72%);background:none;border:0;padding:0;margin:0;display:flex;flex-direction:column;align-items:center;font-size:11px;line-height:1.1;width:58px}
-.v i{display:block;width:40px;height:51px;animation:bob 2.6s ease-in-out infinite;animation-delay:inherit;transform-origin:50% 92%}
+.v{position:absolute;z-index:1;transform:translate(-50%,-66%);background:none;border:0;padding:0;margin:0;display:flex;flex-direction:column;align-items:center;font-size:11px;line-height:1.1;width:58px}
+.v i{display:block;width:54px;height:50px;animation:bob 2.6s ease-in-out infinite;animation-delay:inherit;transform-origin:50% 92%}
 .v i svg{width:100%;height:100%;overflow:visible}
 @keyframes bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-1.5px) scale(1.03,.97)}}
 .v span{font-weight:700;background:#fffffff0;border-radius:8px;padding:1px 6px;margin-top:-3px;box-shadow:0 1px 0 #17323a33;color:var(--ink)}
@@ -53,22 +53,52 @@ footer{border-top:1.5px solid var(--line);margin-top:28px;padding-top:12px}#load
 @keyframes fade{to{opacity:0;transform:translateY(-6px)}}
 .v em::after{content:"";position:absolute;left:50%;bottom:-5px;width:7px;height:7px;background:#fff;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:translateX(-50%) rotate(45deg)}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
+#look{font-size:14.5px;color:var(--soft);min-height:2.9em}#look code,#palette code{font-size:13.5px;background:#e4f0ee;border-radius:4px;padding:0 4px;color:var(--ink)}
+.mini{margin-top:6px}.mini table{font-size:13px}.mini th,.mini td{padding:5px 8px}
+#look .mini + *{margin-top:6px}
+.signt{font:700 11px ui-monospace,"SF Mono",Menlo,Consolas,monospace;fill:#5b3d22}.signs{font:9px system-ui,sans-serif;fill:#8a6a48}
+.v span{display:flex;flex-direction:column;align-items:center}.v small{font:600 10px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--soft)}.v small.nul{font-style:italic}
+.v.sel small{color:#cfe3e0}
+.spot{position:absolute;width:13%;aspect-ratio:1;transform:translate(-50%,-60%);border-radius:50%;background:none;border:0;padding:0;z-index:1}
+.spot.sel{box-shadow:0 0 0 3px var(--lamp)}
+#task{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:12px 0}
+#habit{flex:none;width:44px;height:44px;background:#eaf6ef;border-radius:50%;display:grid;place-items:center;overflow:hidden}#habit svg{width:40px;height:40px;margin-top:6px}
+#task #kind{margin:0 0 2px;font-size:14px;text-transform:uppercase;letter-spacing:.04em}#task #ask{margin:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#e4efed;border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:9px;min-height:40px;font-weight:600;color:var(--soft)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #17323a33}
+#qcard{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 12px 12px;margin-top:10px}
+.qhead{display:flex;align-items:center;justify-content:space-between;min-height:34px}.qhead b{font-size:14px;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.qhead span{display:flex;gap:6px}.qhead button{font-size:14px;background:none;border:1.5px solid var(--line);border-radius:8px;min-height:34px;padding:2px 10px;color:var(--soft)}
+#qcard #pieces{border:0;padding:4px 0;margin:0;min-height:52px;background:none;position:static}
+#qcard #sql{margin-top:4px}
+#qcard .bar{margin:8px 0 0}
+#lockNote{margin:0 0 4px;background:#fff6d6;border-radius:8px;padding:6px 10px}
+#door.locked #pieces .piece{background:#f3f7f6;border-style:solid}
+#palette{margin-top:12px;background:#fff;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1.5px solid var(--line);background:#f3f8f7}
+.tabs button{border:0;background:none;min-height:44px;font-size:14.5px;font-weight:600;color:var(--soft);border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--go);background:#fff}
+.drawer{padding:10px 12px 12px}.drawer>div{display:flex;flex-wrap:wrap;gap:6px}.drawer h3{font-size:13.5px;margin:10px 0 5px;color:var(--soft);font-weight:600}.drawer h3:first-child{margin-top:0}
+.chip.tbl{background:#fff7e6;border-color:#d8c08f}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style></head><body><main>
 <p id="loading">Opening the island…</p>
 <div id="game" hidden>
 <div id="scene"><header><h1 id="day"></h1><button class="plain" id="next-day">Next day</button></header>
 <div id="island"></div><p id="look" aria-live="polite"></p></div>
-<p id="kind"></p><p id="ask"></p>
+<div id="task"><div id="habit"></div><div><p id="kind"></p><p id="ask"></p></div></div>
 <div id="moveon" class="two"><button class="main" id="go">Move on</button><button class="plain" id="stay">Stay a while</button></div>
 <div id="answer" aria-live="polite"></div>
 <div id="choose"><p>How would you like to ask? You can switch any time.</p><div class="two"><button class="plain" id="cBuild">Build it from pieces</button><button class="plain" id="cType">Type it myself</button></div></div>
 <div id="door">
-<div class="two"><button class="plain" id="dBuild">Build</button><button class="plain" id="dType">Type</button></div>
-<div id="build"><div id="pieces"></div><p id="tip"></p><div class="two"><button class="plain" id="del">Remove</button><button class="plain" id="clear">Clear all</button></div></div>
+<div class="seg"><button id="dBuild">Build from pieces</button><button id="dType">Type it</button></div>
+<div id="qcard"><div class="qhead"><b>Your query</b><span id="qtools"><button id="del">Remove</button><button id="clear">Clear</button></span></div>
+<p id="lockNote" class="small">This is Habit's example, locked in place so it can't get lost. Just tap Run.</p>
+<div id="build"><div id="pieces"></div><p id="tip"></p></div>
 <div id="type"><textarea id="sql" aria-label="Your SQL query" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Type your query here"></textarea>
 <div id="keys"><button data-k="*">*</button><button data-k=", " aria-label="comma">,</button><button data-k="''" aria-label="single quotes">' '</button><button data-k="= ">=</button><button data-k="&gt; ">&gt;</button><button data-k="&lt; ">&lt;</button><button data-k="(">(</button><button data-k=")">)</button></div></div>
-<div class="bar"><button class="main" id="run">Run</button><button class="plain" id="hint">Hint</button></div>
+<div class="bar"><button class="main" id="run">Run</button><button class="plain" id="hint">Hint</button></div></div>
 <div id="palette"></div>
 </div>
 <details><summary>Tables on the island</summary><div id="tables"></div></details>
@@ -738,7 +768,7 @@ function run() {
   S.passed = true; save(); done();
 }
 function done() { if (document.activeElement) document.activeElement.blur(); save(); draw(); scrollTo({top:0, behavior:'smooth'}); }
-function setText(s) { S.text = s; sel = null; const t = tok(s), g = t.indexOf('___'); cur = t.length; if (g >= 0) sel = g; }
+function setText(s) { S.text = s; sel = null; ptab = 'clauses'; const t = tok(s), g = t.indexOf('___'); cur = t.length; if (g >= 0) sel = g; }
 function advance() { // marks the current task finished and moves to whatever is next
   const i = taskId(); if (i >= 0) S.done.push(i);
   S.passed = false; S.rest = false; msg = rows = thanks = look = null; picked = []; hints = 0; setText(task() ? task().start : '');
@@ -753,92 +783,140 @@ function nextDay() {
 function hint() { const t = task(); if (!t) return; $('sql').blur(); hints++; if (hints > 1) { setText(t.ref); msg = {say:'Here is one that works. Read it through, then tap Run.'}; } else msg = {say:t.hint}; rows = null; save(); draw(); }
 
 /* ===== DRAWING ===== */
-const HEX = 26, HW = HEX * Math.sqrt(3), ROWH = HEX * 1.5, PADX = 10, PADY = 34;
-// ~ sea, s sand, g grass, t tree, f campfire, h storehouse, p farm plot, b bush, r rock, d dock (over water)
+const HEX = 26, HW = HEX * Math.sqrt(3), ROWH = HEX * 1.5, PADX = 10, PADY = 40;
+// ~ sea, s sand, g grass, v village square, t tree, f campfire, h storehouse, p farm plot, b bush, r rock, d dock (over water)
 const MAP = [
-  '~~sss~~~',
-  '~sgtgps~',
-  'ssggfggs',
-  '~shgbggs',
-  '~sgggrsd',
-  '~~sss~~~'];
-const SPOTS = {Onion:[1,2], Marigold:[4,1], Habit:[3,2], Boogaloo:[6,2], Towers:[3,4], Drift:[6,4]};
-const LOOKS = { // body colour, accessory
-  Drift:['#5aa9d6','cap'], Marigold:['#f0a24b','straw'], Towers:['#e86f5a','helmet'],
-  Onion:['#b48ad8','leaf'], Habit:['#8fbf86','beard'], Boogaloo:['#ff8fb1','sprout']};
+  '~~ssss~~',
+  '~svvvts~',
+  'svvvvvsh',
+  'tvvfvvgs',
+  'svvvvvps',
+  '~svvvbsd',
+  '~~ssss~~'];
+const SPOTS = {Marigold:[2,1], Onion:[4,1], Habit:[1,3], Boogaloo:[5,3], Towers:[2,5], Drift:[4,5]};
+const LOOKS = {Drift:['#5aa9d6','fisher'], Marigold:['#f0a24b','farmer'], Towers:['#e86f5a','builder'],
+  Onion:['#b48ad8','gatherer'], Habit:['#8fbf86','elder'], Boogaloo:['#ff8fb1',null]};
+const SPOTS_OF = {f:'@Campfire', h:'@Storehouse'};
 const hc = (c, r) => [PADX + HW * (c + 0.5 + 0.5 * (r & 1)), PADY + HEX + ROWH * r];
 const hexPts = (x, y, s = HEX) => [0,1,2,3,4,5].map(i => { const a = Math.PI / 180 * (60 * i - 30); return (x + s * Math.cos(a)).toFixed(1) + ',' + (y + s * Math.sin(a)).toFixed(1); }).join(' ');
-const ISLAND_W = PADX * 2 + HW * (MAP[0].length + 0.5), ISLAND_H = PADY + HEX * 2 + ROWH * (MAP.length - 1) + 16;
+const ISLAND_W = PADX * 2 + HW * (MAP[0].length + 0.5), ISLAND_H = PADY + HEX * 2 + ROWH * (MAP.length - 1) + 14;
 const PROPS = {
   t: `<ellipse cx="2" cy="6" rx="12" ry="4" fill="#0002"/><rect x="-2.5" y="-6" width="5" height="12" rx="2" fill="#8a5a3b"/><circle cx="0" cy="-14" r="11" fill="#4f9a4f"/><circle cx="-6" cy="-10" r="7" fill="#5fae5a"/><circle cx="5" cy="-19" r="6" fill="#74c06a"/>`,
   b: `<ellipse cx="1" cy="4" rx="12" ry="3.5" fill="#0002"/><circle cx="-6" cy="0" r="6" fill="#5fae5a"/><circle cx="5" cy="-1" r="7" fill="#4f9a4f"/><circle cx="0" cy="-5" r="6" fill="#74c06a"/><circle cx="-2" cy="-6" r="1.6" fill="#ff8fb1"/><circle cx="6" cy="-3" r="1.6" fill="#fff4a8"/>`,
-  r: `<ellipse cx="1" cy="4" rx="11" ry="3" fill="#0002"/><path d="M-10 4 Q-9 -6 -2 -8 Q7 -9 10 3 Z" fill="#a9b2b0"/><path d="M-4 -6 Q2 -9 6 -4" stroke="#cfd6d4" stroke-width="2" fill="none"/>`,
   f: `<ellipse cx="0" cy="5" rx="14" ry="4.5" fill="#0002"/><circle r="12" cy="1" fill="#ffd35c" opacity=".25" class="glow"/><rect x="-11" y="1" width="22" height="5" rx="2.5" fill="#8a5a3b" transform="rotate(14)"/><rect x="-11" y="1" width="22" height="5" rx="2.5" fill="#a06a45" transform="rotate(-14)"/><g class="flame"><path d="M0 -16 C7 -8 8 -2 0 3 C-8 -2 -7 -8 0 -16Z" fill="#ff8a3d"/><path d="M0 -9 C4 -4 4 -1 0 2 C-4 -1 -4 -4 0 -9Z" fill="#ffd35c"/></g>`,
-  h: `<ellipse cx="1" cy="6" rx="17" ry="4.5" fill="#0002"/><rect x="-13" y="-10" width="26" height="16" rx="2" fill="#d9a46b"/><path d="M-17 -9 L0 -22 L17 -9 Z" fill="#b5533c"/><path d="M-17 -9 L0 -22 L17 -9" stroke="#8e3f2d" stroke-width="2" fill="none" stroke-linejoin="round"/><rect x="-4" y="-4" width="8" height="10" rx="1.5" fill="#7a4a2e"/><path d="M-13 -3 H-6 M6 -3 H13" stroke="#b98754" stroke-width="1.5"/>`,
+  h: `<ellipse cx="1" cy="6" rx="17" ry="4.5" fill="#0002"/><rect x="-13" y="-10" width="26" height="16" rx="2" fill="#d9a46b"/><path d="M-17 -9 L0 -22 L17 -9 Z" fill="#b5533c"/><path d="M-17 -9 L0 -22 L17 -9" stroke="#8e3f2d" stroke-width="2" fill="none" stroke-linejoin="round"/><rect x="-4" y="-4" width="8" height="10" rx="1.5" fill="#7a4a2e"/><g transform="translate(-10 0)"><rect x="-4" y="-1" width="7" height="7" rx="1" fill="#c98f52" stroke="#8a5a3b"/></g>`,
   p: `<g transform="scale(1,.62)"><rect x="-15" y="-15" width="30" height="30" rx="4" fill="#9b6b45" transform="rotate(45)"/></g><path d="M-10 -1 L10 -1 M-6 -6 L6 -6 M-6 4 L6 4" stroke="#7e5434" stroke-width="2.4" stroke-linecap="round"/><g fill="#6fbf5a"><circle cx="-7" cy="-3" r="2.4"/><circle cx="0" cy="-3" r="2.4"/><circle cx="7" cy="-3" r="2.4"/><circle cx="-3" cy="2" r="2.4"/><circle cx="4" cy="2" r="2.4"/></g>`,
-  d: `<g><rect x="-16" y="-8" width="30" height="13" rx="2" fill="#b98754"/><path d="M-10 -8 V5 M-4 -8 V5 M2 -8 V5 M8 -8 V5" stroke="#946a40" stroke-width="1.4"/><rect x="-15" y="5" width="3" height="7" fill="#7a5532"/><rect x="10" y="5" width="3" height="7" fill="#7a5532"/></g><path d="M18 2 q8 -10 16 0 z" fill="#e8f2f0" stroke="#7a5532" stroke-width="1.2"/>`};
+  d: `<rect x="-16" y="-8" width="30" height="13" rx="2" fill="#b98754"/><path d="M-10 -8 V5 M-4 -8 V5 M2 -8 V5 M8 -8 V5" stroke="#946a40" stroke-width="1.4"/><rect x="-15" y="5" width="3" height="7" fill="#7a5532"/><rect x="10" y="5" width="3" height="7" fill="#7a5532"/><path d="M14 2 q8 -10 16 0 z" fill="#e8f2f0" stroke="#7a5532" stroke-width="1.2"/>`};
+const sign = (x, y, text, sub) => { const w = text.length * 7.6 + 16;
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-2" y="-2" width="4" height="16" fill="#7a5532"/><rect x="${-w / 2}" y="-17" width="${w}" height="${sub ? 24 : 17}" rx="4" fill="#fff7e6" stroke="#7a5532" stroke-width="2"/><text y="-5" text-anchor="middle" class="signt">${text}</text>${sub ? `<text y="4" text-anchor="middle" class="signs">${sub}</text>` : ''}</g>`; };
 function islandSVG() {
-  let shallow = '', tiles = '', props = '';
-  const land = c => c !== '~' && c !== 'd';
-  MAP.forEach((row, r) => [...row].forEach((c, k) => {
-    const [x, y] = hc(k, r);
-    if (land(c)) shallow += `<polygon points="${hexPts(x, y + 4, HEX * 1.32)}"/>`;
-  }));
+  let shallow = '', tiles = '', props = '', edge = '';
+  const land = c => c !== '~' && c !== 'd', at = (k, r) => (MAP[r] || '')[k] || '~';
+  MAP.forEach((row, r) => [...row].forEach((c, k) => { const [x, y] = hc(k, r); if (land(c)) shallow += `<polygon points="${hexPts(x, y + 4, HEX * 1.32)}"/>`; }));
   MAP.forEach((row, r) => [...row].forEach((c, k) => {
     const [x, y] = hc(k, r);
     if (land(c)) {
-      const sand = c === 's', alt = (k * 7 + r * 3) % 3 === 0;
-      const top = sand ? (alt ? '#f4e2b0' : '#efd9a2') : (alt ? '#a8d67f' : '#9acd74');
-      const side = sand ? '#d2b077' : '#6f9e4f', dirt = sand ? '#c29d63' : '#8a6a48';
-      tiles += `<polygon points="${hexPts(x, y + 9)}" fill="${dirt}"/><polygon points="${hexPts(x, y + 5)}" fill="${side}"/><polygon points="${hexPts(x, y)}" fill="${top}" stroke="${sand ? '#e3c98d' : '#8cc066'}" stroke-width="1.2"/>`;
+      const sand = c === 's', vil = c === 'v' || c === 'f', alt = (k * 7 + r * 3) % 3 === 0;
+      const top = sand ? (alt ? '#f4e2b0' : '#efd9a2') : vil ? (alt ? '#f3e3bf' : '#eedcb3') : (alt ? '#a8d67f' : '#9acd74');
+      const side = sand ? '#d2b077' : vil ? '#c9ad7c' : '#6f9e4f', dirt = sand ? '#c29d63' : '#8a6a48';
+      tiles += `<polygon points="${hexPts(x, y + 9)}" fill="${dirt}"/><polygon points="${hexPts(x, y + 5)}" fill="${side}"/><polygon points="${hexPts(x, y)}" fill="${top}" stroke="${sand ? '#e3c98d' : vil ? '#d8c08f' : '#8cc066'}" stroke-width="1.2"/>`;
+      if (vil) tiles += `<g fill="#d9c398"><ellipse cx="${x - 8}" cy="${y - 4}" rx="4" ry="2.4"/><ellipse cx="${x + 6}" cy="${y + 5}" rx="4.5" ry="2.6"/><ellipse cx="${x + 9}" cy="${y - 8}" rx="3" ry="2"/></g>`;
       if (c === 'g' && (k + r) % 2 === 0) tiles += `<g fill="#7fb85d"><path d="M${x - 9} ${y + 6} l2 -5 l2 5z"/><path d="M${x + 7} ${y - 7} l2 -5 l2 5z"/></g>`;
-      if (c === 'g' && (k * r) % 4 === 1) tiles += `<circle cx="${x + 10}" cy="${y + 6}" r="2" fill="#fff"/><circle cx="${x + 10}" cy="${y + 6}" r=".9" fill="#ffd35c"/>`;
     }
     if (PROPS[c]) props += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${PROPS[c]}</g>`;
   }));
-  const waves = [[40, 22], [300, 16], [30, 230], [330, 205], [180, 258]].map(([x, y], i) => `<path class="wave" style="animation-delay:${-i * 1.3}s" d="M${x} ${y} q5 -4 10 0 t10 0" />`).join('');
+  // a dashed fence line around the village square, so it reads as one place
+  MAP.forEach((row, r) => [...row].forEach((c, k) => { if (c !== 'v' && c !== 'f') return; const [x, y] = hc(k, r);
+    const nb = (r & 1) ? [[1,0],[1,1],[0,1],[-1,0],[0,-1],[1,-1]] : [[1,0],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1]];
+    nb.forEach(([dk, dr], i) => { const o = at(k + dk, r + dr); if (o === 'v' || o === 'f') return;
+      const a1 = Math.PI / 180 * (60 * i - 30), a2 = Math.PI / 180 * (60 * i + 30), s = HEX - 3;
+      edge += `M${(x + s * Math.cos(a1)).toFixed(1)} ${(y + s * Math.sin(a1)).toFixed(1)}L${(x + s * Math.cos(a2)).toFixed(1)} ${(y + s * Math.sin(a2)).toFixed(1)}`; }); }));
+  const [vx, vy] = hc(3, 0), [hx, hy] = hc(7, 2);
+  const waves = [[40, 22], [300, 16], [24, 300], [340, 280], [190, 330]].map(([x, y], i) => `<path class="wave" style="animation-delay:${-i * 1.3}s" d="M${x} ${y} q5 -4 10 0 t10 0" />`).join('');
   return `<svg viewBox="0 0 ${ISLAND_W.toFixed(0)} ${ISLAND_H.toFixed(0)}" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
 <defs><radialGradient id="sea" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#9fdbe2"/><stop offset="1" stop-color="#5fb4c9"/></radialGradient></defs>
 <rect width="100%" height="100%" fill="url(#sea)"/><g fill="none" stroke="#e6f7f7" stroke-width="2" stroke-linecap="round" opacity=".7">${waves}</g>
-<g fill="#bfeae9" opacity=".75">${shallow}</g>${tiles}${props}</svg>`;
+<g fill="#bfeae9" opacity=".75">${shallow}</g>${tiles}<path d="${edge}" fill="none" stroke="#a5834f" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round"/>${props}
+${sign(vx + HW / 2, vy - 22, 'villagers', 'table')}${sign(hx + 2, hy - 30, 'stores', 'table')}</svg>`;
 }
 function folkSVG(n, small) {
-  const [col, acc] = LOOKS[n], S = small ? .82 : 1;
-  const hat = {
-    cap: `<path d="M-10 -21 Q0 -32 10 -21 Z" fill="#2f6d97"/><rect x="2" y="-23" width="12" height="3.5" rx="1.7" fill="#2f6d97"/>`,
-    straw: `<ellipse cx="0" cy="-21" rx="15" ry="3.6" fill="#f3d77a"/><path d="M-8 -21 Q0 -33 8 -21 Z" fill="#f3d77a"/><rect x="-8" y="-24" width="16" height="2.6" fill="#d9534f"/>`,
-    helmet: `<path d="M-11 -20 Q0 -35 11 -20 Z" fill="#ffd35c"/><rect x="-13" y="-21.5" width="26" height="3.5" rx="1.7" fill="#f0b92e"/>`,
-    leaf: `<path d="M0 -24 Q-12 -34 -4 -40 Q4 -32 0 -24Z" fill="#5fae5a"/><path d="M0 -24 Q10 -32 14 -27 Q8 -21 0 -24Z" fill="#74c06a"/>`,
-    beard: `<path d="M-8 -5 Q0 6 8 -5 Q4 -2 0 -3 Q-4 -2 -8 -5Z" fill="#fff"/><path d="M-9 -21 Q0 -27 9 -21" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="12" y="-22" width="2.6" height="24" rx="1.3" fill="#8a5a3b"/><circle cx="13.3" cy="-23" r="3" fill="#5fae5a"/>`,
-    sprout: `<path d="M0 -21 V-28" stroke="#4f9a4f" stroke-width="2"/><path d="M0 -28 Q-9 -33 -9 -27 Q-4 -24 0 -28Z" fill="#74c06a"/><path d="M0 -28 Q9 -35 10 -28 Q5 -24 0 -28Z" fill="#5fae5a"/>`}[acc];
-  return `<svg viewBox="-18 -42 36 46" aria-hidden="true"><g transform="scale(${S})"><ellipse cx="0" cy="1" rx="11" ry="3.5" fill="#0003"/>
-<path d="M-12 0 Q-13 -22 0 -23 Q13 -22 12 0 Z" fill="${col}"/><path d="M-12 0 Q-13 -22 0 -23 Q13 -22 12 0 Z" fill="none" stroke="#17323a" stroke-width="1.6"/>
+  const [col, job] = LOOKS[n], S = small ? .8 : 1;
+  const gear = {
+    fisher: [`<path d="M-10 -21 Q0 -32 10 -21 Z" fill="#2f6d97"/><rect x="2" y="-23" width="12" height="3.5" rx="1.7" fill="#2f6d97"/>`,
+      `<path d="M11 -2 L19 -34" stroke="#8a5a3b" stroke-width="1.8" stroke-linecap="round"/><path d="M19 -34 Q24 -20 22 -12" stroke="#17323a" stroke-width=".7" fill="none"/><path d="M18 -12 q4 -3 8 0 q-4 3 -8 0z M26 -12 l3 -2 v4z" fill="#5aa9d6" stroke="#2f6d97" stroke-width=".7"/>`],
+    farmer: [`<ellipse cx="0" cy="-21" rx="15" ry="3.6" fill="#f3d77a"/><path d="M-8 -21 Q0 -33 8 -21 Z" fill="#f3d77a"/><rect x="-8" y="-24" width="16" height="2.6" fill="#d9534f"/>`,
+      `<path d="M12 2 L17 -22" stroke="#8a5a3b" stroke-width="2" stroke-linecap="round"/><path d="M13 -24 h9 v4 h-9z" fill="#9aa5a3"/><path d="M-19 -6 q3 -7 6 0 l-3 9z" fill="#f08a3c"/><path d="M-16 -7 l-2 -4 M-16 -7 l1 -4" stroke="#4f9a4f" stroke-width="1.5"/>`],
+    builder: [`<path d="M-11 -20 Q0 -35 11 -20 Z" fill="#ffd35c"/><rect x="-13" y="-21.5" width="26" height="3.5" rx="1.7" fill="#f0b92e"/>`,
+      `<g transform="rotate(-30 15 -8)"><rect x="14" y="-14" width="2.6" height="15" rx="1" fill="#8a5a3b"/><rect x="10" y="-17" width="11" height="5" rx="1" fill="#7d8a8c"/></g>`],
+    gatherer: [`<path d="M0 -23 Q-12 -33 -4 -39 Q4 -31 0 -23Z" fill="#5fae5a"/>`,
+      `<path d="M10 -9 h14 l-2 10 h-10z" fill="#c98f52" stroke="#8a5a3b" stroke-width="1"/><path d="M12 -9 q5 -9 10 0" fill="none" stroke="#8a5a3b" stroke-width="1.4"/><circle cx="14" cy="-10" r="2.2" fill="#d94f6a"/><circle cx="18" cy="-11" r="2.2" fill="#7a4fd9"/><circle cx="21" cy="-9.5" r="2" fill="#d94f6a"/>`],
+    elder: [`<path d="M-8 -5 Q0 6 8 -5 Q4 -2 0 -3 Q-4 -2 -8 -5Z" fill="#fff"/><path d="M-9 -21 Q0 -27 9 -21" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+      `<rect x="13" y="-28" width="2.6" height="30" rx="1.3" fill="#8a5a3b"/><circle cx="14.3" cy="-29" r="3.4" fill="#5fae5a"/><path d="M-21 -14 h9 v12 h-9z" fill="#f5ecd6" stroke="#8a5a3b" stroke-width="1"/><path d="M-19 -10 h5 M-19 -7 h5 M-19 -4 h4" stroke="#8a5a3b" stroke-width=".8"/>`],
+    null: [`<path d="M0 -21 V-28" stroke="#4f9a4f" stroke-width="2"/><path d="M0 -28 Q-9 -33 -9 -27 Q-4 -24 0 -28Z" fill="#74c06a"/><path d="M0 -28 Q9 -35 10 -28 Q5 -24 0 -28Z" fill="#5fae5a"/>`,
+      `<text x="15" y="-20" font-size="9" fill="#17323a">♪</text>`]}[job];
+  return `<svg viewBox="-24 -42 50 46" aria-hidden="true"><g transform="translate(0 ${small ? 1 : 0}) scale(${S})"><ellipse cx="0" cy="1" rx="11" ry="3.5" fill="#0003"/>${gear[1]}
+<path d="M-12 0 Q-13 -22 0 -23 Q13 -22 12 0 Z" fill="${col}" stroke="#17323a" stroke-width="1.6"/>
 <circle cx="-4.5" cy="-12" r="1.9" fill="#17323a"/><circle cx="4.5" cy="-12" r="1.9" fill="#17323a"/><circle cx="-4" cy="-12.6" r=".6" fill="#fff"/><circle cx="5" cy="-12.6" r=".6" fill="#fff"/>
-<ellipse cx="-8" cy="-8" rx="2.4" ry="1.4" fill="#ff7a8a" opacity=".55"/><ellipse cx="8" cy="-8" rx="2.4" ry="1.4" fill="#ff7a8a" opacity=".55"/><path d="M-2 -8 Q0 -6 2 -8" stroke="#17323a" stroke-width="1.2" fill="none" stroke-linecap="round"/>${hat}</g></svg>`;
+<ellipse cx="-8" cy="-8" rx="2.4" ry="1.4" fill="#ff7a8a" opacity=".55"/><ellipse cx="8" cy="-8" rx="2.4" ry="1.4" fill="#ff7a8a" opacity=".55"/><path d="M-2 -8 Q0 -6 2 -8" stroke="#17323a" stroke-width="1.2" fill="none" stroke-linecap="round"/>${gear[0]}</g></svg>`;
+}
+const cell = c => c === null ? '<i>NULL</i>' : esc(c);
+const miniTable = r => `<div class="scroll mini"><table><thead><tr>${r.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(x => `<tr>${x.map(c => `<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function lookHTML() {
+  if (!look) return 'Everyone in the village is one row of the <code>villagers</code> table. The red bar is hunger. Tap anyone, or the fire or the storehouse, to see their row.';
+  if (look[0] === '@') { const b = look.slice(1), r = ask(db, `SELECT * FROM buildings WHERE name = '${b}'`);
+    return `The ${b} is a row in the <code>buildings</code> table:${miniTable(r)}${b === 'Storehouse' ? `What's inside it is the <code>stores</code> table:${miniTable(ask(db, 'SELECT * FROM stores'))}` : ''}`; }
+  const r = ask(db, `SELECT * FROM villagers WHERE name = '${look}'`);
+  return `<b>${look}</b> is one row of the <code>villagers</code> table. ${esc(FOLK[look])}${miniTable(r)}`;
 }
 function drawIsland() {
-  const v = ask(db, 'SELECT name, hunger, energy FROM villagers').rows; let h = islandSVG();
-  v.forEach(([n, hu], i) => { const [k, r] = SPOTS[n] || [3, 3], [x, y] = hc(k, r);
-    h += `<button class="v${picked.includes(n) ? ' on' : ''}${look === n ? ' sel' : ''}" data-look="${n}" style="left:${(x / ISLAND_W * 100).toFixed(2)}%;top:${(y / ISLAND_H * 100).toFixed(2)}%;animation-delay:${-i * .37}s" aria-label="${n}, hunger ${hu}">${thanks && picked.includes(n) ? `<em>${thanks}</em>` : ''}<i>${folkSVG(n, n === 'Boogaloo')}</i><span>${n}</span><u><s style="width:${hu}%"></s></u></button>`; });
+  const v = ask(db, 'SELECT name, job, hunger FROM villagers').rows; let h = islandSVG();
+  const pos = (x, y) => `left:${(x / ISLAND_W * 100).toFixed(2)}%;top:${(y / ISLAND_H * 100).toFixed(2)}%`;
+  MAP.forEach((row, r) => [...row].forEach((c, k) => { if (SPOTS_OF[c]) { const [x, y] = hc(k, r); h += `<button class="spot${look === SPOTS_OF[c] ? ' sel' : ''}" data-look="${SPOTS_OF[c]}" style="${pos(x, y)}" aria-label="${SPOTS_OF[c].slice(1)}"></button>`; } }));
+  v.forEach(([n, job, hu], i) => { const [k, r] = SPOTS[n] || [3, 3], [x, y] = hc(k, r);
+    h += `<button class="v${picked.includes(n) ? ' on' : ''}${look === n ? ' sel' : ''}" data-look="${n}" style="${pos(x, y)};animation-delay:${-i * .37}s" aria-label="${n}, ${job || 'no job'}, hunger ${hu}">${thanks && picked.includes(n) ? `<em>${thanks}</em>` : ''}<i>${folkSVG(n, n === 'Boogaloo')}</i><span>${n}<small${job === null ? ' class="nul"' : ''}>${job === null ? 'NULL' : esc(job)}</small></span><u><s style="width:${hu}%"></s></u></button>`; });
   $('island').style.aspectRatio = `${ISLAND_W.toFixed(0)} / ${ISLAND_H.toFixed(0)}`;
   $('island').innerHTML = h;
-  $('look').textContent = look ? `${look}. ${FOLK[look]}` : 'The bar under each name is hunger. Tap someone to meet them.';
+  $('look').innerHTML = lookHTML();
 }
 
 const chip = (s, cls = '') => `<button class="chip ${cls}" data-add="${esc(s)}">${esc(s)}</button>`;
+let ptab = 'clauses';
+const locked = () => { const t = task(); return !!(t && t.kind === 'Watch one' && !S.passed); };
+const CMP = ['=','>','<','>=','<=','<>'];
+function suggestTab(t) { // after a piece is added, open the drawer most likely needed next
+  const x = (t[cur - 1] || '').toUpperCase(), T = tables().map(s => s.toUpperCase()), C = allCols().map(s => s.toUpperCase());
+  if (x === 'SELECT' || x === ',' || x === 'WHERE' || x === 'AND' || x === 'OR') return 'columns';
+  if (x === 'FROM') return 'tables';
+  if (CMP.includes(x)) return 'values';
+  if (C.includes(x) && t.slice(0, cur).some(y => /^(WHERE|AND|OR)$/i.test(y))) return 'clauses';
+  return 'clauses';
+}
 function drawDoor() {
-  const type = S.door === 'type'; $('door').hidden = !S.door || S.passed; $('choose').hidden = !!S.door;
-  $('dBuild').setAttribute('aria-pressed', !type); $('dType').setAttribute('aria-pressed', type); $('build').hidden = $('palette').hidden = type; $('type').hidden = !type;
+  const type = S.door === 'type', lock = locked(), t0 = task();
+  if (lock && S.text !== t0.start) setText(t0.start); // the worked example can't be lost
+  $('door').hidden = !S.door || S.passed; $('choose').hidden = !!S.door;
+  $('dBuild').setAttribute('aria-pressed', !type); $('dType').setAttribute('aria-pressed', type); $('build').hidden = type; $('palette').hidden = type || lock; $('type').hidden = !type;
+  $('door').classList.toggle('locked', lock);
+  $('sql').readOnly = lock; $('keys').hidden = lock; $('qtools').hidden = lock || type;
+  $('lockNote').hidden = !lock;
   if (type) { if ($('sql').value !== S.text) $('sql').value = S.text; return; }
   const t = tok(S.text), C = '<span class="caret"></span>';
-  $('pieces').innerHTML = (cur === 0 && sel === null ? C : '') + t.map((x, i) => `<button class="piece${x === '___' ? ' gap' : ''}${KW.includes(x.toUpperCase()) ? ' kw' : ''}" aria-pressed="${sel === i}" data-piece="${i}">${x === '___' ? 'fill me' : esc(x)}</button>${sel === null && cur === i + 1 ? C : ''}`).join('') + (t.length ? '' : '<span class="ghost">Tap pieces below to build your query</span>');
-  $('tip').textContent = sel !== null ? (t[sel] === '___' ? 'Tap a piece below to fill the gap.' : `Swap "${t[sel]}" by tapping a piece below, or remove it.`) : t.length ? 'Tap a piece to swap or remove it.' : '';
+  $('pieces').innerHTML = lock ? t.map(x => `<span class="piece${KW.includes(x.toUpperCase()) ? ' kw' : ''}">${esc(x)}</span>`).join('') :
+    (cur === 0 && sel === null ? C : '') + t.map((x, i) => `<button class="piece${x === '___' ? ' gap' : ''}${KW.includes(x.toUpperCase()) ? ' kw' : ''}" aria-pressed="${sel === i}" data-piece="${i}">${x === '___' ? 'fill me' : esc(x)}</button>${sel === null && cur === i + 1 ? C : ''}`).join('') + (t.length ? '' : '<span class="ghost">Tap pieces below to build your query</span>');
+  $('tip').textContent = lock ? '' : sel !== null ? (t[sel] === '___' ? 'Tap a piece below to fill the gap.' : `Swap "${t[sel]}" by tapping a piece below, or remove it.`) : t.length ? 'Tap a piece to swap or remove it.' : '';
   $('del').disabled = sel === null && cur === 0;
-  const at = [...document.querySelectorAll('.swipe')].map(x => x.scrollLeft);
-  $('palette').innerHTML = `<h3>Clauses and signs</h3><div>${['SELECT','*',',','FROM','WHERE','AND','OR','=','>','<','>=','<=','<>'].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>
-  <h3>Tables</h3><div>${tables().map(s => chip(s)).join('')}</div><h3>Columns</h3><div>${allCols().map(s => chip(s)).join('')}</div>
-  <h3>Numbers (swipe for more)</h3><div class="swipe">${[0,10,20,30,40,50,60,70,80,90,100].map(s => chip(s)).join('')}</div><h3>Words from the tables (swipe for more)</h3><div class="swipe">${words().map(s => chip(`'${s}'`)).join('')}</div>`;
-  document.querySelectorAll('.swipe').forEach((x, i) => { x.scrollLeft = at[i] || 0; });
+  if (lock) return;
+  const tabs = [['clauses','Clauses'],['tables','Tables'],['columns','Columns'],['values','Values']];
+  let body = '';
+  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR'].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div><h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>`;
+  if (ptab === 'tables') body = `<div>${tables().map(s => chip(s, 'tbl')).join('')}</div>`;
+  if (ptab === 'columns') body = tables().map(n => `<h3>in <code>${n}</code></h3><div>${columns(n).map(s => chip(s)).join('')}</div>`).join('');
+  if (ptab === 'values') {
+    const grp = [['job', 'SELECT DISTINCT job FROM villagers WHERE job IS NOT NULL'], ['name', 'SELECT name FROM villagers'], ['item', 'SELECT item FROM stores']];
+    body = `<h3>Numbers</h3><div class="swipe">${[0,10,20,30,40,50,60,70,80,90,100].map(s => chip(s)).join('')}</div>` +
+      grp.map(([c, q]) => `<h3>Words in <code>${c}</code></h3><div>${ask(db, q).rows.map(r => chip(`'${r[0]}'`)).join('')}</div>`).join('');
+  }
+  $('palette').innerHTML = `<div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${ptab === k}">${l}</button>`).join('')}</div><div class="drawer">${body}</div>`;
 }
 function draw() {
   const t = task(); drawIsland();
@@ -846,7 +924,7 @@ function draw() {
   const over = !t && S.done.length === TASKS.length;
   $('kind').textContent = t ? t.kind : over ? 'End of the prototype' : 'Day complete';
   $('ask').textContent = t ? t.ask : over ? 'That is everything in this first test. The island is yours: run any SELECT you like.' : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
-  $('ask').hidden = S.passed; $('moveon').hidden = !!t || over || S.rest; $('hint').hidden = !t || S.passed || !S.door; $('hint').textContent = hints ? 'Show me one that works' : 'Hint';
+  $('ask').hidden = S.passed; $('task').hidden = S.passed && !!t; $('habit').innerHTML = folkSVG('Habit'); $('moveon').hidden = !!t || over || S.rest; $('hint').hidden = !t || S.passed || !S.door; $('hint').textContent = hints ? 'Show me one that works' : 'Hint';
   $('warn').hidden = canSave; drawDoor();
   let h = '';
   if (msg) { h += `<div class="say${msg.good ? ' good' : ''}"><b>${ELDER}</b><p>${esc(msg.say)}</p>${msg.raw ? `<details><summary>What the database said</summary><code>${esc(msg.raw)}</code></details>` : ''}${msg.wrote ? `<p class="small">What the helpers wrote to do it:</p><pre>${esc(msg.wrote.join(';\n'))};</pre>` : ''}${S.passed && msg.good ? '<button class="main" id="next">Carry on</button>' : ''}</div>`; }
@@ -854,7 +932,7 @@ function draw() {
   $('answer').innerHTML = h;
   $('tables').innerHTML = tables().map(n => `<p><b>${n}</b><br>${columns(n).join(', ')}</p>`).join('');
 }
-function addPiece(s) { const t = tok(S.text); if (sel !== null) { t[sel] = s; cur = sel + 1; } else { t.splice(cur, 0, s); cur++; } sel = null; S.text = join(t); const g = t.indexOf('___'); if (g >= 0) sel = g; save(); drawDoor(); }
+function addPiece(s) { const t = tok(S.text); if (sel !== null) { t[sel] = s; cur = sel + 1; } else { t.splice(cur, 0, s); cur++; } sel = null; S.text = join(t); const g = t.indexOf('___'); if (g >= 0) sel = g; ptab = suggestTab(tok(S.text)); save(); drawDoor(); }
 function wire() {
   const on = (id, f) => $(id).addEventListener('click', f);
   const door = d => { $('sql').blur(); S.door = d; S.text = clean(S.text); setText(S.text); save(); draw(); };
@@ -868,6 +946,7 @@ function wire() {
   document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.add !== undefined) addPiece(b.dataset.add);
     else if (b.dataset.piece !== undefined) { const i = +b.dataset.piece; if (sel === i) { sel = null; cur = i + 1; } else sel = i; drawDoor(); }
+    else if (b.dataset.tab) { ptab = b.dataset.tab; drawDoor(); }
     else if (b.dataset.look) { look = look === b.dataset.look ? null : b.dataset.look; drawIsland(); }
     else if (b.id === 'next') { advance(); save(); draw(); scrollTo(0, 0); } });
   const q = $('sql');
