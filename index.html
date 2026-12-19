@@ -1279,7 +1279,7 @@ const TASKS = [
   goal:"Water smudged some amounts into blanks and flipped others to negatives. Show every row whose amount is NULL or below zero.",
   ok:"Four damaged rows. Blanks and minus signs are the first things to look for in any messy data.",
   hint:"WHERE amount IS NULL OR amount < 0."},
- {day:22, concept:'ledger', blank:true, must:/\bGROUP\s+BY\b/i, mustSay:"I need GROUP BY here, to put identical rows into one pile and count each pile.", ref:'SELECT who, item, amount, COUNT(*) FROM ledger GROUP BY who, item, amount HAVING COUNT(*) > 1',
+ {day:22, concept:'ledger', blank:true, ref:'SELECT who, item, amount, COUNT(*) FROM ledger GROUP BY who, item, amount HAVING COUNT(*) > 1',
   goal:"Some entries were copied twice. Show who, item and amount, with a count, for every combination that appears more than once. Pile by the three columns, and keep only the piles of more than one.",
   ok:"Two entries were written twice. Piling by every column and keeping the piles bigger than one is the standard way to find duplicates.",
   hint:"GROUP BY who, item, amount HAVING COUNT(*) > 1."},
@@ -1308,15 +1308,15 @@ const TASKS = [
   goal:"Show the id and amount of the negative rows with the minus sign removed, calling the column amount. Use ABS.",
   ok:"The two flipped rows, back to positive. ABS is the absolute value: how far a number is from zero.",
   hint:"SELECT id, ABS(amount) AS amount FROM ledger WHERE amount < 0."},
- {day:23, concept:'repair', blank:true, change:true, must:/\bNOT\s+IN\b[\s\S]*\bMIN\s*\(/i, mustSay:"Keep the first copy and cut the rest: delete the rows whose id is NOT IN the smallest id of each group of identical rows (MIN(id) with GROUP BY).", ref:'DELETE FROM ledger WHERE id NOT IN (SELECT MIN(id) FROM ledger GROUP BY who, item, amount)',
+ {day:23, concept:'repair', blank:true, change:true, ref:'DELETE FROM ledger WHERE id NOT IN (SELECT MIN(id) FROM ledger GROUP BY who, item, amount)',
   goal:"The Repair. First, cut out the copies. Delete every row whose id is not the smallest id in its group of identical who, item and amount, so each entry keeps its first row. A subquery with MIN(id) and GROUP BY gives the ids to keep.",
   ok:"Two copies gone, and every original kept. This is the standard way to delete duplicates: keep the smallest id of each group.",
   hint:"DELETE FROM ledger WHERE id NOT IN (SELECT MIN(id) FROM ledger GROUP BY who, item, amount)."},
- {day:23, concept:'repair', blank:true, change:true, must:/\bTRIM\s*\([\s\S]*\bSUBSTR\s*\(/i, mustSay:"Use TRIM and SUBSTR with UPPER and LOWER, glued together with ||.", ref:'UPDATE ledger SET who = UPPER(SUBSTR(TRIM(who), 1, 1)) || LOWER(SUBSTR(TRIM(who), 2))',
+ {day:23, concept:'repair', blank:true, change:true, ref:'UPDATE ledger SET who = UPPER(SUBSTR(TRIM(who), 1, 1)) || LOWER(SUBSTR(TRIM(who), 2))',
   goal:"Tidy every name: no stray spaces, a capital first letter, and the rest in lower case. Build it from UPPER, LOWER, SUBSTR and TRIM joined with ||. (SUBSTR(text, 2) with no length gives everything from the second letter on.)",
   ok:"Every name is tidy: Drift, Marigold, Onion, Towers, Habit. One UPDATE fixed spaces and capitals together, and only the rows that needed it changed.",
   hint:"SET who = UPPER(SUBSTR(TRIM(who), 1, 1)) || LOWER(SUBSTR(TRIM(who), 2))."},
- {day:23, concept:'repair', blank:true, change:true, must:/\bREPLACE\s*\(/i, mustSay:"Use REPLACE to swap the z for an s.", ref:"UPDATE ledger SET item = REPLACE(item, 'z', 's')",
+ {day:23, concept:'repair', blank:true, change:true, ref:"UPDATE ledger SET item = REPLACE(item, 'z', 's')",
   goal:"Fix the misspelled yamz: change the item column, swapping every z for an s with REPLACE. No WHERE is needed, because REPLACE leaves every item without a z alone.",
   ok:"Yams. REPLACE only touches items that contain the old text, so the rest of the ledger stayed as it was.",
   hint:"UPDATE ledger SET item = REPLACE(item, 'z', 's')."},
@@ -1324,15 +1324,15 @@ const TASKS = [
   goal:"One more typo: the item fich should be fish. Change it with UPDATE, and pick the row with WHERE.",
   ok:"Fish. When a typo is a single odd word, a plain UPDATE with WHERE is the clearest fix.",
   hint:"UPDATE ledger SET item = 'fish' WHERE item = 'fich'."},
- {day:23, concept:'repair', blank:true, change:true, must:/\bABS\s*\(/i, mustSay:"Use ABS to drop the minus sign.", ref:'UPDATE ledger SET amount = ABS(amount) WHERE amount < 0',
+ {day:23, concept:'repair', blank:true, change:true, ref:'UPDATE ledger SET amount = ABS(amount) WHERE amount < 0',
   goal:"Mend the flipped amounts: set each negative amount to its ABS. Use WHERE so only the negative rows change.",
   ok:"The minus signs are gone. The WHERE kept the healthy rows out of it.",
   hint:"UPDATE ledger SET amount = ABS(amount) WHERE amount < 0."},
- {day:23, concept:'repair', blank:true, change:true, must:/\bCOALESCE\s*\(/i, mustSay:"Use COALESCE, which gives the first value that is not NULL.", ref:'UPDATE ledger SET amount = COALESCE(amount, 0)',
+ {day:23, concept:'repair', blank:true, change:true, ref:'UPDATE ledger SET amount = COALESCE(amount, 0)',
   goal:"Mend the smudged blanks: replace every NULL amount with 0. Use COALESCE, which gives the first value that is not NULL.",
   ok:"No more blanks. COALESCE(amount, 0) means: use the amount, or 0 if there is none.",
   hint:"UPDATE ledger SET amount = COALESCE(amount, 0)."},
- {day:23, concept:'repair', blank:true, alias:'total', must:/\bGROUP\s+BY\b[\s\S]*\bORDER\s+BY\b/i, mustSay:"I need GROUP BY to total each villager's amounts for each item, and ORDER BY who, item to sort them.", ref:'SELECT who, item, SUM(amount) AS total FROM ledger GROUP BY who, item ORDER BY who, item',
+ {day:23, concept:'repair', blank:true, alias:'total', ref:'SELECT who, item, SUM(amount) AS total FROM ledger GROUP BY who, item ORDER BY who, item',
   goal:"Check the repair. For each who and item, show the total amount, calling the column total, sorted by who and then item.",
   ok:"A clean ledger: five villagers, their items, honest totals. Everything you learned is in that one query: SELECT, SUM, GROUP BY, ORDER BY.",
   hint:"SELECT who, item, SUM(amount) AS total FROM ledger GROUP BY who, item ORDER BY who, item."},
@@ -1382,7 +1382,7 @@ const TASKS = [
   goal:"How many days from the 19th of December to the 25th? Subtract the two days after turning each into a number with julianday, and call the column days_left.",
   ok:"Six days. julianday turns a day into a number of days, so subtraction counts the gap.",
   hint:"SELECT julianday('2026-12-25') - julianday('2026-12-19') AS days_left."},
- {day:22, concept:'substr', alias:'name', must:/\|\|/, mustSay:"I need || here, to join the capital letter to the rest of the name.", ref:"SELECT UPPER(SUBSTR(TRIM(who), 1, 1)) || LOWER(SUBSTR(TRIM(who), 2)) AS name FROM ledger WHERE id IN (4, 6, 14)",
+ {day:22, concept:'substr', alias:'name', ref:"SELECT UPPER(SUBSTR(TRIM(who), 1, 1)) || LOWER(SUBSTR(TRIM(who), 2)) AS name FROM ledger WHERE id IN (4, 6, 14)",
   teach:"Tomorrow's repair tidies every name, so practise on three of them. Take the first letter as a capital, then add the rest in lower case, joined with ||. SUBSTR(text, 2) with no length gives everything from the second letter on. Tap Run.",
   goal:"For rows 4, 6 and 14, show each name tidied: the first letter as a capital, the rest in lower case, trimmed, calling the column name.",
   ok:"Marigold, Onion and Drift, tidy at last. That exact piece is the heart of tomorrow's repair.",
@@ -1522,7 +1522,7 @@ function judge(t, sql, res) { // '' means right; otherwise what the elder says
   const sorted = /ORDER\s+BY/i.test(t.ref);
   if (t.alias && sameAnswer(res, want) && !res.cols.some(c => c.toLowerCase() === t.alias)) return `The right answer, but the column is called ${res.cols.find(c => !/^name$/i.test(c)) || res.cols[0]}. Name it with AS ${t.alias}.`;
   if (sameAnswer(res, want)) {
-    if (sorted) { const o = orderNote(t, res, want); if (o) return o; }
+    if (sorted) { const o = orderNote(t, res, want); if (o) return o; if (!/ORDER\s+BY/i.test(sql)) return 'The rows came out in the right order this time, but only ORDER BY promises an order. Without it a database may shuffle them, so add ORDER BY.'; }
     try { ask(hidden, t.ref); } catch (e) { return ''; } // a table only this island has: nothing to compare against
     return other && sameAnswer(other, ask(hidden, t.ref)) && (!sorted || !orderNote(t, other, ask(hidden, t.ref))) ? '' : lucky;
   }
@@ -1634,7 +1634,7 @@ function quiet(sql, res) { // queries that run without complaint but probably do
   if (U.includes('GROUP') && f0 > 0) { const gi = U.indexOf('GROUP'), ge = [U.indexOf('HAVING'), U.indexOf('ORDER'), U.indexOf('LIMIT'), t.length].filter(x => x > gi).sort((a, b) => a - b)[0];
     const gcols = t.slice(gi + 2, ge).filter(isWord).map(x => x.toLowerCase()), items = []; let depth = 0, item = [];
     for (let i = 1; i < f0; i++) { if (t[i] === '(') depth++; else if (t[i] === ')') depth--; if (t[i] === ',' && !depth) { items.push(item); item = []; } else item.push(t[i]); } items.push(item);
-    for (const it of items) { if (it.includes('(')) continue; const last = it[it.length - 1] || ''; if (isWord(last) && lc.includes(last.toLowerCase()) && !gcols.includes(last.toLowerCase())) return `${last} isn't in GROUP BY, so SQLite shows it from just one row of each pile, which may not say anything true about the whole pile. Add it to GROUP BY, or leave it out.`; } }
+    const gnum = t.slice(gi + 2, ge).filter(x => /^\d+$/.test(x)).map(n => ((items[n - 1] || []).slice(-1)[0] || '').toLowerCase()); for (const it of items) { if (it.includes('(')) continue; const last = it[it.length - 1] || ''; if (isWord(last) && lc.includes(last.toLowerCase()) && !gcols.includes(last.toLowerCase()) && !gnum.includes(last.toLowerCase())) return `${last} isn't in GROUP BY, so SQLite shows it from just one row of each pile, which may not say anything true about the whole pile. Add it to GROUP BY, or leave it out.`; } }
   if (S.day >= 18 && f0 > 0 && !U.includes('GROUP') && U.slice(1, f0).some(x => AGG.includes(x))) { let d = 0, cs = false; for (let i = 1; i < f0; i++) { if (t[i] === '(') d++; else if (t[i] === ')') d--; else if (!d && U[i] === 'CASE') cs = true; }
     if (cs) { const ei = U.lastIndexOf('END', f0), lab = U[ei + 1] === 'AS' ? t[ei + 2] : ''; return `COUNT gives one answer for the whole table. To count each label separately, group by the label${lab ? `: GROUP BY ${lab}` : ''}.`; } }
   if (f0 > 0 && !U.includes('GROUP') && U.slice(1, f0).some(x => AGG.includes(x))) { let depth = 0; for (let i = 1; i < f0; i++) { if (t[i] === '(') depth++; else if (t[i] === ')') depth--; else if (!depth && lc.includes(t[i].toLowerCase()) && !AGG.includes(U[i - 1])) return U.slice(1, f0).filter(x => AGG.includes(x)).every(x => x === 'MIN' || x === 'MAX') ? `That worked, and SQLite lets this one through on purpose: with MIN or MAX, the ${t[i]} it shows comes from the row that has the smallest or biggest value. Most databases refuse it, though, so ${S.day >= 20 ? 'the portable way is a subquery for the biggest value, which keeps ties.' : 'ORDER BY with LIMIT 1 is the habit that works everywhere, though it keeps just one row if there is a tie.'}` : `That ran, but the ${t[i]} it shows is just one row SQLite happened to pick. A COUNT or SUM describes all the rows together, not any one of them. Most databases would refuse this query.${S.day >= 18 ? ` For one answer for each ${t[i]}, add GROUP BY ${t[i]}.` : ''}`; } }

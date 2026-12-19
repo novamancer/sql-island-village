@@ -1,6 +1,6 @@
 # SQL Island: project snapshot
 
-**Next: Amelia's first-play (15 minutes, FIRST-PLAY.md), then her answer on judging quests by result match.**
+**Next: Amelia's first-play (15 minutes, FIRST-PLAY.md), then fix what she finds. Pause new eras and SQL topics.**
 
 Last refreshed: 2026-12-19 (Pacific), after era 10. The top sections below describe the game as it stands now; the dated rounds at the bottom are the history. Live game: https://novamancer.github.io/sql-island-village/
 Repo: https://github.com/novamancer/sql-island-village (main branch, deployed by GitHub Pages)
@@ -185,3 +185,10 @@ From the six-tester report in /mnt/project-files/sql-island/playtest-era10-2026-
 - Hunger meter (Amelia's call): the red bar and its explanations are gone from day 10. Hunger stops rising after day 9. The data column stays.
 - Ending (Amelia's call): less content, more heart. After the last quest, Habit finds a photo album: one page for each of the six villagers with a line about how the player helped them, then a group photo. The long recap paragraph is gone. All new lines are for Amelia's review.
 - Plan from Amelia: pause new eras and SQL topics; keep the "Next:" line current every session; run the six-persona playtest at milestones with a quick Newbie pass in between. Open question to ask her: judge most quests by whether the result matches, keeping keyword rules for quests that teach a keyword (nothing changes until she answers).
+
+## Round: judge by result (Dec 19, sw sqli-30)
+- Amelia's ruling: judge most quests by whether the result matches; keep a keyword rule (`must`) only where the quest teaches that keyword or function.
+- Still keyword-ruled: LIKE, JOIN/LEFT JOIN/three-table/self-join, GROUP BY, HAVING, COUNT(DISTINCT), subqueries, EXISTS, CASE, UNION, TRIM/SUBSTR/REPLACE/ABS/|| and COALESCE in their teaching quests, date functions, ADD COLUMN, DEFAULT, DROP TABLE, CREATE VIEW and the query on the view.
+- Now judged by result alone: the duplicate finder, the whole repair (dedupe, names, spelling, signs, blanks), the totals check and the tidy-three-names quest.
+- Kept as a teaching rule: if the quest asks for a sort, the answer must use ORDER BY, because only ORDER BY promises an order.
+- Fixed: GROUP BY 1, 2, 3 no longer triggers "isn't in GROUP BY".
