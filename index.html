@@ -148,6 +148,8 @@ body.notes-open #toast{bottom:calc(62vh + 12px)}
 .tabs button.wants{border-color:var(--go)!important;color:var(--go);animation:wants 1.2s ease-in-out infinite}
 @keyframes wants{50%{box-shadow:0 0 0 4px #1d6b5733}}
 #output:empty{display:none}#output{margin-top:8px}.outlabel{margin:6px 0 2px;font-size:13.5px;font-weight:700;color:var(--go);text-transform:uppercase;letter-spacing:.04em}
+.rain line{animation:rainfall 1s linear infinite}@keyframes rainfall{from{transform:translateY(-12px)}to{transform:translateY(26px)}}
+.photo{margin:0 auto;max-width:300px;background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:12px 12px 10px;box-shadow:0 4px 14px #0002;transform:rotate(-1.2deg)}.photo.group{max-width:340px;transform:rotate(1deg)}.photo .pic{background:linear-gradient(#cfeff2,#bfe6c4 70%);border-radius:3px;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;min-height:150px;padding:10px 4px 6px}.photo .pic i{display:block;width:120px;height:112px}.photo.group .pic i{width:84px;height:78px}.photo .pic svg{width:100%;height:100%;overflow:visible}.photo figcaption{text-align:center;margin-top:8px;font-size:15px}#album{margin:14px 0 22px;text-align:center}#album blockquote{margin:14px auto 8px;max-width:360px;font-size:16px;line-height:1.45;font-style:italic}#album .aprog{margin:4px 0 8px;font-size:13px;color:#5b7a80}#album .anav{display:flex;gap:10px;justify-content:center;margin-top:8px}#album .anav button{min-width:110px;min-height:44px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style></head><body><div class="wrap"><main>
 <p id="loading">Opening the island…</p>
@@ -1997,7 +1999,7 @@ function nextDay() {
   if (task()) { msg = {say: `There's still a quest waiting today. Next day opens once today's quests are done. Days only move when you're ready.`}; draw(); $('answer').scrollIntoView({block:'center', behavior:'smooth'}); return; }
   if (S.done.length === TASKS.length) { draw(); return; }
   const before = taskId();
-  db.run('UPDATE villagers SET hunger = MIN(100, hunger + 5)'); S.day++; S.rest = false;
+  if (S.day < 9) db.run('UPDATE villagers SET hunger = MIN(100, hunger + 5)'); S.day++; S.rest = false;
   if (S.day >= 5 && !hasTable('cargo')) db.run(CARGO);
   if (S.day >= 17 && !hasTable('workplaces')) db.run(WORKPLACES);
   if (S.day >= 22 && !hasTable('ledger')) db.run(LEDGER);
@@ -2085,6 +2087,23 @@ const CRATES = `<g transform="translate(-4 -8)"><rect x="-10" y="-9" width="10" 
 const LIGHTHOUSE = `<path class="beam" d="M0 -40 L70 -58 L70 -22 Z M0 -40 L-70 -58 L-70 -22 Z" fill="#fff3b0" opacity="0"/><ellipse cx="1" cy="5" rx="12" ry="4" fill="#0002"/><path d="M-9 5 L-6 -32 L6 -32 L9 5 Z" fill="#fff"/><path d="M-8.2 -6 L8.2 -6 L7.6 -14 L-7.6 -14 Z M-6.9 -22 L6.9 -22 L6.5 -29 L-6.5 -29 Z" fill="#d9534f"/><path d="M-9 5 L-6 -32 L6 -32 L9 5 Z" fill="none" stroke="#17323a" stroke-width="1.4" stroke-linejoin="round"/><rect x="-6" y="-42" width="12" height="10" rx="2" fill="#7d8a8c" stroke="#17323a" stroke-width="1.2"/><circle class="lamp" cx="0" cy="-37" r="3.4" fill="#cfd6d4"/><path d="M-8 -42 L0 -49 L8 -42 Z" fill="#b5533c" stroke="#17323a" stroke-width="1.2" stroke-linejoin="round"/><rect x="-3" y="-2" width="6" height="7" rx="1" fill="#7a4a2e"/>`;
 const sign = (x, y, text, sub) => { const w = text.length * 7.6 + 16;
   return `<g data-sign="${text}" class="sign" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-2" y="-2" width="4" height="16" fill="#7a5532"/><rect x="${-w / 2}" y="-17" width="${w}" height="${sub ? 24 : 17}" rx="4" fill="#fff7e6" stroke="#7a5532" stroke-width="2"/><text y="-5" text-anchor="middle" class="signt">${text}</text>${sub ? `<text y="4" text-anchor="middle" class="signs">${sub}</text>` : ''}</g>`; };
+function wetness() { if (S.day < 22) return 0; const rep = TASKS.map((t, i) => [t, i]).filter(([t]) => t.concept === 'repair'); return rep.length ? 1 - rep.filter(([, i]) => S.done.includes(i)).length / rep.length : 0; }
+function weather() {
+  if (S.day < 22) return '';
+  const w = wetness(); let g = '';
+  if (w > 0) {
+    g += `<rect width="100%" height="100%" fill="#3b566e" opacity="${(0.3 * w).toFixed(2)}"/>`;
+    MAP.forEach((row, r) => [...row].forEach((c, k) => { if (c !== '~' && c !== 'd' && (k * 7 + r * 13) % 5 === 0) { const [x, y] = hc(k, r); g += `<ellipse cx="${(x + 5).toFixed(1)}" cy="${(y + 9).toFixed(1)}" rx="${(11 * (0.5 + w / 2)).toFixed(1)}" ry="${(3.6 * (0.5 + w / 2)).toFixed(1)}" fill="#9fd0e8" opacity="${(0.6 * w).toFixed(2)}"/><path d="M${(x - 2).toFixed(1)} ${(y + 8).toFixed(1)}h6" stroke="#fff" stroke-width="1" opacity="${(0.5 * w).toFixed(2)}" stroke-linecap="round"/>`; } }));
+    const cloud = (cx, cy, sc) => `<g transform="translate(${cx.toFixed(0)} ${cy}) scale(${sc.toFixed(2)})" fill="#6b7d8e" opacity="${Math.min(1, 0.35 + w).toFixed(2)}"><circle cx="0" cy="0" r="11"/><circle cx="14" cy="-5" r="14"/><circle cx="30" cy="1" r="10"/><rect x="-11" y="0" width="52" height="10" rx="5"/></g>`;
+    g += cloud(ISLAND_W * 0.12, 20, 0.7 + 0.5 * w) + cloud(ISLAND_W * 0.58, 14, 0.6 + 0.5 * w);
+    if (w > 0.5) { g += '<g class="rain" stroke="#cfe8f7" stroke-width="1.3" stroke-linecap="round" opacity=".55">'; for (let i = 0; i < 16; i++) { const x = (i * 53 + 17) % Math.round(ISLAND_W), y = (i * 37) % Math.round(ISLAND_H * 0.7); g += `<line x1="${x}" y1="${y}" x2="${x - 3}" y2="${y + 9}" style="animation-delay:${-(i % 7) * 0.16}s"/>`; } g += '</g>'; }
+  } else {
+    const R = ISLAND_W * 0.3, cx = ISLAND_W * 0.5, by = ISLAND_H * 0.4;
+    ['#ff8a8a', '#ffc27a', '#fff08a', '#9be39b', '#8ec9ff'].forEach((col, i) => { const r = R - i * 4; g += `<path d="M${(cx - r).toFixed(0)} ${by.toFixed(0)} A${r.toFixed(0)} ${r.toFixed(0)} 0 0 1 ${(cx + r).toFixed(0)} ${by.toFixed(0)}" fill="none" stroke="${col}" stroke-width="3.2" opacity=".5"/>`; });
+    g += `<circle cx="${(ISLAND_W - 30).toFixed(0)}" cy="28" r="22" fill="#ffe9a0" opacity=".45"/><circle cx="${(ISLAND_W - 30).toFixed(0)}" cy="28" r="12" fill="#ffd35c"/>`;
+  }
+  return g;
+}
 function islandSVG() {
   let shallow = '', tiles = '', props = '', edge = '';
   const land = c => c !== '~' && c !== 'd', at = (k, r) => (MAP[r] || '')[k] || '~';
@@ -2114,7 +2133,7 @@ function islandSVG() {
 <defs><radialGradient id="sea" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#9fdbe2"/><stop offset="1" stop-color="#5fb4c9"/></radialGradient></defs>
 <rect width="100%" height="100%" fill="url(#sea)"/><g fill="none" stroke="#e6f7f7" stroke-width="2" stroke-linecap="round" opacity=".7">${waves}</g>
 <g fill="#bfeae9" opacity=".75">${shallow}</g>${tiles}<path d="${edge}" fill="none" stroke="#a5834f" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round"/>${props}
-${sign(vx + HW / 2, vy - 22, 'villagers', 'table')}${sign(hx + 2, hy - 30, 'stores', 'table')}${hasTable('cargo') ? (() => { const [dx, dy] = hc(7, 4); return sign(dx - 4, dy - 34, 'cargo', 'table'); })() : ''}</svg>`;
+${sign(vx + HW / 2, vy - 22, 'villagers', 'table')}${sign(hx + 2, hy - 30, 'stores', 'table')}${hasTable('cargo') ? (() => { const [dx, dy] = hc(7, 4); return sign(dx - 4, dy - 34, 'cargo', 'table'); })() : ''}${weather()}</svg>`;
 }
 function folkSVG(n, small) {
   const [col, job] = LOOKS[n] || [newcomerColour(n), null], S = small ? .8 : 1;
@@ -2142,7 +2161,7 @@ function folkSVG(n, small) {
 const cell = c => c === null ? '<i>NULL</i>' : esc(c);
 const miniTable = r => `<div class="scroll mini"><table><thead><tr>${r.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(x => `<tr>${x.map(c => `<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 function lookHTML() {
-  if (!look) return 'Everyone in the village is one row of the <code>villagers</code> table. The red bar is hunger. Tap anyone, or the fire or the storehouse, to see their row.';
+  if (!look) return 'Everyone in the village is one row of the <code>villagers</code> table. ' + (S.day <= 9 ? 'The red bar is hunger. ' : '') + 'Tap anyone, or the fire or the storehouse, to see their row.';
   if (look === '@cargo') return `The crates on the dock are the <code>cargo</code> table:${miniTable(ask(db, 'SELECT * FROM cargo'))}`;
   if (look[0] === '@') { const b = look.slice(1), r = ask(db, `SELECT * FROM buildings WHERE name = '${b}'`);
     return `The ${b} is a row in the <code>buildings</code> table:${miniTable(r)}${b === 'Storehouse' ? `What's inside it is the <code>stores</code> table:${miniTable(ask(db, 'SELECT * FROM stores'))}` : ''}`; }
@@ -2154,7 +2173,7 @@ function drawIsland() {
   const pos = (x, y) => `left:${(x / ISLAND_W * 100).toFixed(2)}%;top:${(y / ISLAND_H * 100).toFixed(2)}%`;
   MAP.forEach((row, r) => [...row].forEach((c, k) => { if (SPOTS_OF[c] && (c !== 'L' || hasBuilding('Lighthouse')) && (c !== 'd' || hasTable('cargo'))) { const [x, y] = hc(k, r); h += `<button class="spot${look === SPOTS_OF[c] ? ' sel' : ''}" data-look="${SPOTS_OF[c]}" style="${pos(x, y)}" aria-label="${SPOTS_OF[c].slice(1)}"></button>`; } }));
   v.forEach(([n, job, hu], i) => { const [k, r] = spotOf(n, i), [x, y] = hc(k, r);
-    h += `<button class="v${picked.includes(n) ? ' on' : ''}${look === n ? ' sel' : ''}${outs.includes(n) ? ' out' : ''}" data-look="${n}" style="${pos(x, y)};animation-delay:${-i * .37}s" aria-label="${n}, ${job || 'no job'}, hunger ${hu}">${thanks && picked.includes(n) ? `<em>${thanks}</em>` : ''}<i>${folkSVG(n, n === 'Boogaloo')}</i><span>${n}<small${job === null ? ' class="nul"' : ''}>${job === null ? 'NULL' : esc(job)}</small></span><u><s style="width:${hu}%"></s></u>${ranks[n] ? `<b class="rank">${ranks[n]}</b>` : ''}</button>`; });
+    h += `<button class="v${picked.includes(n) ? ' on' : ''}${look === n ? ' sel' : ''}${outs.includes(n) ? ' out' : ''}" data-look="${n}" style="${pos(x, y)};animation-delay:${-i * .37}s" aria-label="${n}, ${job || 'no job'}, hunger ${hu}">${thanks && picked.includes(n) ? `<em>${thanks}</em>` : ''}<i>${folkSVG(n, n === 'Boogaloo')}</i><span>${n}<small${job === null ? ' class="nul"' : ''}>${job === null ? 'NULL' : esc(job)}</small></span>${S.day <= 9 ? `<u><s style="width:${hu}%"></s></u>` : ''}${ranks[n] ? `<b class="rank">${ranks[n]}</b>` : ''}</button>`; });
   $('island').style.aspectRatio = `${ISLAND_W.toFixed(0)} / ${ISLAND_H.toFixed(0)}`;
   if (win) h += `<div class="win" role="status"><span>✓</span>${win}</div>`;
   $('island').innerHTML = h;
@@ -2236,13 +2255,29 @@ function drawDoor() {
   const want = gapTab();
   $('palette').innerHTML = `<p class="plabel">Pieces, in four groups. Tap a group to switch.</p><div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${ptab === k}"${want === k && ptab !== k ? ' class="wants"' : ''}>${l}</button>`).join('')}</div><div class="drawer">${body}</div>`;
 }
+const ALBUM = [
+  ['Drift', 'Fisher', "You fed me before I had finished my first sentence. I have never gone out on the water hungry since."],
+  ['Marigold', 'Farmer', "You counted my yams and never once told me I had it wrong. It really did all turn out all right."],
+  ['Towers', 'Builder', "You told me to rest, and to build just one tower. The lighthouse is still standing, and so am I."],
+  ['Onion', 'Gatherer', "You sorted my baskets until I could find anything. Even my name is spelled right in the ledger now."],
+  ['Habit', 'Elder', "I only ever asked you to look around first. You learned to ask better questions than I ever did."],
+  ['Boogaloo', 'Child', "You gave me the lamp to keep. I dance at the top of the lighthouse every night, so you can always find us."]
+];
+let albumPage = 0;
+function drawAlbum() {
+  let al = $('album'); if (!al) { al = document.createElement('div'); al.id = 'album'; $('task').after(al); }
+  const last = ALBUM.length, g = albumPage === last, [n, job, line] = g ? [] : ALBUM[albumPage];
+  al.hidden = false;
+  al.innerHTML = `<p class="aprog">Photo ${albumPage + 1} of ${last + 1}</p><figure class="photo${g ? ' group' : ''}"><div class="pic">${g ? ALBUM.map(([m]) => `<i>${folkSVG(m, m === 'Boogaloo')}</i>`).join('') : `<i>${folkSVG(n, n === 'Boogaloo')}</i>`}</div><figcaption>${g ? '<b>All of us</b>' : `<b>${n}</b> · ${job}`}</figcaption></figure><blockquote>${esc(g ? 'Everyone, together on the island you looked after. Thank you for asking us so many good questions.' : line)}</blockquote><div class="anav"><button class="plain" data-album="prev"${albumPage === 0 ? ' disabled' : ''}>Back</button><button class="plain" data-album="next"${g ? ' disabled' : ''}>${g ? 'The end' : albumPage === last - 1 ? 'The last photo' : 'Next'}</button></div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-album]'); if (b && !b.disabled) { albumPage = Math.max(0, Math.min(ALBUM.length, albumPage + (b.dataset.album === 'next' ? 1 : -1))); drawAlbum(); } });
 function draw() {
   const t = task(); drawIsland();
   { const left = TASKS.filter((x, i) => x.day <= S.day && !S.done.includes(i)).length; $('day').innerHTML = `Day ${S.day} <small class="prog">${left ? `${left} quest${left === 1 ? '' : 's'} left today` : S.done.length === TASKS.length ? 'all quests done' : 'day complete'}</small>`; }
   const over = !t && S.done.length === TASKS.length;
-  $('next-day').hidden = over;
-  $('kind').textContent = t ? (t.place ? 'Quick check (optional)' : KINDS[levelOf(t)]) : over ? 'The end, for now' : 'Day complete';
-  $('ask').textContent = t ? (t.place ? t.goal : levelOf(t) === 0 ? t.teach : t.goal + (guide() === 'guided' ? FADE_NOTE[levelOf(t)] : '')) : over ? "That's every quest on the island so far, and you did all of them. You can now pick columns, filter with WHERE, AND and OR, sort, LIMIT, DISTINCT, count and add up, name answers with AS, pick rows with IN, BETWEEN and LIKE, handle blanks with IS NULL and COALESCE, and change the island with UPDATE, INSERT and DELETE, keeping or undoing each change. You even built your own table, with rules, and you can look around a database you have never seen, and you can join tables together, with JOIN, LEFT JOIN, nicknames, three tables at once and even a table joined to itself, and you can sort rows into piles with GROUP BY and keep only the piles you want with HAVING, ask a question inside a question with a subquery or EXISTS, make your own labels with CASE, and stack two lists with UNION. You even repaired the storm-soaked ledger: you found the smudges and the copies, cut out the duplicates, tidied the names and numbers with TRIM, SUBSTR, REPLACE, ABS and COALESCE, and saved your answer as a view. That is the whole ladder, from SELECT to a real repair job. The island is yours: ask it anything. I'll be by the fire." : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
+  $('next-day').hidden = over; if (over) drawAlbum(); else if ($('album')) $('album').hidden = true;
+  $('kind').textContent = t ? (t.place ? 'Quick check (optional)' : KINDS[levelOf(t)]) : over ? 'The end' : 'Day complete';
+  $('ask').textContent = t ? (t.place ? t.goal : levelOf(t) === 0 ? t.teach : t.goal + (guide() === 'guided' ? FADE_NOTE[levelOf(t)] : '')) : over ? "While the island dried out, Habit found something at the bottom of a chest: a photo album, with a page for each of us. Have a look." : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
     document.querySelectorAll('#guide button').forEach(b => b.setAttribute('aria-pressed', b.dataset.guide === guide()));
   $('ask').hidden = S.passed; $('task').hidden = S.passed && !!t; $('habit').innerHTML = folkSVG('Habit'); $('moveon').hidden = !!t || over || S.rest; $('hint').hidden = !t || S.passed || !S.door || guide() === 'off' || levelOf(t) === 0 || hints >= hintPlan(t).length; if (t) $('hint').textContent = nextHint(t); $('skipPlace').hidden = !(t && t.place && !S.passed);
   $('warn').hidden = canSave; drawDoor();
@@ -2344,7 +2379,7 @@ function wireTitle() {
     const away = days >= 2 ? `It has been ${days} days.` : hrs >= 3 ? `It has been about ${hrs} hours.` : '';
     const NAMES = {select:'choosing columns', where:'WHERE', order:'sorting', limit:'LIMIT', distinct:'DISTINCT', count:'counting', agg:'adding things up', andor:'AND and OR', alias:'naming answers', update:'UPDATE', nowhere:'forgetting WHERE', insert:'INSERT', delete:'DELETE', create:'making a table', constraint:'the rules of a table', join:'JOIN', leftjoin:'LEFT JOIN', join3:'joining three tables', selfjoin:'joining a table to itself', group:'GROUP BY', having:'HAVING', countd:'COUNT(DISTINCT)', subq:'subqueries', subqin:'IN with a subquery', exists:'EXISTS', case:'CASE', union:'UNION', trim:'TRIM', substr:'SUBSTR', replace:'REPLACE', concat:'joining text', abs:'ABS', repair:'repairing the ledger', alter:'ALTER TABLE', default:'DEFAULT', drop:'DROP TABLE', date:'dates', strftime:'strftime', juliandiff:'counting days', ledger:'the ledger'};
     const lt = S.done.length ? TASKS[S.done[S.done.length - 1]] : null, last = lt && NAMES[lt.concept] ? ` Last time you finished a quest about ${NAMES[lt.concept]}.` : '';
-    msg = {say: `Welcome back! ${away} It's day ${S.day}${left ? `, with ${left} quest${left === 1 ? '' : 's'} left today` : ''}.${last} Hunger only rises when you start a new day, so there is no hurry. Feeding people brings it down.`.replace(/\s+/g, ' ')};
+    msg = {say: `Welcome back! ${away} It's day ${S.day}${left ? `, with ${left} quest${left === 1 ? '' : 's'} left today` : ''}.${last}${S.day <= 9 ? ' Hunger only rises when you start a new day, so there is no hurry. Feeding people brings it down.' : ''}`.replace(/\s+/g, ' ')};
   } draw(); scrollTo(0, 0); };
   $('tgo').addEventListener('click', enter);
   $('tnew').addEventListener('click', () => { $('tsure').hidden = false; });

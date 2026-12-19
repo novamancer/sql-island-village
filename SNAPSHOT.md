@@ -1,5 +1,7 @@
 # SQL Island: project snapshot
 
+**Next: Amelia's first-play (15 minutes, FIRST-PLAY.md), then her answer on judging quests by result match.**
+
 Last refreshed: 2026-12-19 (Pacific), after era 10. The top sections below describe the game as it stands now; the dated rounds at the bottom are the history. Live game: https://novamancer.github.io/sql-island-village/
 Repo: https://github.com/novamancer/sql-island-village (main branch, deployed by GitHub Pages)
 
@@ -177,3 +179,9 @@ From the six-tester report in /mnt/project-files/sql-island/playtest-era10-2026-
 - Accepted now: COUNT(*) AS n, ADD without COLUMN, NOT NULL DEFAULT, CREATE VIEW IF NOT EXISTS, a view column list, VARCHAR/BOOLEAN, COUNT(CASE ...).
 - Function mistakes name the functions or the order of the pieces instead of "Check your WHERE"; date mistakes explain 'YYYY-MM-DD' and the format-first rule.
 - Returning players are told older lessons come first. Day 22 no longer says there are no worked examples. A Finish-one (tidy three names) comes before the repair. The totals check needs ORDER BY, the date quest a modifier, the LIKE quest LIKE.
+
+## Round: storm, no hunger meter, photo album (Dec 19, sw sqli-29)
+- Storm (Amelia's call): from day 22 the island is soaked (grey tint, clouds, drizzle, puddles). It dries out as the nine repair quests are solved. When all are done, sun and a rainbow.
+- Hunger meter (Amelia's call): the red bar and its explanations are gone from day 10. Hunger stops rising after day 9. The data column stays.
+- Ending (Amelia's call): less content, more heart. After the last quest, Habit finds a photo album: one page for each of the six villagers with a line about how the player helped them, then a group photo. The long recap paragraph is gone. All new lines are for Amelia's review.
+- Plan from Amelia: pause new eras and SQL topics; keep the "Next:" line current every session; run the six-persona playtest at milestones with a quick Newbie pass in between. Open question to ask her: judge most quests by whether the result matches, keeping keyword rules for quests that teach a keyword (nothing changes until she answers).
