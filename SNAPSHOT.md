@@ -41,7 +41,7 @@ Hex-tile art; SELECT results send the helpers; time moves on "Next day" plus the
 5. Per-concept "I know this" dismissal: build from era 3 on?
 
 ## Next
-Era 5, New Arrivals: INSERT and DELETE with care, plus CREATE TABLE, data types and constraints (folded in per Amelia).
+Era 5 follow-up: ALTER TABLE, DROP TABLE and DEFAULT (small, folded into era 5). Then era 6, Many Baskets: LIKE, IN, BETWEEN, IS NULL, NULL traps, COALESCE, text functions.
 
 ## Files
 index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-512.png · README.md · progression-tutorial-research.md (research report) · SNAPSHOT.md (this file)
@@ -89,3 +89,9 @@ index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-5
 - Placement counts as passed only if she used no help past a clue and at most one wrong try.
 - UPDATE hints name the table correctly; an unquoted word in an UPDATE gets the quote advice, not "add FROM".
 - The run animation can be skipped by tapping the island. sw cache sqli-16.
+
+## Round: Era 5, New Arrivals, plus returning-player fixes (Dec 19)
+- Days 10–12, 16 new quests (56 in all). INSERT (one row, columns left out become NULL, several rows at once), DELETE (including the no-WHERE wipe, where Keep restores the shelves), CREATE TABLE jobs with PRIMARY KEY, NOT NULL, UNIQUE, and two quests where the table's own rules refuse a row, explained by Habit. All use the same preview, then Keep (COMMIT) or Undo (ROLLBACK). Removed rows show struck through, new rows tagged "new", changed rows show their old value.
+- Khan and Reloaded (new villagers) appear on the island; any other name the player inserts gets a colour and a free spot. Unknown jobs get the sprout look.
+- Judging works for tables only this island has (the hidden-island check skips them).
+- Returning player: the island no longer loses progress when it is open in two tabs (a save counter and a "reload" notice instead of overwriting); "Stay a while" resets on reload; closing after a solve but before Carry on shows "Welcome back! You had just solved this one" and the explanation; Welcome back says how long it has been and what she last finished; the hunger note says it only rises when she starts a new day. Villages stay independent per device (Lia, Dec 19). sw cache sqli-18.

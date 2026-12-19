@@ -1,6 +1,6 @@
 // Keeps the island working offline. Bump VERSION with every release so phones pick up the new game.
 // Only caches starting with 'sqli-' are ever cleared here, so other games on this site keep theirs.
-const VERSION = 'sqli-16';
+const VERSION = 'sqli-18';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

@@ -14,7 +14,7 @@ Checked 2026-12-19 against a standard intro curriculum. Status: **Built** = play
 | Column aliases (AS), arithmetic in SELECT | Built (added Dec 19) | Era 3, day 7 |
 | Exploring an unknown table (peek with LIMIT, count rows) | Built, grows each era | Days 4, 5, 6 |
 | UPDATE ... WHERE (and without WHERE) | Planned | Era 4 |
-| INSERT, DELETE | Planned | Era 5 |
+| INSERT, DELETE (with preview, Keep or Undo) | Built (Dec 19) | Era 5, days 10–11 |
 | LIKE, IN, BETWEEN, IS NULL / IS NOT NULL | Planned | Era 6 |
 | NOT, and NULL traps (NULL in <>, COUNT(col) vs COUNT(*)), COALESCE | Folded in | (Era 6) |
 | INNER JOIN, table aliases | Planned | Era 7 |
@@ -28,11 +28,11 @@ Checked 2026-12-19 against a standard intro curriculum. Status: **Built** = play
 | CASE | Planned | Era 9 |
 | Joining three tables; self-join | Folded in | (Era 7 / Era 9) |
 | UNION | Folded in | (Era 9) |
-| CREATE TABLE, data types | Folded in | (Era 5) |
-| PRIMARY KEY, NOT NULL, UNIQUE, DEFAULT | Folded in | (Era 5) |
+| CREATE TABLE, data types | Built (Dec 19) | Era 5, day 12 |
+| PRIMARY KEY, NOT NULL, UNIQUE | Built (Dec 19); DEFAULT still to come | Era 5, day 12 |
 | FOREIGN KEY, how tables link, basic normalization | Folded in | (Era 7) |
-| ALTER TABLE, DROP TABLE | Folded in | (Era 5) |
-| Transactions (BEGIN, COMMIT, ROLLBACK) | Partly planned (Era 4 preview uses ROLLBACK) | (Era 4, made explicit) |
+| ALTER TABLE, DROP TABLE | Folded in, not built yet | (Era 5, a later day) |
+| Transactions (BEGIN, COMMIT, ROLLBACK) | Built (Dec 19): every change is Keep (COMMIT) or Undo (ROLLBACK) | Era 4 onward |
 | Exploring a schema (sqlite_master, PRAGMA table_info) | Folded in | (Era 6 onward, then Era 10) |
 | Views, indexes | Folded in | (Era 10 sandbox) |
 | CTEs (WITH), window functions | Open question for Amelia | (Era 10 sandbox suggested) |
