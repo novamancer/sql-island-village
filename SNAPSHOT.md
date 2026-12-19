@@ -1,21 +1,25 @@
 # SQL Island: project snapshot
 
-Snapshot date: 2026-12-18, evening (Pacific). Round: playtest fixes after era 3. Live game: https://novamancer.github.io/sql-island-village/
+Last refreshed: 2026-12-19 (Pacific), after era 7. The top sections below describe the game as it stands now; the dated rounds at the bottom are the history. Live game: https://novamancer.github.io/sql-island-village/
 Repo: https://github.com/novamancer/sql-island-village (main branch, deployed by GitHub Pages)
 
 ## What's playable
 A single-file web game (index.html, SQLite in the browser via sql.js, inlined). Installable as an app (manifest.webmanifest, icon-192/512.png, sw.js offline cache, prefix `sqli-`).
 
-27 quests across 7 village days:
+86 quests across 17 village days (eras 0 to 7 built):
 - Placement quest (optional): passing skips the worked examples and sets help to Hints only.
 - Era 0–1, days 1–2: SELECT, columns, WHERE (feed the hungry, blankets), AND, OR, <>.
 - Era 2, The Lighthouse, days 3–5: ORDER BY, DESC, LIMIT (lamp keeper, restock), DISTINCT (a ship's `cargo` table).
 - Era 3, The Storehouse, days 6–7: COUNT, SUM, AVG, MIN, MAX (storehouse wing), AS aliases, arithmetic.
 - Era 4, Feeding Day, days 8–9: UPDATE ... SET ... WHERE, sums in SET, two columns at once, the UPDATE-without-WHERE lesson (Undo is the right answer), transactions: every change is a preview, then Keep (COMMIT) or Undo (ROLLBACK).
+- Era 5, New Arrivals, days 10–12: INSERT, DELETE, CREATE TABLE jobs with PRIMARY KEY, NOT NULL and UNIQUE; two quests where the table's own rules refuse a row.
+- Era 6, Many Baskets, days 13–15: IN, NOT IN, BETWEEN, LIKE, LENGTH, UPPER, IS NULL, COUNT(column), COALESCE, and exploring an unknown database (sqlite_master, PRAGMA table_info).
+- Era 7, Two Tables, One Village, days 16–17: JOIN, nicknames, LEFT JOIN, anti-join, three-table join (foreign keys and normalization explained), self-join.
+- Still to build: era 8 The Council Counts (GROUP BY, HAVING), era 9 Questions Inside Questions (subqueries, CASE, UNION), era 10 The Open Sea (free play and the repair-the-island capstone).
 
 ## Tables on the island
-villagers (id, name, job, hunger, energy) · stores (id, item, amount) · buildings (id, name, kind, built_day) · cargo (id, item, ship; arrives on day 5).
-Villagers: Drift (fisher), Marigold (farmer), Towers (builder), Onion (gatherer), Habit (elder), Boogaloo (child, job NULL).
+villagers (id, name, job, hunger, energy) · stores (id, item, amount) · buildings (id, name, kind, built_day) · cargo (id, item, ship; arrives on day 5) · jobs (id, title, tool; she builds it on day 12) · workplaces (id, job, building; arrives on day 17).
+Villagers: Drift (fisher), Marigold (farmer), Towers (builder), Onion (gatherer), Habit (elder), Boogaloo (child, job NULL); two newcomers (Khan, Reloaded) arrive by INSERT on day 10.
 
 ## How it teaches
 - Real SQL only. Answers are judged by the rows returned (and against a hidden second island), never by wording.
@@ -34,6 +38,7 @@ Villagers: Drift (fisher), Marigold (farmer), Towers (builder), Onion (gatherer)
 Hex-tile art; SELECT results send the helpers; time moves on "Next day" plus the "You've completed the day" prompt; sequel-named villagers; island name SQL Island; eras swapped (Lighthouse is era 2, Storehouse era 3); DISTINCT stays in era 2; both reflection upgrades approved (on-island query runs, performance-based help, placement quest); capstone approved (final era repairs storm-scrambled records); notebook approved; installable like Japanese Village.
 
 ## Open questions for Amelia
+Game-design or taste calls only (how-to-teach-SQL questions are settled by mainstream education practice, per Lia's standing rule, Dec 19).
 1. Notebook on phones: slide-up sheet (current) or always-visible strip under the island?
 2. Raw engine errors in the final Open Sea era only, under Habit's explanation?
 3. CTEs and window functions: add, or leave to free play?
@@ -41,10 +46,10 @@ Hex-tile art; SELECT results send the helpers; time moves on "Next day" plus the
 5. Per-concept "I know this" dismissal: build from era 3 on?
 
 ## Next
-Follow-ups folded into built eras: ALTER TABLE, DROP TABLE, DEFAULT (era 5); SUBSTR, REPLACE, date functions, || (era 6). Then era 7, Two Tables, One Village: JOIN, LEFT JOIN, keys and foreign keys, three-table and self joins.
+Follow-ups folded into built eras: ALTER TABLE, DROP TABLE, DEFAULT (era 5); SUBSTR, REPLACE, date functions, || (era 6). Then era 8, The Council Counts: GROUP BY and HAVING.
 
 ## Files
-index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-512.png · README.md · progression-tutorial-research.md (research report) · SNAPSHOT.md (this file)
+index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-512.png · README.md · progression-tutorial-research.md (research report) · COVERAGE.md (SQL 101/102 topic map) · SNAPSHOT.md (this file)
 
 ## Round: Habit's personality (Dec 19)
 - Every solve, wrong answer and error now ends with a short italic aside in Habit's voice (HABIT bank in index.html: 10 for solves, 6 for wrong answers, 4 for errors). The lesson stays in the main line, so the asides carry no teaching. Rotates without repeating back to back.
