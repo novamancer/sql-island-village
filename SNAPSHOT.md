@@ -205,3 +205,6 @@ From the six-tester report in /mnt/project-files/sql-island/playtest-era10-2026-
 - Repair feedback names what a wrong row would become ("Drift's hunger would become 0").
 - Function quests no longer end with "check your WHERE"; day 22 says the storm is blowing itself out; a ledger sign joins the island signs.
 - The storm leaves Boogaloo (85) and Towers (64) hungry from day 20, so the CASE mood quests show 'starving' (back-filled on load for older saves).
+
+## Round: album pages for Khan and Reloaded (Dec 19, sw sqli-33)
+- Amelia's call: the album now has 8 pages plus the group photo (9 photos). Khan and Reloaded lines are drafts (from the Storyteller's playtest report) for her to rewrite. Intro says "a page for each of us".

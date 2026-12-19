@@ -2269,7 +2269,9 @@ const ALBUM = [
   ['Towers', 'Builder', "You gave me a full night's sleep, and I still built two of everything. The lighthouse is still standing, and so am I."],
   ['Onion', 'Gatherer', "You sorted my baskets until I could find anything. Even my name is spelled right in the ledger now."],
   ['Habit', 'Elder', "I only ever asked you to look around first. You learned to ask better questions than I ever did."],
-  ['Boogaloo', 'Child', "You gave me the lamp to keep. I dance at the top of the lighthouse every night, so you can always find us."]
+  ['Boogaloo', 'Child', "You gave me the lamp to keep. I dance at the top of the lighthouse every night, so you can always find us."],
+  ['Khan', 'Potter', "You wrote me into the village with one line. I made you a pot. It's lopsided. It's yours."],
+  ['Reloaded', 'Newcomer', "My job still says NULL, and you showed me that means not written yet. I'm still deciding. Thank you for not rushing me."]
 ];
 let albumPage = 0;
 function drawAlbum() {
@@ -2285,7 +2287,7 @@ function draw() {
   const over = !t && S.done.length === TASKS.length;
   $('next-day').hidden = over; if (over) drawAlbum(); else if ($('album')) $('album').hidden = true;
   $('kind').textContent = t ? (t.place ? 'Quick check (optional)' : KINDS[levelOf(t)]) : over ? 'The end' : 'Day complete';
-  $('ask').textContent = t ? (t.place ? t.goal : levelOf(t) === 0 ? t.teach : t.goal + (guide() === 'guided' ? FADE_NOTE[levelOf(t)] : '')) : over ? "While the island dried out, Habit found something at the bottom of a chest: a photo album, with a page for each of the first six of us and a photo of everyone. Have a look." : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
+  $('ask').textContent = t ? (t.place ? t.goal : levelOf(t) === 0 ? t.teach : t.goal + (guide() === 'guided' ? FADE_NOTE[levelOf(t)] : '')) : over ? "While the island dried out, Habit found something at the bottom of a chest: a photo album, with a page for each of us and a photo of everyone. Have a look." : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
     document.querySelectorAll('#guide button').forEach(b => b.setAttribute('aria-pressed', b.dataset.guide === guide()));
   $('ask').hidden = S.passed; $('task').hidden = S.passed && !!t; $('habit').innerHTML = folkSVG('Habit'); $('moveon').hidden = !!t || over || S.rest; $('hint').hidden = !t || S.passed || !S.door || guide() === 'off' || levelOf(t) === 0 || hints >= hintPlan(t).length; if (t) $('hint').textContent = nextHint(t); $('skipPlace').hidden = !(t && t.place && !S.passed);
   $('warn').hidden = canSave; drawDoor();
