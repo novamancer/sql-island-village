@@ -35,7 +35,7 @@ body.typing #scene{display:none}
 .say{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}.say.good{border-color:var(--go);background:#eaf6ef}.say p{margin:3px 0 8px}.say .aside{font-style:italic;color:#6b5a3e;margin-top:-2px}
 pre{white-space:pre-wrap;font-size:14px;margin:0 0 12px;overflow-wrap:anywhere}code{font-size:14px}summary{min-height:32px;cursor:pointer}
 .scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:10px;background:#fff}table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #dde9e7;white-space:nowrap}th{background:#e4f0ee}tr:last-child td{border:0}.n{text-align:right;font-variant-numeric:tabular-nums}td i{color:var(--soft)}
-#build{display:block}#palette .swipe{flex-wrap:nowrap;overflow-x:auto;margin-right:-14px;padding:0 14px 6px 0}.swipe .chip{flex:none}#moveon{margin-bottom:22px}main>div>details{margin-top:18px}#keys button{white-space:nowrap}
+#build{display:block}#palette .swipe{flex-wrap:wrap}.noteit,#qtools button,#ncopy,#nclose{min-height:40px;min-width:44px}.legend{margin:6px 0 2px}#moveon{margin-bottom:22px}main>div>details{margin-top:18px}#keys button{white-space:nowrap}
 footer{border-top:1.5px solid var(--line);margin-top:28px;padding-top:12px}#loading{padding:40px 0}
 #island{position:relative;display:block;background:#5fb4c9;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 2px #ffffff55,0 6px 18px #17323a22}
 #island>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -71,6 +71,7 @@ footer{border-top:1.5px solid var(--line);margin-top:28px;padding-top:12px}#load
 #task{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:12px 0}
 #habit{flex:none;width:44px;height:44px;background:#eaf6ef;border-radius:50%;display:grid;place-items:center;overflow:hidden}#habit svg{width:40px;height:40px;margin-top:6px}
 tr.hi td{background:#fff1bf;font-weight:600}td small.was{display:block;font-weight:400;font-size:11px;color:#8a6d1f}
+#day .prog{font:500 13px system-ui,sans-serif;color:#5c7a72;margin-left:8px}
 .reft{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin:-4px 0 12px}.reft summary{font-weight:600;cursor:pointer}.reft table{margin-top:6px}.reft th,.reft td{padding:5px 6px;font-size:13.5px}
 #task #kind{margin:0 0 2px;font-size:14px;text-transform:uppercase;letter-spacing:.04em}#task #ask{margin:0}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#e4efed;border-radius:12px;padding:4px;gap:4px}
@@ -132,7 +133,7 @@ body.notes-open #toast{bottom:calc(62vh + 12px)}
 .v .rank{position:absolute;top:10px;left:0;width:20px;height:20px;border-radius:50%;background:var(--kw);color:#fff;font:700 12px/20px system-ui;text-align:center;animation:pop .3s ease-out;z-index:2}
 #island .lit-lh .beam{animation:beam 2.4s ease-in-out infinite}#island .lit-lh .lamp{fill:#ffd35c}
 @keyframes beam{0%,100%{opacity:.15}50%{opacity:.7}}
-#island .win{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:6;background:#1d6b57;color:#fff;font:800 26px/1 system-ui,sans-serif;padding:14px 22px 14px 16px;border-radius:18px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px #17323a55,0 0 0 4px #ffd35c;animation:winpop .5s cubic-bezier(.2,1.6,.4,1),winout .5s ease-in 2.1s forwards;pointer-events:none}
+#island .win{position:absolute;right:8px;top:8px;left:auto;transform:none;font-size:18px!important;padding:8px 14px 8px 10px!important;z-index:6;background:#1d6b57;color:#fff;font:800 26px/1 system-ui,sans-serif;padding:14px 22px 14px 16px;border-radius:18px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px #17323a55,0 0 0 4px #ffd35c;animation:winpop .5s cubic-bezier(.2,1.6,.4,1),winout .5s ease-in 2.1s forwards;pointer-events:none}
 #island .win span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ffd35c;color:#17323a;font-size:22px}
 @keyframes winpop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}@keyframes winout{to{opacity:0;transform:translate(-50%,-60%)}}
 .say .solved{margin:0 0 6px;font:800 21px/1.2 system-ui,sans-serif;color:var(--go);display:flex;align-items:center;gap:8px}
@@ -151,18 +152,18 @@ body.notes-open #toast{bottom:calc(62vh + 12px)}
 <p id="loading">Opening the island…</p>
 <section id="title" hidden><div id="tart"></div><h1 id="tname"></h1><p class="tsub">A cozy island where every question you ask is real SQL.</p>
 <div class="tbtns"><button class="main" id="tgo">Begin</button><button class="plain" id="tnew" hidden>Start a new island</button></div>
-<div id="tsure" hidden><p>Start a new island from day 1? Your notes are kept.</p><div class="two"><button class="plain" id="tyes">Yes, start fresh</button><button class="plain" id="tno">No, keep mine</button></div></div></section>
+<div id="tsure" hidden><p>Start a new island from day 1?</p><div class="two"><button class="plain" id="tyes">Yes, keep my notes</button><button class="plain" id="tyesN">Yes, and clear my notes</button></div><button class="plain" id="tno">No, keep my island</button></div></section>
 <div id="game" hidden>
 <div id="scene"><header><h1 id="day"></h1><span class="hbtns"><button class="plain" id="notesBtn" aria-expanded="false">Notes</button><button class="plain" id="next-day">Next day</button></span></header>
 <div id="island"></div><p id="look" aria-live="polite"></p><ol id="trace" aria-live="polite"></ol><div id="output" aria-live="polite"></div></div>
+<div id="answer" aria-live="polite"></div>
 <div id="task"><div id="habit"></div><div><p id="kind"></p><p id="ask"></p><button class="plain" id="skipPlace" hidden>Start from the beginning</button></div><button class="noteit" data-note="ask">Note it</button></div>
 <div id="ref"></div>
 <div id="moveon" class="two"><button class="main" id="go">Move on</button><button class="plain" id="stay">Stay a while</button></div>
-<div id="answer" aria-live="polite"></div>
 <div id="choose"><p>How would you like to ask? You can switch any time.</p><div class="two"><button class="plain" id="cBuild">Build it from pieces</button><button class="plain" id="cType">Type it myself</button></div></div>
 <div id="door">
 <div class="seg"><button id="dBuild">Build from pieces</button><button id="dType">Type it</button></div>
-<div id="qcard"><div class="qhead"><b>Your query</b><button class="noteit" data-note="query">Note it</button><span id="qtools"><button id="del">Remove</button><button id="clear">Clear</button></span></div>
+<div id="qcard"><div class="qhead"><b>Your query</b><span id="qtools"><button id="undoq" hidden>Undo</button><button id="del">Remove</button><button id="clear">Clear</button></span></div>
 <button id="fast" class="fastbtn">I know this one. Let me write it myself</button>
 <p id="lockNote" class="small">This is Habit's example, locked in place so it can't get lost. Just tap Run.</p>
 <div id="build"><div id="pieces"></div><p id="tip"></p></div>
@@ -173,7 +174,7 @@ body.notes-open #toast{bottom:calc(62vh + 12px)}
 </div>
 <details><summary>Tables on the island</summary><div id="tables"></div></details>
 <footer><div id="guideBox"><p class="small"><b>Help from Habit</b></p><div class="seg three" id="guide"><button data-guide="guided">Guided</button><button data-guide="hints">Hints only</button><button data-guide="off">Off</button></div><p class="small">Guided opens the pieces you'll likely need next. Hints only waits for you to tap Hint. Off hides the Hint button.</p></div><p class="small" id="warn" hidden>This browser isn't letting the game save, so it will start over if you close it.</p>
-<button class="plain" id="again">Start over</button><div id="sure" hidden><p>Start again from day 1? This clears your progress.</p><div class="two"><button class="plain" id="yes">Yes, start over</button><button class="plain" id="no">No, keep it</button></div></div></footer>
+<button class="plain" id="again">Start over</button><div id="sure" hidden><p>Start again from day 1? This clears your progress.</p><div class="two"><button class="plain" id="yes">Yes, keep my notes</button><button class="plain" id="yesN">Yes, and clear my notes</button></div><button class="plain" id="no">No, keep my island</button></div></footer>
 </div></main>
 <aside id="notes" aria-label="My notes"><div class="nhead"><b>My notes</b><span><button id="ncopy">Copy all</button><button id="nclose" class="nclose" aria-label="Close notes">Close</button></span></div>
 <textarea id="ntext" spellcheck="true" placeholder="Your own notes. Type anything, or tap &quot;Note it&quot; on any part of the game to copy it here."></textarea><p class="small" id="nsaved">Saved on this device. Starting over doesn't clear your notes.</p></aside>
@@ -679,7 +680,7 @@ const HABIT = {
     "Ah. Close, and close is where every good query starts.",
     "Hmm. The database did exactly what you said, which isn't quite what you meant. It does that to me too.",
     "Not yet, and nothing broke. Wrong answers are free on this island. I checked.",
-    "I've made that exact mistake myself. Twice before breakfast, once.",
+    "I've made that exact mistake myself. Twice, and before breakfast.",
     "Let's look around first, then ask again. It's never failed me. Well. Rarely.",
     "No harm done. The village didn't even notice.",
   ],
@@ -1030,6 +1031,8 @@ function judge(t, sql, res) { // '' means right; otherwise what the elder says
   if (g.length !== w.length) return 'A column appears more than once. I only need each one a single time.';
   if (/DISTINCT/i.test(t.ref) && !/DISTINCT/i.test(sql) && bag([...new Set(res.rows.map(r => JSON.stringify(r)))].map(x => JSON.parse(x))) === bag(want.rows)) return 'Everything I asked for is there, but some rows appear more than once. DISTINCT, right after SELECT, keeps each one just once.';
   if (res.rows.length < want.rows.length) return `The columns are right. I asked for ${want.rows.length} rows and this shows ${res.rows.length}, so something is leaving rows out.`;
+  if (res.rows.length === want.rows.length) { const key = r => r.map(v => v === null ? 'NULL' : v).join(', '), W = want.rows.map(key), G = res.rows.map(key), x = G.filter(r => !W.includes(r)), m = W.filter(r => !G.includes(r));
+    return `The columns and the number of rows are right, but not the rows themselves.${x.length ? ` This shows ${x.slice(0, 2).map(r => `(${r})`).join(' and ')}, which I didn't ask for.` : ''}${m.length ? ` It's missing ${m.slice(0, 2).map(r => `(${r})`).join(' and ')}.` : ''} Check your WHERE.`; }
   return `The columns are right, but I hoped for ${want.rows.length} row${want.rows.length === 1 ? '' : 's'} and this shows ${res.rows.length}.`;
 }
 
@@ -1129,7 +1132,7 @@ async function showRun(sql, res) { // let her watch the query work on the island
   }
   if (tr.limit) {
     const k = parseInt(tr.limit, 10);
-    steps.push([`LIMIT ${tr.limit}`, (k === 1 ? 'Keep only the first row.' : `Keep only the first ${k} rows.`)]); say();
+    steps.push([`LIMIT ${tr.limit}`, !(k >= 0) ? 'A negative LIMIT means no limit at all in SQLite, so every row stays.' : k === 1 ? 'Keep only the first row.' : `Keep only the first ${k} rows.`]); say();
     if (table === 'villagers') { const list = order || ask(db, `SELECT name FROM villagers ${tr.where ? 'WHERE ' + tr.where : ''}`).rows.map(r => r[0]);
       for (const n of list.slice(k)) { const v = document.querySelector(`#island .v[data-look="${n}"]`); if (v) { v.classList.add('out'); outs.push(n); await pause(200); } } }
     await pause(700);
@@ -1142,7 +1145,7 @@ async function run() {
   try { await runInner(); } finally { busy = false; $('run').disabled = false; }
 }
 /* ===== CHANGING THE ISLAND (UPDATE): preview first, then Keep (COMMIT) or Undo (ROLLBACK) ===== */
-let pending = null; // {sql, table, pdb, ids, t}
+let pending = null, refSnap = null, undoStack = []; // {sql, table, pdb, ids, t}
 function tableNow(src, table, sql) { // the whole table, sorted by id, after an optional change, on a throwaway copy
   const c = new SQL.Database(src.export());
   try { if (sql) c.run(sql); const st = c.prepare(`SELECT * FROM ${table} ORDER BY id`), out = {cols: st.getColumnNames(), rows: []}; while (st.step()) out.rows.push(st.get()); st.free(); return out; }
@@ -1210,6 +1213,7 @@ async function runInner() {
   dropPending();
   const sql = clean(S.text).trim(), t = task(); ran = sql; picked = []; thanks = null; rows = null; look = null; trace = null; outs = []; $('trace').innerHTML = '';
   if (S.text !== sql) S.text = sql;
+  if (/;\s*\S/.test(sql)) { msg = {say:'One question at a time, please. I only read up to the first semicolon, so take out everything after it and run them one by one.'}; return done(); }
   if (!sql) { msg = {say:'Nothing to run yet. Even I need a question before I can answer it. A question usually starts with SELECT.'}; return done(); }
   let res;
   try { res = ask(db, sql); } catch (e) { tries++; msg = {say: explainError(e.message, sql), aside: habitSays('error', S.day + tries)}; return done(); }
@@ -1248,7 +1252,7 @@ function learned(t) { // the help shrinks as she succeeds, and grows back only i
 }
 function done() { if (document.activeElement) document.activeElement.blur(); save(); draw(); const to = rows ? $('trace') : $('answer'); if (to) to.scrollIntoView({block:'start', behavior:'smooth'}); }
 function setText(s) { S.text = s; sel = null; ptab = 'clauses'; const t = tok(s), g = t.indexOf('___'); cur = t.length; if (g >= 0) sel = g; followGap(); }
-function fresh_quest() { dropPending(); win = null; msg = rows = thanks = look = trace = null; picked = []; outs = []; ranks = {}; hints = 0; tries = 0; if ($('trace')) $('trace').innerHTML = ''; setText(startOf(task())); }
+function fresh_quest() { dropPending(); refSnap = null; undoStack = []; win = null; msg = rows = thanks = look = trace = null; picked = []; outs = []; ranks = {}; hints = 0; tries = 0; if ($('trace')) $('trace').innerHTML = ''; setText(startOf(task())); }
 function advance() { // marks the current task finished and moves to whatever is next
   const i = taskId(); if (i >= 0) S.done.push(i);
   if (S.mNext) { S.m = S.mNext; delete S.mNext; }
@@ -1435,6 +1439,7 @@ function suggestTab(t) { // after a piece is added, open the drawer most likely 
   return 'clauses';
 }
 function drawDoor() {
+  if ($('undoq')) $('undoq').hidden = !undoStack.length;
   const type = S.door === 'type', lock = locked(), t0 = task();
   if (lock && S.text !== startOf(t0)) setText(startOf(t0)); // the worked example can't be lost
   $('door').hidden = !S.door || S.passed; $('choose').hidden = !!S.door;
@@ -1464,7 +1469,7 @@ function drawDoor() {
 }
 function draw() {
   const t = task(); drawIsland();
-  $('day').textContent = 'Day ' + S.day;
+  { const left = TASKS.filter((x, i) => x.day <= S.day && !S.done.includes(i)).length; $('day').innerHTML = `Day ${S.day} <small class="prog">${left ? `${left} quest${left === 1 ? '' : 's'} left today` : S.done.length === TASKS.length ? 'all quests done' : 'day complete'}</small>`; }
   const over = !t && S.done.length === TASKS.length;
   $('next-day').hidden = over;
   $('kind').textContent = t ? (t.place ? 'Quick check (optional)' : KINDS[levelOf(t)]) : over ? 'The end, for now' : 'Day complete';
@@ -1478,9 +1483,11 @@ function draw() {
   if (rows) out += `<p class="outlabel">${esc(rows.label || 'The answer')}</p><div class="rowshead"><code>${esc(ran)}</code><button class="noteit" data-note="rows">Note it</button></div><div class="scroll"><table><thead><tr>${rows.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.rows.map((r, ri) => `<tr${rows.hi && rows.hi.includes(ri) ? ' class="hi"' : ''}>${r.map((c, ci) => { const w = rows.was && rows.hi.includes(ri) ? rows.was[ri][ci] : c; return `<td${typeof c === 'number' ? ' class="n"' : ''}>${c === null ? '<i>NULL</i>' : esc(c)}${w !== c ? `<small class="was">was ${w === null ? 'NULL' : esc(w)}</small>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div><p class="small">${rows.rows.length === 200 ? 'First 200 rows' : rows.rows.length + (rows.rows.length === 1 ? ' row' : ' rows')}</p>`;
   $('answer').innerHTML = h; $('output').innerHTML = out;
   { // the table(s) this lesson asks about, in full, as they are right now
-    const tt = task(), names = tt ? tables().filter(n => new RegExp(`\\b${n}\\b`, 'i').test(tt.ref)) : [];
-    $('ref').innerHTML = names.map(n => { const r = ask(db, `SELECT * FROM ${n}`);
-      return `<details class="reft" open><summary>The <code>${esc(n)}</code> table <span class="small">(${r.rows.length} rows, right now)</span></summary><div class="scroll"><table><thead><tr>${r.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(row => `<tr>${row.map(c => `<td${typeof c === 'number' ? ' class="n"' : ''}>${c === null ? '<i>NULL</i>' : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`; }).join('');
+    const tt = task(), id = taskId(), names = tt ? tables().filter(n => new RegExp(`\\b${n}\\b`, 'i').test(tt.ref)) : [];
+    if (!refSnap || refSnap.id !== id) refSnap = {id, data: Object.fromEntries(names.map(n => [n, ask(db, `SELECT * FROM ${n}`)]))};
+    const frozen = S.passed || !!pending;
+    $('ref').innerHTML = names.map(n => { const r = refSnap.data[n] || ask(db, `SELECT * FROM ${n}`);
+      return `<details class="reft"${S.passed ? '' : ' open'}><summary>The <code>${esc(n)}</code> table <span class="small">(${r.rows.length} rows, ${frozen ? 'as it was when this quest began' : 'right now'})</span></summary><div class="scroll"><table><thead><tr>${r.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(row => `<tr>${row.map(c => `<td${typeof c === 'number' ? ' class="n"' : ''}>${c === null ? '<i>NULL</i>' : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${n === 'villagers' ? '<p class="small legend">hunger: 0 is full and 100 is starving. It rises by 5 each night. energy: 0 is worn out and 100 is fully rested.</p>' : ''}</details>`; }).join('');
     $('ref').hidden = !names.length;
   }
   $('tables').innerHTML = tables().map(n => `<p><b>${n}</b><br>${columns(n).join(', ')}</p>`).join('');
@@ -1492,15 +1499,18 @@ function wire() {
   on('cBuild', () => door('build')); on('cType', () => door('type')); on('dBuild', () => door('build')); on('dType', () => door('type'));
   on('run', run); on('hint', hint); on('next-day', nextDay); on('go', nextDay);
   on('stay', () => { S.rest = true; save(); draw(); });
-  on('clear', () => { setText(''); save(); drawDoor(); });
-  on('del', () => { const t = tok(S.text), i = sel !== null ? sel : cur - 1; t.splice(i, 1); S.text = join(t); sel = null; cur = i; save(); drawDoor(); });
+  on('clear', () => { if (S.text.trim()) undoStack.push(S.text); setText(''); save(); drawDoor(); });
+  on('undoq', () => { if (undoStack.length) { setText(undoStack.pop()); save(); drawDoor(); } });
+  on('del', () => { const t = tok(S.text); let i = sel !== null ? sel : cur - 1; if (i < 0 || i >= t.length) return; undoStack.push(S.text); const U = t.map(x => x.toUpperCase());
+    if (U[i] === 'BY' && /^(ORDER|GROUP)$/.test(U[i - 1])) i--; const two = /^(ORDER|GROUP)$/.test(U[i]) && U[i + 1] === 'BY'; t.splice(i, two ? 2 : 1); S.text = join(t); sel = null; cur = i; save(); drawDoor(); });
   on('again', () => { $('sure').hidden = false; }); on('no', () => { $('sure').hidden = true; });
+  on('yesN', () => { $('ntext').value = ''; saveNotes(); $('yes').click(); });
   on('yes', () => { const d = S.door, g = S.guide; fresh(); S.door = d; S.guide = g || 'guided'; $('sure').hidden = true; fresh_quest(); save(); draw(); scrollTo(0, 0); });
   document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.add !== undefined) addPiece(b.dataset.add);
     else if (b.dataset.piece !== undefined) { const i = +b.dataset.piece; if (sel === i) { sel = null; cur = i + 1; } else { sel = i; followGap(); } drawDoor(); }
     else if (b.dataset.guide) { S.guide = b.dataset.guide; save(); draw(); }
-    else if (b.id === 'fast') { S.fast = [...(S.fast || []), taskId()]; setText(''); hints = 0; tries = 0; msg = null; save(); draw(); }
+    else if (b.id === 'fast') { S.fast = [...(S.fast || []), taskId()]; if (S.text.trim()) undoStack.push(S.text); S.door = 'type'; setText(''); hints = 0; tries = 0; msg = null; save(); draw(); }
     else if (b.id === 'skipPlace') { advance(); save(); draw(); scrollTo(0, 0); }
     else if (b.dataset.tab) { ptab = b.dataset.tab; drawDoor(); }
     else if (b.dataset.look) { look = look === b.dataset.look ? null : b.dataset.look; drawIsland(); }
@@ -1535,7 +1545,7 @@ function noteText(k) {
 function plain(r) { const v = c => String(c === null ? 'NULL' : c), w = r.cols.map((c, i) => Math.max(v(c).length, ...r.rows.map(x => v(x[i]).length)));
   const line = x => x.map((c, i) => v(c).padEnd(w[i])).join('  ').trimEnd(); return [line(r.cols), ...r.rows.map(line)].join('\n'); }
 function toast(m) { const e = $('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1600); }
-function addNote(txt) { if (!txt) return; const n = $('ntext'); n.value = (n.value.trimEnd() ? n.value.trimEnd() + '\n\n' : '') + txt + '\n'; saveNotes(); n.scrollTop = n.scrollHeight; toast('Added to your notes'); }
+function addNote(txt) { if (!txt) return; const n = $('ntext'); if (n.value.includes(txt)) { toast('Already in your notes'); return; } txt = `Day ${S.day}\n${txt}`; n.value = (n.value.trimEnd() ? n.value.trimEnd() + '\n\n' : '') + txt + '\n'; saveNotes(); n.scrollTop = n.scrollHeight; toast('Added to your notes'); }
 function saveNotes() { try { localStorage.setItem(NKEY, $('ntext').value); } catch (e) {} }
 function wireNotes() {
   try { $('ntext').value = localStorage.getItem(NKEY) || ''; } catch (e) {}
@@ -1558,9 +1568,10 @@ function titleScreen() {
   $('title').hidden = false; $('game').hidden = true;
 }
 function wireTitle() {
-  const enter = () => { $('title').hidden = true; $('game').hidden = false; draw(); scrollTo(0, 0); };
+  const enter = () => { $('title').hidden = true; $('game').hidden = false; if (!msg && (S.done.length > 1 || S.day > 1)) { const left = TASKS.filter((x, i) => x.day <= S.day && !S.done.includes(i)).length; msg = {say: `Welcome back! It's day ${S.day}${left ? `, with ${left} quest${left === 1 ? '' : 's'} left today` : ''}. Every night the village gets 5 hungrier, so keep an eye on hunger.`}; } draw(); scrollTo(0, 0); };
   $('tgo').addEventListener('click', enter);
   $('tnew').addEventListener('click', () => { $('tsure').hidden = false; });
+  $('tyesN').addEventListener('click', () => { $('ntext').value = ''; saveNotes(); $('tyes').click(); });
   $('tno').addEventListener('click', () => { $('tsure').hidden = true; });
   $('tyes').addEventListener('click', () => { const d = S.door, g = S.guide; fresh(); S.door = d; S.guide = g || 'guided'; fresh_quest(); save(); enter(); });
 }

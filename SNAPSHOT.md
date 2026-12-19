@@ -72,3 +72,12 @@ index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-5
 - Days 8–9, 8 quests (40 in all). UPDATE runs on a preview copy inside a real transaction: the steps show UPDATE, WHERE (rows picked; villagers not picked dim on the map), SET; the preview table highlights changed rows with their old values. Keep runs the change as BEGIN/COMMIT on the island; Undo is a ROLLBACK of the preview. A preview is never saved, so a reload equals Undo.
 - Changes are judged by the table they leave behind (and on the hidden island), with village-language messages: without WHERE, extra/missed rows, wrong value.
 - UPDATE and SET pieces from day 8. Fed villagers say thank you after Keep. sw cache sqli-14.
+
+## Round: 10-tester sweep fixes (Dec 19)
+- Day 2 contradiction: the lesson table used to refresh after the helpers fed the hungry, so it showed fed villagers next to an answer from before feeding. It is now a snapshot from when the quest began, labelled as such once solved.
+- Habit's reply sits directly under the answer; the Solved stamp is small, in the map's corner.
+- Notes: Note it removed from the query card; each note is labelled with its day; duplicates are refused; both fresh-start dialogs offer "Yes, and clear my notes".
+- Builder: ORDER BY / GROUP BY remove as one piece; Undo after Remove, Clear or the fast lane; the fast lane opens the typing box. Trays wrap; tap targets at least 40px.
+- Hunger and energy explained under the villagers table; header shows quests left today; Welcome back message on Continue.
+- One statement at a time (a second statement after ; is refused, not silently dropped); negative LIMIT explained; same-count wrong answers name the wrong rows.
+- Already fixed before this round (testers played older builds): Run scroll jump, Next day skipping, COUNT kept-count, Carry on loop, ending, repeated Habit lines. sw cache sqli-15.
