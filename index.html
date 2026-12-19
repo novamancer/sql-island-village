@@ -1011,7 +1011,7 @@ INSERT INTO stores VALUES (1,'fish',14),(2,'yams',9),(3,'onions',22),(4,'wood',3
 INSERT INTO buildings VALUES (1,'Campfire','fire',1),(2,'Storehouse','storage',1);`;
 // A second village she never sees. A query must be right there too, so a lucky answer doesn't pass.
 const HIDDEN = SCHEMA + `INSERT INTO villagers VALUES (1,'Ash','farmer',51,39),(2,'Bryn','fisher',50,40),(3,'Cole','fisher',49,41),(4,'Dot',NULL,90,5),(5,'Elm','elder',5,95),(6,'Fig','builder',100,70),(7,'Gale','gatherer',30,12);
-INSERT INTO stores VALUES (1,'rope',3),(2,'fish',70);
+INSERT INTO stores VALUES (1,'rope',3),(2,'fish',70),(3,'yams',40),(4,'wood',55),(5,'onions',2);
 INSERT INTO buildings VALUES (1,'Hearth','fire',1),(2,'Shed','storage',1),(3,'Dock',NULL,2);
 CREATE TABLE IF NOT EXISTS cargo (id INTEGER PRIMARY KEY, item TEXT, ship TEXT);
 INSERT INTO cargo VALUES (1,'tea','Skua'),(2,'tea','Skua'),(3,'salt','Tern'),(4,'tea','Tern');`;
@@ -1117,6 +1117,11 @@ function judge(t, sql, res) { // '' means right; otherwise what the elder says
     try { ask(hidden, t.ref); } catch (e) { return ''; } // a table only this island has: nothing to compare against
     return other && sameAnswer(other, ask(hidden, t.ref)) && (!sorted || !orderNote(t, other, ask(hidden, t.ref))) ? '' : lucky;
   }
+  if (/\b(COUNT|SUM|AVG|MIN|MAX)\s*\(/i.test(t.ref) && want.rows.length === 1 && res.rows.length === 1 && res.cols.length === want.cols.length) {
+    const g = res.rows[0][0], w = want.rows[0][0];
+    if (/\bCOUNT\s*\(\s*(?!\*)[^)]+\)/i.test(sql) && /COUNT\s*\(\s*\*\s*\)/i.test(t.ref) && typeof g === 'number' && typeof w === 'number' && g < w) return "COUNT with a column name skips every row where that column is NULL (nothing written down), so it counted fewer rows. COUNT(*) counts every row.";
+    if (/\//.test(sql) && Number.isInteger(g) && typeof w === 'number' && !Number.isInteger(w)) return 'Dividing one whole number by another gives a whole number in SQL, so the decimals were cut off. AVG does the dividing for you, or you could multiply by 1.0 first.';
+  }
   if (/\b(COUNT|SUM|AVG|MIN|MAX)\s*\(/i.test(t.ref) && want.rows.length === 1) {
     const fn = t.ref.match(/\b(COUNT|SUM|AVG|MIN|MAX)\s*\(/i)[1].toUpperCase();
     if (res.rows.length > 1) return `That shows the rows themselves, ${res.rows.length} of them. I only need ${want.cols.length === 1 ? 'one number' : 'one row of answers'}: put ${fn}( ) around the column after SELECT.`;
@@ -1130,7 +1135,7 @@ function judge(t, sql, res) { // '' means right; otherwise what the elder says
   if (/DISTINCT/i.test(t.ref) && !/DISTINCT/i.test(sql) && bag([...new Set(res.rows.map(r => JSON.stringify(r)))].map(x => JSON.parse(x))) === bag(want.rows)) return 'Everything I asked for is there, but some rows appear more than once. DISTINCT, right after SELECT, keeps each one just once.';
   if (res.rows.length < want.rows.length) return `The columns are right. I asked for ${want.rows.length} rows and this shows ${res.rows.length}, so something is leaving rows out.`;
   if (res.rows.length === want.rows.length) { const key = r => r.map(v => v === null ? 'NULL' : v).join(', '), W = want.rows.map(key), G = res.rows.map(key), x = G.filter(r => !W.includes(r)), m = W.filter(r => !G.includes(r));
-    return `The columns and the number of rows are right, but not the rows themselves.${x.length ? ` This shows ${x.slice(0, 2).map(r => `(${r})`).join(' and ')}, which I didn't ask for.` : ''}${m.length ? ` It's missing ${m.slice(0, 2).map(r => `(${r})`).join(' and ')}.` : ''} Check your WHERE.`; }
+    return `The columns and the number of rows are right, but not the rows themselves.${x.length ? ` This shows ${x.slice(0, 2).map(r => `(${r})`).join(' and ')}, which I didn't ask for.` : ''}${m.length ? ` It's missing ${m.slice(0, 2).map(r => `(${r})`).join(' and ')}.` : ''} ${/\bWHERE\b/i.test(t.ref) ? ' Check your WHERE.' : /\bORDER\s+BY\b/i.test(t.ref) ? ' Check how you sort them.' : ''}`; }
   return `The columns are right, but I hoped for ${want.rows.length} row${want.rows.length === 1 ? '' : 's'} and this shows ${res.rows.length}.`;
 }
 
@@ -1175,7 +1180,7 @@ function explainError(m, sql) {
 function quiet(sql, res) { // queries that run without complaint but probably don't say what she meant
   const t = tok(sql), U = t.map(x => x.toUpperCase()), C = allCols(), lc = C.map(c => c.toLowerCase());
   const AGG = ['COUNT','SUM','AVG','MIN','MAX'], f0 = U.indexOf('FROM');
-  if (f0 > 0 && !U.includes('GROUP') && U.slice(1, f0).some(x => AGG.includes(x))) { let depth = 0; for (let i = 1; i < f0; i++) { if (t[i] === '(') depth++; else if (t[i] === ')') depth--; else if (!depth && lc.includes(t[i].toLowerCase()) && !AGG.includes(U[i - 1])) return `That ran, but the ${t[i]} it shows is just one row SQLite happened to pick. A COUNT or SUM describes all the rows together, not any one of them. Most databases would refuse this query.`; } }
+  if (f0 > 0 && !U.includes('GROUP') && U.slice(1, f0).some(x => AGG.includes(x))) { let depth = 0; for (let i = 1; i < f0; i++) { if (t[i] === '(') depth++; else if (t[i] === ')') depth--; else if (!depth && lc.includes(t[i].toLowerCase()) && !AGG.includes(U[i - 1])) return U.slice(1, f0).filter(x => AGG.includes(x)).every(x => x === 'MIN' || x === 'MAX') ? `That worked, and SQLite lets this one through on purpose: with MIN or MAX, the ${t[i]} it shows comes from the row that has the smallest or biggest value. Most databases refuse it, though, so ORDER BY with LIMIT 1 is the habit that works everywhere.` : `That ran, but the ${t[i]} it shows is just one row SQLite happened to pick. A COUNT or SUM describes all the rows together, not any one of them. Most databases would refuse this query.`; } }
   const f = U.indexOf('FROM'), num = ['id','hunger','energy','amount'], cmp = ['=','==','<>','!=','>','<','>=','<='];
   for (let i = 1; i < (f < 0 ? t.length : f); i++) if (lc.includes(t[i - 1].toLowerCase()) && lc.includes(t[i].toLowerCase())) return `I think a comma is missing. Without it, SQL shows ${t[i - 1]} and merely labels it "${t[i]}".`;
   for (let i = 1; i < t.length; i++) {
@@ -1283,6 +1288,7 @@ function judgeChange(t, sql, table, before, mine) {
   const L = id => labelIn(mine.cols, [...mine.rows, ...want.rows, ...before.rows], id);
   if (JSON.stringify(mine.rows) === JSON.stringify(want.rows)) {
     if (!hasTableIn(hidden, table)) return '';
+    try { const h0 = tableNow(hidden, table); if (!diff(h0, tableNow(hidden, table, t.ref)).all.length) return ''; } catch (e) { return ''; } // the request names someone only this island has: nothing to compare against
     try { return JSON.stringify(tableNow(hidden, table, sql).rows) === JSON.stringify(tableNow(hidden, table, t.ref).rows) ? '' : "That would do the right thing today, but your rule isn't quite the one I asked for, so on another day it could pick the wrong rows. Read the request again. Nothing has changed."; } catch (e) { return ''; }
   }
   if (!/\bWHERE\b/i.test(sql) && v !== 'INSERT' && d.all.length === before.rows.length && wd.all.length < d.all.length) return `Without WHERE, that would ${act} all ${d.all.length} rows. Add WHERE to pick just the ones I asked for. Nothing has changed.`;
@@ -1383,6 +1389,7 @@ async function runInner() {
   if (S.text !== sql) S.text = sql;
   if (/;\s*\S/.test(sql)) { msg = {say:'One question at a time, please. I only read up to the first semicolon, so take out everything after it and run them one by one.'}; return done(); }
   if (!sql) { msg = {say:'Nothing to run yet. Even I need a question before I can answer it. A question usually starts with SELECT.'}; return done(); }
+  if (S.day >= 8 && /^(BEGIN|COMMIT|ROLLBACK|END)$/i.test(tok(sql)[0] || '')) { msg = {say: 'Keep and Undo already run COMMIT and ROLLBACK for you, behind the scenes, and every preview starts with a BEGIN. Look for the words on the two buttons after you run a change.'}; return done(); }
   let res;
   try { res = ask(db, sql); } catch (e) {
     if (t && t.refuse && !S.passed && t.refuse.test(e.message)) return solve(t, null, {say: t.ok});

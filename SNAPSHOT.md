@@ -95,3 +95,10 @@ index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-5
 - Khan and Reloaded (new villagers) appear on the island; any other name the player inserts gets a colour and a free spot. Unknown jobs get the sprout look.
 - Judging works for tables only this island has (the hidden-island check skips them).
 - Returning player: the island no longer loses progress when it is open in two tabs (a save counter and a "reload" notice instead of overwriting); "Stay a while" resets on reload; closing after a solve but before Carry on shows "Welcome back! You had just solved this one" and the explanation; Welcome back says how long it has been and what she last finished; the hunger note says it only rises when she starts a new day. Villages stay independent per device (Lia, Dec 19). sw cache sqli-18.
+
+## Round: SQL-professor playtest fixes (Dec 19)
+- Changes are no longer rejected when the request names someone only the home island has (UPDATE ... WHERE id = 1 now passes): the hidden-island check is skipped when the request matches nothing there. The hidden island gained yams, wood and onions, so a hardcoded amount no longer slips through.
+- The same-count wrong-rows message only says "Check your WHERE" when the request has a WHERE.
+- A bare column next to MIN or MAX is explained as allowed on purpose in SQLite (but not portable); other aggregates keep the "happened to pick" note.
+- Quiet aggregate mistakes get their real cause: COUNT(column) skips NULLs, and whole-number division cuts off decimals.
+- Typing BEGIN, COMMIT or ROLLBACK from day 8 explains that Keep and Undo run them. sw cache sqli-19.
