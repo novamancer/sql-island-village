@@ -13,9 +13,13 @@ Checked 2026-12-19 against a standard intro curriculum. Status: **Built** = play
 | COUNT, SUM, AVG, MIN, MAX | Built | Era 3, days 6–7 |
 | Column aliases (AS), arithmetic in SELECT | Built (added Dec 19) | Era 3, day 7 |
 | Exploring an unknown table (peek with LIMIT, count rows) | Built, grows each era | Days 4, 5, 6 |
+| LIKE, IN, NOT IN, BETWEEN | Built (Dec 19) | Era 6, days 13–14 |
+| IS NULL, IS NOT NULL, COUNT(column), COALESCE | Built (Dec 19) | Era 6, day 15 |
+| UPPER, LOWER, LENGTH | Built (Dec 19) | Era 6, day 14 |
+| Looking around an unknown database (sqlite_master, PRAGMA table_info) | Built (Dec 19) | Era 6, day 15 |
 | UPDATE ... WHERE (and without WHERE) | Planned | Era 4 |
 | INSERT, DELETE (with preview, Keep or Undo) | Built (Dec 19) | Era 5, days 10–11 |
-| LIKE, IN, BETWEEN, IS NULL / IS NOT NULL | Planned | Era 6 |
+| LIKE, IN, BETWEEN, IS NULL / IS NOT NULL | Built (Dec 19) | Era 6 |
 | NOT, and NULL traps (NULL in <>, COUNT(col) vs COUNT(*)), COALESCE | Folded in | (Era 6) |
 | INNER JOIN, table aliases | Planned | Era 7 |
 | LEFT JOIN ("who has no job?") | Proposed Dec 18 | Era 7 |

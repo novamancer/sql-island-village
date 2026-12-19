@@ -41,7 +41,7 @@ Hex-tile art; SELECT results send the helpers; time moves on "Next day" plus the
 5. Per-concept "I know this" dismissal: build from era 3 on?
 
 ## Next
-Era 5 follow-up: ALTER TABLE, DROP TABLE and DEFAULT (small, folded into era 5). Then era 6, Many Baskets: LIKE, IN, BETWEEN, IS NULL, NULL traps, COALESCE, text functions.
+Follow-ups folded into built eras: ALTER TABLE, DROP TABLE, DEFAULT (era 5); SUBSTR, REPLACE, date functions, || (era 6). Then era 7, Two Tables, One Village: JOIN, LEFT JOIN, keys and foreign keys, three-table and self joins.
 
 ## Files
 index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-512.png · README.md · progression-tutorial-research.md (research report) · SNAPSHOT.md (this file)
@@ -108,3 +108,9 @@ index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-5
 - `<>` is taught as "not equal to". A new day-2 quest (57 in all, appended so saves carry over) shows the NULL trap: `job <> 'fisher'` returns 4 rows, not 5, because Boogaloo's job is NULL. Any later `<>` over a column with NULLs gets the same note.
 - Comma in SET: taught in the yams quest's ending and by the day-9 two-column quest; `SET a = 1 AND b = 2` is caught ("separate the changes with a comma, not AND").
 - Syntax errors now name the clause that is out of place (SELECT, FROM, WHERE, ORDER BY, LIMIT order; SET before WHERE in UPDATE; WHERE after the table in DELETE; VALUES after INSERT INTO), or say where the database got stuck, instead of "I lost the thread". sw cache sqli-20.
+
+## Round: Era 6, Many Baskets (Dec 19)
+- Days 13–15, 17 new quests (74 in all): IN and NOT IN, BETWEEN (ends included, smaller number first), LIKE with % at the start, end and both ends, LENGTH with AS and ORDER BY, UPPER, IS NULL, IS NOT NULL, COUNT(column), COALESCE, and looking around a database (sqlite_master, then PRAGMA table_info; typed, so the typing door opens on its own).
+- New pieces by day (IN/NOT/BETWEEN/LIKE from 13; UPPER/LOWER/LENGTH from 14; IS NULL/IS NOT NULL/COALESCE from 15).
+- Warnings for the classic slips: reversed BETWEEN, LIKE with no % or _, NOT IN over a column with blanks, IN without brackets. Error messages point to the last stray comma instead of the first. sw cache sqli-21.
+- Per Lia's standing rule (Dec 19), how-to-teach questions are settled by mainstream SQL-education practice, not asked.

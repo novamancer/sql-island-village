@@ -1002,7 +1002,92 @@ const TASKS = [
   teach:"Who isn't a fisher? <> means not equal to, so this keeps every row whose job is anything but fisher. Count the villagers in the table above first, and take away Drift. Then tap Run and compare.",
   goal:"Show the name and job of everyone whose job is not fisher. Use <>.",
   ok:"Four rows, though you might have expected five. Boogaloo has no job written down, so the job is NULL, and a comparison with NULL is never true, not even for <>. SQL quietly leaves Boogaloo out.",
-  hint:"WHERE job <> 'fisher'."}
+  hint:"WHERE job <> 'fisher'."},
+ {day:13, concept:'in', ref:"SELECT name, job FROM villagers WHERE job IN ('fisher', 'farmer', 'builder')",
+  teach:"Many Baskets! Onion is filling baskets for the villagers who work outdoors. You could write job = 'fisher' OR job = 'farmer' OR job = 'builder', but IN does it in one go: the column, IN, then a list in brackets with commas between. Tap Run.",
+  goal:"Onion is filling baskets for the outdoor workers. Show the name and job of every fisher, farmer or builder, using IN.",
+  ok:"Everyone whose job is on the list, with one short list instead of three comparisons. IN means: matches any item in the list.",
+  hint:"WHERE job IN ('fisher', 'farmer', 'builder'): a list in brackets, words in quotes, commas between."},
+ {day:13, concept:'in', ref:"SELECT item, amount FROM stores WHERE item IN ('fish', 'yams', 'onions')",
+  teach:"Same shape, a different basket: the food. Tap Run.",
+  goal:"Now the food baskets: show the item and amount of the fish, the yams and the onions, using IN.",
+  ok:"Just the food. The list can hold as many words as you like.",
+  hint:"WHERE item IN ('fish', 'yams', 'onions')."},
+ {day:13, concept:'between', ref:'SELECT item, amount FROM stores WHERE amount BETWEEN 5 AND 20',
+  teach:"Onion wants the shelves that are neither nearly empty nor overflowing. BETWEEN picks a range, and it includes both ends: BETWEEN 5 AND 20 means 5 or more and 20 or fewer, smaller number first. Tap Run.",
+  goal:"Show the item and amount of every store with between 5 and 20 in it, ends included, using BETWEEN.",
+  ok:"Both ends count, so a shelf with exactly 5 or exactly 20 would be here too. BETWEEN is a tidy way of writing >= and <= together.",
+  hint:"WHERE amount BETWEEN 5 AND 20, with the smaller number first."},
+ {day:13, concept:'between', ref:'SELECT name, energy FROM villagers WHERE energy BETWEEN 40 AND 60',
+  teach:"Who is neither worn out nor bursting with energy? Tap Run.",
+  goal:"Show the name and energy of everyone whose energy is between 40 and 60, using BETWEEN.",
+  ok:"The middle of the village. Same range idea, a different column.",
+  hint:"WHERE energy BETWEEN 40 AND 60."},
+ {day:13, concept:'in', ref:"SELECT name, job FROM villagers WHERE job NOT IN ('fisher', 'farmer')",
+  teach:"NOT in front of IN flips it: everyone whose job is not on the list. This keeps everyone except the fishers and farmers. Tap Run.",
+  goal:"Show the name and job of everyone who is not a fisher and not a farmer, using NOT IN.",
+  ok:"Everyone whose job isn't on the list.",
+  hint:"WHERE job NOT IN ('fisher', 'farmer')."},
+ {day:14, concept:'like', ref:"SELECT name FROM villagers WHERE name LIKE 'T%'",
+  teach:"Habit is writing the guest list for the harvest party, and he only remembers the first letter: T. LIKE matches a pattern, and % stands for any number of letters, even none. 'T%' means: starts with T. Tap Run.",
+  goal:"Habit only remembers that the guest's name starts with T. Show the names that start with T, using LIKE.",
+  ok:"Names that start with T. The % stands for everything after it.",
+  hint:"WHERE name LIKE 'T%'."},
+ {day:14, concept:'like', ref:"SELECT item FROM stores WHERE item LIKE '%s'",
+  teach:"A % can go at the front too. '%s' means: anything, then an s at the very end, so it finds words that end in s. Tap Run.",
+  goal:"Show every item in the stores whose name ends in s, using LIKE.",
+  ok:"Everything plural, so everything that ends in s. A % at the front means anything can come before.",
+  hint:"WHERE item LIKE '%s'."},
+ {day:14, concept:'like', ref:"SELECT name FROM villagers WHERE name LIKE '%o%'",
+  teach:"Put a % at both ends and the pattern means: contains. LIKE doesn't mind capital letters, either. Tap Run.",
+  goal:"Show the names of the villagers that contain the letter o somewhere, using LIKE.",
+  ok:"Every name with an o inside, capital or not. %o% means: something, an o, something.",
+  hint:"WHERE name LIKE '%o%'."},
+ {day:14, concept:'func', alias:'letters', ref:'SELECT name, LENGTH(name) AS letters FROM villagers ORDER BY letters DESC',
+  teach:"A function works on every row and gives back something new. LENGTH counts the letters in a text. AS letters names the new column, and you can sort by that name. Tap Run.",
+  goal:"Show each villager's name and how many letters it has, as a column called letters, longest name first.",
+  ok:"A new column, worked out on the spot, and sorted by its new name. LENGTH, like every function, leaves the table as it was.",
+  hint:"SELECT name, LENGTH(name) AS letters FROM villagers ORDER BY letters DESC."},
+ {day:14, concept:'func', alias:'shout', ref:'SELECT UPPER(name) AS shout FROM villagers',
+  teach:"Boogaloo wants the party banner to shout everyone's name. UPPER turns text into capital letters, and LOWER does the opposite. Tap Run.",
+  goal:"Show everyone's name in capital letters, as a column called shout, using UPPER.",
+  ok:"NAMES IN CAPITALS, and only in the answer. The table still has them spelled as before.",
+  hint:"SELECT UPPER(name) AS shout FROM villagers."},
+ {day:15, concept:'isnull', ref:'SELECT name FROM villagers WHERE job IS NULL',
+  teach:"Some villagers have no job written down. That blank is NULL. You can't ask job = NULL, because nothing is equal to NULL, not even NULL, as you saw with <>. The only way to ask about blanks is IS NULL. Tap Run.",
+  goal:"Show the names of everyone who has no job written down, using IS NULL.",
+  ok:"The ones with a blank job. IS NULL is the one question that finds NULLs.",
+  hint:"WHERE job IS NULL."},
+ {day:15, concept:'isnull', ref:'SELECT name, job FROM villagers WHERE job IS NOT NULL ORDER BY name',
+  teach:"The other way round: everyone who does have a job, in name order. IS NOT NULL keeps the rows that are filled in. Tap Run.",
+  goal:"Show the name and job of everyone who has a job, in name order, using IS NOT NULL.",
+  ok:"Only the filled-in rows, in order. IS NULL and IS NOT NULL are how you ask about the blanks.",
+  hint:"WHERE job IS NOT NULL ORDER BY name."},
+ {day:15, concept:'isnull', ref:'SELECT COUNT(job) FROM villagers',
+  teach:"COUNT(*) counts rows. COUNT(job) counts only the rows where job is not NULL. How many villagers have a job? Tap Run, then think about why it isn't the same as the number of villagers.",
+  goal:"How many villagers have a job? Count the job column, so blanks don't count.",
+  ok:"Only the filled-in jobs. COUNT with a column name skips NULLs, and COUNT(*) never does.",
+  hint:"SELECT COUNT(job) FROM villagers."},
+ {day:15, concept:'coalesce', alias:'job', ref:"SELECT name, COALESCE(job, 'none yet') AS job FROM villagers",
+  teach:"A blank NULL in an answer looks bare. COALESCE(job, 'none yet') means: use job, but where it's NULL use 'none yet' instead. It only changes the answer, never the table. Tap Run.",
+  goal:"Show each villager's name and job, but where the job is blank show 'none yet', named job, using COALESCE.",
+  ok:"No more blanks in the answer. COALESCE returns the first value that isn't NULL.",
+  hint:"SELECT name, COALESCE(job, 'none yet') AS job FROM villagers."},
+ {day:15, concept:'isnull', ref:'SELECT name FROM villagers WHERE job IS NULL AND energy > 50',
+  teach:"An old friend and a new one together: IS NULL with AND. Who has no job and plenty of energy? Tap Run.",
+  goal:"Show the names of everyone with no job written down and an energy above 50.",
+  ok:"The unemployed and energetic. IS NULL works with AND and OR like any other test.",
+  hint:"WHERE job IS NULL AND energy > 50."},
+ {day:15, concept:'schema', typeOnly:true, ref:"SELECT name FROM sqlite_master WHERE type = 'table'",
+  teach:"The most useful question when you meet a database you don't know: what tables does it have? SQLite keeps a list in an ordinary table called sqlite_master. This one is for typing. Ask for the name of every row whose type is 'table'. Tap Run.",
+  goal:"A stranger's database: what tables does it have? Ask sqlite_master for the name of every row whose type is 'table'. This one is for typing.",
+  ok:"Every table in the village, found without being told. Whenever you meet a new database, this is the first question to ask.",
+  hint:"SELECT name FROM sqlite_master WHERE type = 'table'."},
+ {day:15, concept:'schema', typeOnly:true, ref:'PRAGMA table_info(stores)',
+  teach:"And what columns does a table have? SQLite answers a command for that: PRAGMA table_info and the table's name in brackets. Each row of the answer is one column, with its name and type. Type it and tap Run.",
+  goal:"What columns does the stores table have? Use PRAGMA table_info with the table's name in brackets. This one is for typing.",
+  ok:"Each row is a column: its name, its type, and whether it is the key. First the tables, then the columns, and you can explore any database you meet.",
+  hint:"PRAGMA table_info(stores)."}
 ];
 const KINDS = ['Watch one', 'Finish one', 'Fill the shape', 'Write one'];
 const FADE_NOTE = ['', ' I wrote most of it. Fill the gap at the end.', ' I laid out the shape. Fill each gap.', ''];
@@ -1061,7 +1146,7 @@ const stripComments = s => { let o = '', q = ''; for (let i = 0; i < s.length; i
   if (c === '/' && d === '*') { const e = s.indexOf('*/', i + 2); i = e < 0 ? s.length : e + 1; o += ' '; continue; }
   o += c; } return o; };
 const tok = s => s.match(/'(?:[^']|'')*'?|"[^"]*"?|\d+(?:\.\d+)?|[\p{L}_][\p{L}\p{N}_]*|<>|>=|<=|!=|==|\S/gu) || [];
-const join = t => t.join(' ').replace(/ ([,);.])/g, '$1').replace(/([(.]) /g, '$1').replace(/\b(COUNT|SUM|AVG|MIN|MAX) \(/gi, '$1(');
+const join = t => t.join(' ').replace(/ ([,);.])/g, '$1').replace(/([(.]) /g, '$1').replace(/\b(COUNT|SUM|AVG|MIN|MAX|UPPER|LOWER|LENGTH|COALESCE|TABLE_INFO) \(/gi, '$1(');
 // Runs on a throwaway copy, so nothing the player types can alter the island by accident.
 function ask(source, sql) {
   const copy = new SQL.Database(source.export());
@@ -1148,7 +1233,7 @@ function judge(t, sql, res) { // '' means right; otherwise what the elder says
 function dist(a, b) { const d = [...Array(a.length + 1)].map((_, i) => [i, ...Array(b.length).fill(0)]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
   for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) { d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1); } return d[a.length][b.length]; }
 const near = (w, opts) => { const s = opts.map(o => [dist(w.toLowerCase(), o.toLowerCase()), o]).sort((a, b) => a[0] - b[0])[0]; return s && s[0] > 0 && s[0] <= (w.length < 5 ? 1 : 2) ? s[1] : null; };
-const KW = ['SELECT','FROM','WHERE','UPDATE','SET','INSERT','INTO','VALUES','DELETE','CREATE','TABLE','PRIMARY','KEY','TEXT','INTEGER','UNIQUE','DEFAULT','AND','OR','NOT','NULL','IS','IN','LIKE','BETWEEN','AS','ORDER','BY','LIMIT','DISTINCT','COUNT','SUM','AVG','MIN','MAX','GROUP','HAVING','JOIN','ON','ASC','DESC','LEFT','CASE','WHEN','THEN','ELSE','END','UNION'];
+const KW = ['SELECT','FROM','WHERE','UPDATE','SET','COALESCE','UPPER','LOWER','LENGTH','PRAGMA','TABLE_INFO','SQLITE_MASTER','INSERT','INTO','VALUES','DELETE','CREATE','TABLE','PRIMARY','KEY','TEXT','INTEGER','UNIQUE','DEFAULT','AND','OR','NOT','NULL','IS','IN','LIKE','BETWEEN','AS','ORDER','BY','LIMIT','DISTINCT','COUNT','SUM','AVG','MIN','MAX','GROUP','HAVING','JOIN','ON','ASC','DESC','LEFT','CASE','WHEN','THEN','ELSE','END','UNION'];
 const isWord = t => /^[\p{L}_]/u.test(t), bare = t => t.replace(/^['"]|['"]$/g, '');
 const CLAUSE_RANK = {SELECT:0, FROM:1, WHERE:2, GROUP:3, HAVING:4, ORDER:5, LIMIT:6};
 function clauseNote(U) { // names the clause that is out of place, instead of a vague "syntax" complaint
@@ -1193,7 +1278,8 @@ function explainError(m, sql) {
   if (/^(FROM|WHERE)$/.test(U[1])) return 'Say which columns you want between SELECT and FROM. Use * for all of them.';
   for (let i = 1; i < t.length; i++) if (t[i] === ',' && /^(FROM|,)$/.test(U[i + 1] || '')) return `There is an extra comma before ${t[i + 1]}.`;
   const co = clauseNote(U); if (co) return co;
-  if ((x = m.match(/near "(.+)": syntax/))) { const k = t.findIndex(w => w.toUpperCase() === x[1].toUpperCase()), before = k > 0 ? t[k - 1] : ''; return `"${x[1]}" doesn't fit where it is${before ? `, right after "${before}"` : ''}. Check that piece, and that every comma, bracket and quote is where it belongs.`; }
+  { const ii = U.indexOf('IN'); if (ii > 0 && t[ii + 1] && t[ii + 1] !== '(') return "IN needs its list in brackets, with commas between the items, like job IN ('fisher', 'farmer')."; }
+  if ((x = m.match(/near "(.+)": syntax/))) { const k = t.map(w => w.toUpperCase()).lastIndexOf(x[1].toUpperCase()), before = k > 0 ? t[k - 1] : ''; return `"${x[1]}" doesn't fit where it is${before ? `, right after "${before}"` : ''}. Check that piece, and that every comma, bracket and quote is where it belongs.`; }
   return "I couldn't follow that one, and I've read Towers' building plans. Try a smaller question first, then add to it.";
 }
 function quiet(sql, res) { // queries that run without complaint but probably don't say what she meant
@@ -1201,6 +1287,9 @@ function quiet(sql, res) { // queries that run without complaint but probably do
   const AGG = ['COUNT','SUM','AVG','MIN','MAX'], f0 = U.indexOf('FROM');
   if (f0 > 0 && !U.includes('GROUP') && U.slice(1, f0).some(x => AGG.includes(x))) { let depth = 0; for (let i = 1; i < f0; i++) { if (t[i] === '(') depth++; else if (t[i] === ')') depth--; else if (!depth && lc.includes(t[i].toLowerCase()) && !AGG.includes(U[i - 1])) return U.slice(1, f0).filter(x => AGG.includes(x)).every(x => x === 'MIN' || x === 'MAX') ? `That worked, and SQLite lets this one through on purpose: with MIN or MAX, the ${t[i]} it shows comes from the row that has the smallest or biggest value. Most databases refuse it, though, so ORDER BY with LIMIT 1 is the habit that works everywhere.` : `That ran, but the ${t[i]} it shows is just one row SQLite happened to pick. A COUNT or SUM describes all the rows together, not any one of them. Most databases would refuse this query.`; } }
   { const ne = t.findIndex(x => x === '<>' || x === '!='); if (ne > 0 && f0 > 0 && /^[\p{L}_]/u.test(t[ne - 1])) { const col = t[ne - 1], tb = t[f0 + 1]; try { if (ask(db, `SELECT COUNT(*) FROM ${tb} WHERE ${col} IS NULL`).rows[0][0] > 0) return `That ran. One thing to know: <> skips rows where ${col} is NULL (nothing written down), because NULL is not equal to anything and not different from anything either. If you want those rows too, add OR ${col} IS NULL.`; } catch (e) {} } }
+  { const bi = U.indexOf('BETWEEN'); if (bi > 0 && /^\d+$/.test(t[bi + 1] || '') && U[bi + 2] === 'AND' && /^\d+$/.test(t[bi + 3] || '') && +t[bi + 1] > +t[bi + 3]) return `BETWEEN needs the smaller number first. ${t[bi + 1]} AND ${t[bi + 3]} is an empty range, so nothing can match. Try BETWEEN ${t[bi + 3]} AND ${t[bi + 1]}.`; }
+  { const li = U.indexOf('LIKE'); if (li > 0 && /^'/.test(t[li + 1] || '') && !/[%_]/.test(t[li + 1]) && !res.rows.length) return `A LIKE pattern with no % or _ has to match the whole word exactly. Put a % where any letters may go, like ${t[li + 1].replace(/'?$/, "%'")}.`; }
+  { const ni = U.findIndex((x, i) => x === 'NOT' && U[i + 1] === 'IN'); if (ni > 0 && f0 > 0 && /^[\p{L}_]/u.test(t[ni - 1])) { const col = t[ni - 1], tb = t[f0 + 1]; try { if (ask(db, `SELECT COUNT(*) FROM ${tb} WHERE ${col} IS NULL`).rows[0][0] > 0) return `That ran. One thing to know: NOT IN skips rows where ${col} is NULL (nothing written down), because NULL is neither on the list nor off it. If you want those rows too, add OR ${col} IS NULL.`; } catch (e) {} } }
   const f = U.indexOf('FROM'), num = ['id','hunger','energy','amount'], cmp = ['=','==','<>','!=','>','<','>=','<='];
   for (let i = 1; i < (f < 0 ? t.length : f); i++) if (lc.includes(t[i - 1].toLowerCase()) && lc.includes(t[i].toLowerCase())) return `I think a comma is missing. Without it, SQL shows ${t[i - 1]} and merely labels it "${t[i]}".`;
   for (let i = 1; i < t.length; i++) {
@@ -1452,7 +1541,7 @@ function learned(t) { // the help shrinks as she succeeds, and grows back only i
 }
 function done() { if (document.activeElement) document.activeElement.blur(); save(); draw(); const to = rows ? $('trace') : $('answer'); if (to) to.scrollIntoView({block:'start', behavior:'smooth'}); }
 function setText(s) { S.text = s; sel = null; ptab = 'clauses'; const t = tok(s), g = t.indexOf('___'); cur = t.length; if (g >= 0) sel = g; followGap(); }
-function fresh_quest() { dropPending(); refSnap = null; undoStack = []; win = null; msg = rows = thanks = look = trace = null; picked = []; outs = []; ranks = {}; hints = 0; tries = 0; if ($('trace')) $('trace').innerHTML = ''; setText(startOf(task())); }
+function fresh_quest() { dropPending(); refSnap = null; undoStack = []; { const nt = task(); if (nt && nt.typeOnly) S.door = 'type'; } win = null; msg = rows = thanks = look = trace = null; picked = []; outs = []; ranks = {}; hints = 0; tries = 0; if ($('trace')) $('trace').innerHTML = ''; setText(startOf(task())); }
 function advance() { // marks the current task finished and moves to whatever is next
   const i = taskId(); if (i >= 0) S.done.push(i);
   if (S.mNext) { S.m = S.mNext; delete S.mNext; }
@@ -1662,7 +1751,7 @@ function drawDoor() {
   if (lock) return;
   const tabs = [['clauses','Clauses'],['tables','Tables'],['columns','Columns'],['values','Values']];
   let body = '';
-  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR', ...(S.day >= 3 ? ['ORDER BY','ASC','DESC','LIMIT'] : []), ...(S.day >= 5 ? ['DISTINCT'] : []), ...(S.day >= 8 ? ['UPDATE','SET'] : []), ...(S.day >= 10 ? ['INSERT INTO','VALUES','DELETE FROM'] : []), ...(S.day >= 12 ? ['CREATE TABLE','INTEGER','TEXT','PRIMARY KEY','NOT NULL','UNIQUE'] : [])].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>${S.day >= 6 ? `<h3>Count and add up</h3><div>${['COUNT','SUM','AVG','MIN','MAX','(',')'].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>` : ''}<h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>${S.day >= 7 ? `<h3>Work out and name</h3><div>${['AS','-','+','crates','fullness'].map(s => chip(s, /^[A-Z]+$/.test(s) ? 'kw' : '')).join('')}</div>` : ''}`;
+  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR', ...(S.day >= 3 ? ['ORDER BY','ASC','DESC','LIMIT'] : []), ...(S.day >= 5 ? ['DISTINCT'] : []), ...(S.day >= 8 ? ['UPDATE','SET'] : []), ...(S.day >= 10 ? ['INSERT INTO','VALUES','DELETE FROM'] : []), ...(S.day >= 12 ? ['CREATE TABLE','INTEGER','TEXT','PRIMARY KEY','NOT NULL','UNIQUE'] : []), ...(S.day >= 13 ? ['IN','NOT','BETWEEN','LIKE'] : []), ...(S.day >= 14 ? ['UPPER','LOWER','LENGTH'] : []), ...(S.day >= 15 ? ['IS NULL','IS NOT NULL','COALESCE'] : [])].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>${S.day >= 6 ? `<h3>Count and add up</h3><div>${['COUNT','SUM','AVG','MIN','MAX','(',')'].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>` : ''}<h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>${S.day >= 7 ? `<h3>Work out and name</h3><div>${['AS','-','+','crates','fullness'].map(s => chip(s, /^[A-Z]+$/.test(s) ? 'kw' : '')).join('')}</div>` : ''}`;
   if (ptab === 'tables') body = `<div>${tables().map(s => chip(s, 'tbl')).join('')}</div>`;
   if (ptab === 'columns') body = tables().map(n => `<h3>in <code>${n}</code></h3><div>${columns(n).map(s => chip(s)).join('')}</div>`).join('');
   if (ptab === 'values') {
@@ -1680,7 +1769,7 @@ function draw() {
   const over = !t && S.done.length === TASKS.length;
   $('next-day').hidden = over;
   $('kind').textContent = t ? (t.place ? 'Quick check (optional)' : KINDS[levelOf(t)]) : over ? 'The end, for now' : 'Day complete';
-  $('ask').textContent = t ? (t.place ? t.goal : levelOf(t) === 0 ? t.teach : t.goal + (guide() === 'guided' ? FADE_NOTE[levelOf(t)] : '')) : over ? "That's every quest on the island so far, and you did all of them. You can now pick columns, filter with WHERE, AND and OR, sort, LIMIT, DISTINCT, count and add up, name answers with AS, and change the island with UPDATE, INSERT and DELETE, keeping or undoing each change. You even built your own table, with rules. Next come Many Baskets: LIKE, IN, BETWEEN and the secrets of NULL. Until it arrives the island is yours: ask it anything. I'll be by the fire." : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
+  $('ask').textContent = t ? (t.place ? t.goal : levelOf(t) === 0 ? t.teach : t.goal + (guide() === 'guided' ? FADE_NOTE[levelOf(t)] : '')) : over ? "That's every quest on the island so far, and you did all of them. You can now pick columns, filter with WHERE, AND and OR, sort, LIMIT, DISTINCT, count and add up, name answers with AS, pick rows with IN, BETWEEN and LIKE, handle blanks with IS NULL and COALESCE, and change the island with UPDATE, INSERT and DELETE, keeping or undoing each change. You even built your own table, with rules, and you can look around a database you have never seen. Next comes Two Tables, One Village: JOIN. Until it arrives the island is yours: ask it anything. I'll be by the fire." : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
     document.querySelectorAll('#guide button').forEach(b => b.setAttribute('aria-pressed', b.dataset.guide === guide()));
   $('ask').hidden = S.passed; $('task').hidden = S.passed && !!t; $('habit').innerHTML = folkSVG('Habit'); $('moveon').hidden = !!t || over || S.rest; $('hint').hidden = !t || S.passed || !S.door || guide() === 'off' || levelOf(t) === 0; if (t) $('hint').textContent = nextHint(t); $('skipPlace').hidden = !(t && t.place && !S.passed);
   $('warn').hidden = canSave; drawDoor();
