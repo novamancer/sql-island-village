@@ -150,6 +150,7 @@ body.notes-open #toast{bottom:calc(62vh + 12px)}
 #output:empty{display:none}#output{margin-top:8px}.outlabel{margin:6px 0 2px;font-size:13.5px;font-weight:700;color:var(--go);text-transform:uppercase;letter-spacing:.04em}
 .rain line{animation:rainfall 1s linear infinite}@keyframes rainfall{from{transform:translateY(-12px)}to{transform:translateY(26px)}}
 .photo{margin:0 auto;max-width:300px;background:#fff;border:1.5px solid var(--line);border-radius:6px;padding:12px 12px 10px;box-shadow:0 4px 14px #0002;transform:rotate(-1.2deg)}.photo.group{max-width:340px;transform:rotate(1deg)}.photo .pic{background:linear-gradient(#cfeff2,#bfe6c4 70%);border-radius:3px;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;min-height:150px;padding:10px 4px 6px}.photo .pic i{display:block;width:120px;height:112px}.photo.group .pic i{width:84px;height:78px}.photo .pic svg{width:100%;height:100%;overflow:visible}.photo figcaption{text-align:center;margin-top:8px;font-size:15px}#album{margin:14px 0 22px;text-align:center}#album blockquote{margin:14px auto 8px;max-width:360px;font-size:16px;line-height:1.45;font-style:italic}#album .aprog{margin:4px 0 8px;font-size:13px;color:#5b7a80}#album .anav{display:flex;gap:10px;justify-content:center;margin-top:8px}#album .anav button{min-width:110px;min-height:44px}
+#lookback .lb{border-top:1px solid var(--line);padding:8px 0}#lookback .lb p{margin:0 0 4px}#lookback .lb code{display:block;white-space:pre-wrap;margin:4px 0 6px}#lookback h3{margin:12px 0 2px;font-size:15px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style></head><body><div class="wrap"><main>
 <p id="loading">Opening the island…</p>
@@ -177,6 +178,7 @@ body.notes-open #toast{bottom:calc(62vh + 12px)}
 <div id="palette"></div>
 </div>
 <details><summary>Tables on the island</summary><div id="tables"></div></details>
+<details id="lookbackBox" hidden><summary>Look back at finished days</summary><div id="lookback"></div></details>
 <footer><div id="guideBox"><p class="small"><b>Help from Habit</b></p><div class="seg three" id="guide"><button data-guide="guided">Guided</button><button data-guide="hints">Hints only</button><button data-guide="off">Off</button></div><p class="small">Guided opens the pieces you'll likely need next. Hints only waits for you to tap Hint. Off hides the Hint button.</p></div><p class="small" id="warn" hidden>This browser isn't letting the game save, so it will start over if you close it.</p>
 <button class="plain" id="again">Start over</button><div id="sure" hidden><p>Start again from day 1? This clears your progress.</p><div class="two"><button class="plain" id="yes">Yes, keep my notes</button><button class="plain" id="yesN">Yes, and clear my notes</button></div><button class="plain" id="no">No, keep my island</button></div></footer>
 </div></main>
@@ -1399,8 +1401,8 @@ const HOME = SCHEMA + `INSERT INTO villagers VALUES (1,'Drift','fisher',72,30),(
 INSERT INTO stores VALUES (1,'fish',14),(2,'yams',9),(3,'onions',22),(4,'wood',30),(5,'blankets',6);
 INSERT INTO buildings VALUES (1,'Campfire','fire',1),(2,'Storehouse','storage',1);`;
 // A second village she never sees. A query must be right there too, so a lucky answer doesn't pass.
-const HIDDEN = SCHEMA + `INSERT INTO villagers VALUES (1,'Ash','farmer',51,39),(2,'Bryn','fisher',50,40),(3,'Cole','fisher',49,41),(4,'Dot',NULL,90,5),(5,'Elm','elder',5,95),(6,'Fig','builder',100,70),(7,'Gale','gatherer',30,12);
-INSERT INTO stores VALUES (1,'rope',3),(2,'fish',70),(3,'yams',40),(4,'wood',55),(5,'onions',2);
+const HIDDEN = SCHEMA + `INSERT INTO villagers VALUES (1,'Ash','farmer',51,39),(2,'Bryn','fisher',50,40),(3,'Cole','fisher',49,41),(4,'Dot',NULL,90,5),(5,'Elm','elder',5,95),(6,'Fig','builder',75,70),(7,'Gale','gatherer',30,12);
+INSERT INTO stores VALUES (1,'rope',3),(2,'fish',70),(3,'yams',40),(4,'wood',55),(5,'onions',2),(6,'candles',7),(7,'net',9),(8,'hooks',4);
 INSERT INTO buildings VALUES (1,'Hearth','fire',1),(2,'Shed','storage',1),(3,'Dock',NULL,2);
 CREATE TABLE IF NOT EXISTS cargo (id INTEGER PRIMARY KEY, item TEXT, ship TEXT);
 INSERT INTO cargo VALUES (1,'tea','Skua'),(2,'tea','Skua'),(3,'salt','Tern'),(4,'tea','Tern');
@@ -2085,6 +2087,7 @@ const PROPS = {
 const WING = `<g transform="translate(-21 4)"><rect x="-9" y="-8" width="18" height="12" rx="2" fill="#e3b47c" stroke="#8a5a3b"/><path d="M-12 -7 L0 -16 L12 -7 Z" fill="#c96a4f" stroke="#8e3f2d" stroke-width="1.4" stroke-linejoin="round"/><rect x="-3" y="-3" width="6" height="7" rx="1" fill="#7a4a2e"/></g>`;
 const CRATES = `<g transform="translate(-4 -8)"><rect x="-10" y="-9" width="10" height="9" rx="1" fill="#c98f52" stroke="#7a5532"/><rect x="1" y="-9" width="10" height="9" rx="1" fill="#d9a46b" stroke="#7a5532"/><rect x="-5" y="-18" width="10" height="9" rx="1" fill="#c98f52" stroke="#7a5532"/></g>`;
 const LIGHTHOUSE = `<path class="beam" d="M0 -40 L70 -58 L70 -22 Z M0 -40 L-70 -58 L-70 -22 Z" fill="#fff3b0" opacity="0"/><ellipse cx="1" cy="5" rx="12" ry="4" fill="#0002"/><path d="M-9 5 L-6 -32 L6 -32 L9 5 Z" fill="#fff"/><path d="M-8.2 -6 L8.2 -6 L7.6 -14 L-7.6 -14 Z M-6.9 -22 L6.9 -22 L6.5 -29 L-6.5 -29 Z" fill="#d9534f"/><path d="M-9 5 L-6 -32 L6 -32 L9 5 Z" fill="none" stroke="#17323a" stroke-width="1.4" stroke-linejoin="round"/><rect x="-6" y="-42" width="12" height="10" rx="2" fill="#7d8a8c" stroke="#17323a" stroke-width="1.2"/><circle class="lamp" cx="0" cy="-37" r="3.4" fill="#cfd6d4"/><path d="M-8 -42 L0 -49 L8 -42 Z" fill="#b5533c" stroke="#17323a" stroke-width="1.2" stroke-linejoin="round"/><rect x="-3" y="-2" width="6" height="7" rx="1" fill="#7a4a2e"/>`;
+const tableSigns = () => [['buildings', ...hc(3, 3).map((v, i) => v + (i ? 30 : -26))], ...(hasTable('jobs') ? [['jobs', ...hc(1, 5).map((v, i) => v + (i ? -2 : 0))]] : []), ...(hasTable('workplaces') ? [['workplaces', Math.max(58, hc(0, 2)[0] + 8), hc(0, 2)[1] + 6]] : [])];
 const sign = (x, y, text, sub) => { const w = text.length * 7.6 + 16;
   return `<g data-sign="${text}" class="sign" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-2" y="-2" width="4" height="16" fill="#7a5532"/><rect x="${-w / 2}" y="-17" width="${w}" height="${sub ? 24 : 17}" rx="4" fill="#fff7e6" stroke="#7a5532" stroke-width="2"/><text y="-5" text-anchor="middle" class="signt">${text}</text>${sub ? `<text y="4" text-anchor="middle" class="signs">${sub}</text>` : ''}</g>`; };
 function wetness() { if (S.day < 22) return 0; const rep = TASKS.map((t, i) => [t, i]).filter(([t]) => t.concept === 'repair'); return rep.length ? 1 - rep.filter(([, i]) => S.done.includes(i)).length / rep.length : 0; }
@@ -2133,7 +2136,7 @@ function islandSVG() {
 <defs><radialGradient id="sea" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#9fdbe2"/><stop offset="1" stop-color="#5fb4c9"/></radialGradient></defs>
 <rect width="100%" height="100%" fill="url(#sea)"/><g fill="none" stroke="#e6f7f7" stroke-width="2" stroke-linecap="round" opacity=".7">${waves}</g>
 <g fill="#bfeae9" opacity=".75">${shallow}</g>${tiles}<path d="${edge}" fill="none" stroke="#a5834f" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round"/>${props}
-${sign(vx + HW / 2, vy - 22, 'villagers', 'table')}${sign(hx + 2, hy - 30, 'stores', 'table')}${hasTable('cargo') ? (() => { const [dx, dy] = hc(7, 4); return sign(dx - 4, dy - 34, 'cargo', 'table'); })() : ''}${weather()}</svg>`;
+${sign(vx + HW / 2, vy - 22, 'villagers', 'table')}${sign(hx + 2, hy - 30, 'stores', 'table')}${hasTable('cargo') ? (() => { const [dx, dy] = hc(7, 4); return sign(dx - 4, dy - 34, 'cargo', 'table'); })() : ''}${tableSigns().map(([n, x, y]) => sign(x, y, n, 'table')).join('')}${weather()}</svg>`;
 }
 function folkSVG(n, small) {
   const [col, job] = LOOKS[n] || [newcomerColour(n), null], S = small ? .8 : 1;
@@ -2162,6 +2165,7 @@ const cell = c => c === null ? '<i>NULL</i>' : esc(c);
 const miniTable = r => `<div class="scroll mini"><table><thead><tr>${r.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(x => `<tr>${x.map(c => `<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 function lookHTML() {
   if (!look) return 'Everyone in the village is one row of the <code>villagers</code> table. ' + (S.day <= 9 ? 'The red bar is hunger. ' : '') + 'Tap anyone, or the fire or the storehouse, to see their row.';
+  if (look && look.startsWith('@@') && ['buildings', 'jobs', 'workplaces'].includes(look.slice(2))) { const n = look.slice(2); return `The sign on the post is the <code>${n}</code> table. ${{buildings: 'Every building on the island is a row here.', jobs: 'The noticeboard: one row for each kind of job and the tool it needs.', workplaces: 'Which building each job works in.'}[n]}${miniTable(ask(db, `SELECT * FROM ${n}`))}`; }
   if (look === '@cargo') return `The crates on the dock are the <code>cargo</code> table:${miniTable(ask(db, 'SELECT * FROM cargo'))}`;
   if (look[0] === '@') { const b = look.slice(1), r = ask(db, `SELECT * FROM buildings WHERE name = '${b}'`);
     return `The ${b} is a row in the <code>buildings</code> table:${miniTable(r)}${b === 'Storehouse' ? `What's inside it is the <code>stores</code> table:${miniTable(ask(db, 'SELECT * FROM stores'))}` : ''}`; }
@@ -2171,6 +2175,7 @@ function lookHTML() {
 function drawIsland() {
   const v = ask(db, 'SELECT name, job, hunger FROM villagers').rows; let h = islandSVG();
   const pos = (x, y) => `left:${(x / ISLAND_W * 100).toFixed(2)}%;top:${(y / ISLAND_H * 100).toFixed(2)}%`;
+  tableSigns().forEach(([n, x, y]) => { h += `<button class="spot${look === '@@' + n ? ' sel' : ''}" data-look="@@${n}" style="${pos(x, y - 6)}" aria-label="${n} table"></button>`; });
   MAP.forEach((row, r) => [...row].forEach((c, k) => { if (SPOTS_OF[c] && (c !== 'L' || hasBuilding('Lighthouse')) && (c !== 'd' || hasTable('cargo'))) { const [x, y] = hc(k, r); h += `<button class="spot${look === SPOTS_OF[c] ? ' sel' : ''}" data-look="${SPOTS_OF[c]}" style="${pos(x, y)}" aria-label="${SPOTS_OF[c].slice(1)}"></button>`; } }));
   v.forEach(([n, job, hu], i) => { const [k, r] = spotOf(n, i), [x, y] = hc(k, r);
     h += `<button class="v${picked.includes(n) ? ' on' : ''}${look === n ? ' sel' : ''}${outs.includes(n) ? ' out' : ''}" data-look="${n}" style="${pos(x, y)};animation-delay:${-i * .37}s" aria-label="${n}, ${job || 'no job'}, hunger ${hu}">${thanks && picked.includes(n) ? `<em>${thanks}</em>` : ''}<i>${folkSVG(n, n === 'Boogaloo')}</i><span>${n}<small${job === null ? ' class="nul"' : ''}>${job === null ? 'NULL' : esc(job)}</small></span>${S.day <= 9 ? `<u><s style="width:${hu}%"></s></u>` : ''}${ranks[n] ? `<b class="rank">${ranks[n]}</b>` : ''}</button>`; });
@@ -2270,7 +2275,7 @@ function drawAlbum() {
   al.hidden = false;
   al.innerHTML = `<p class="aprog">Photo ${albumPage + 1} of ${last + 1}</p><figure class="photo${g ? ' group' : ''}"><div class="pic">${g ? ALBUM.map(([m]) => `<i>${folkSVG(m, m === 'Boogaloo')}</i>`).join('') : `<i>${folkSVG(n, n === 'Boogaloo')}</i>`}</div><figcaption>${g ? '<b>All of us</b>' : `<b>${n}</b> · ${job}`}</figcaption></figure><blockquote>${esc(g ? 'Everyone, together on the island you looked after. Thank you for asking us so many good questions.' : line)}</blockquote><div class="anav"><button class="plain" data-album="prev"${albumPage === 0 ? ' disabled' : ''}>Back</button><button class="plain" data-album="next"${g ? ' disabled' : ''}>${g ? 'The end' : albumPage === last - 1 ? 'The last photo' : 'Next'}</button></div>`;
 }
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-album]'); if (b && !b.disabled) { albumPage = Math.max(0, Math.min(ALBUM.length, albumPage + (b.dataset.album === 'next' ? 1 : -1))); drawAlbum(); } });
+document.addEventListener('click', e => { const r = e.target.closest && e.target.closest('[data-reuse]'); if (r) { S.door = 'type'; draw(); $('sql').value = TASKS[+r.dataset.reuse].ref; $('sql').dispatchEvent(new Event('input')); $('sql').scrollIntoView({block: 'center', behavior: 'smooth'}); return; } const b = e.target.closest && e.target.closest('[data-album]'); if (b && !b.disabled) { albumPage = Math.max(0, Math.min(ALBUM.length, albumPage + (b.dataset.album === 'next' ? 1 : -1))); drawAlbum(); } });
 function draw() {
   const t = task(); drawIsland();
   { const left = TASKS.filter((x, i) => x.day <= S.day && !S.done.includes(i)).length; $('day').innerHTML = `Day ${S.day} <small class="prog">${left ? `${left} quest${left === 1 ? '' : 's'} left today` : S.done.length === TASKS.length ? 'all quests done' : 'day complete'}</small>`; }
@@ -2294,6 +2299,9 @@ function draw() {
       return `<details class="reft"${S.passed ? '' : ' open'}><summary>The <code>${esc(n)}</code> table <span class="small">(${r.rows.length} rows, ${frozen ? 'as it was when this quest began' : 'right now'})</span></summary><div class="scroll"><table><thead><tr>${r.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(row => `<tr>${row.map(c => `<td${typeof c === 'number' ? ' class="n"' : ''}>${c === null ? '<i>NULL</i>' : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${n === 'villagers' ? '<p class="small legend">hunger: 0 is full and 100 is starving. It rises by 5 each night. energy: 0 is worn out and 100 is fully rested.</p>' : ''}</details>`; }).join('');
     $('ref').hidden = !names.length;
   }
+  { const done = TASK_ORDER.filter(i => S.done.includes(i) && TASKS[i].ref && !TASKS[i].place); $('lookbackBox').hidden = done.length < 3;
+    let lb = '', day = -1; done.forEach(i => { const t = TASKS[i]; if (t.day !== day) { day = t.day; lb += `<h3>Day ${day}</h3>`; } lb += `<div class="lb"><p>${esc(t.goal || t.teach)}</p><code>${esc(t.ref)}</code><button class="plain" data-reuse="${i}">Put it in the box</button></div>`; });
+    $('lookback').innerHTML = lb ? `<p class="small">Everything you finished, with the query that solves it. Nothing here changes your progress.</p>${lb}` : ''; }
   $('tables').innerHTML = tables().map(n => `<p><b>${n}</b><br>${columns(n).join(', ')}</p>`).join('');
 }
 function addPiece(s) { const t = tok(S.text), parts = /^['"]/.test(String(s)) ? [s] : String(s).split(' '); if (sel !== null) { t.splice(sel, 1, ...parts); cur = sel + parts.length; } else { t.splice(cur, 0, ...parts); cur += parts.length; } sel = null; S.text = join(t); const g = t.indexOf('___'); if (g >= 0) sel = g; if (gapTab()) followGap(); else if (guide() === 'guided') ptab = suggestTab(tok(S.text)); save(); drawDoor(); }
@@ -2340,6 +2348,7 @@ function noteText(k) {
   if (k === 'query') return clean(S.text).trim();
   if (k === 'look') { const d = document.createElement('div'); d.innerHTML = lookHTML(); d.querySelectorAll('.mini').forEach(m => m.remove());
     const say = d.textContent.replace(/\s+/g, ' ').trim();
+    if (look.startsWith('@@')) return say + '\n' + plain(ask(db, `SELECT * FROM ${look.slice(2)}`));
     if (look === '@cargo') return 'The crates on the dock are the cargo table:\n' + plain(ask(db, 'SELECT * FROM cargo'));
     if (look[0] === '@') { const b = look.slice(1); return `The ${b} is a row in the buildings table:\n` + plain(ask(db, `SELECT * FROM buildings WHERE name = '${b}'`)) + (b === 'Storehouse' ? "\nWhat's inside it is the stores table:\n" + plain(ask(db, 'SELECT * FROM stores')) : ''); }
     return say + '\n' + plain(ask(db, `SELECT * FROM villagers WHERE name = '${look}'`)); }

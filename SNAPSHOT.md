@@ -1,6 +1,6 @@
 # SQL Island: project snapshot
 
-**Next: Amelia's first-play (15 minutes, FIRST-PLAY.md), then fix what she finds. Pause new eras and SQL topics.**
+**Next: the six-tester release playtest, then fix what it finds. Amelia's own first-play (FIRST-PLAY.md) can happen any time. New eras and SQL topics stay paused.**
 
 Last refreshed: 2026-12-19 (Pacific), after era 10. The top sections below describe the game as it stands now; the dated rounds at the bottom are the history. Live game: https://novamancer.github.io/sql-island-village/
 Repo: https://github.com/novamancer/sql-island-village (main branch, deployed by GitHub Pages)
@@ -192,3 +192,10 @@ From the six-tester report in /mnt/project-files/sql-island/playtest-era10-2026-
 - Now judged by result alone: the duplicate finder, the whole repair (dedupe, names, spelling, signs, blanks), the totals check and the tidy-three-names quest.
 - Kept as a teaching rule: if the quest asks for a sort, the answer must use ORDER BY, because only ORDER BY promises an order.
 - Fixed: GROUP BY 1, 2, 3 no longer triggers "isn't in GROUP BY".
+
+## Round: finishing touches (Dec 19, sw sqli-31)
+- Island signs for `buildings`, `jobs` and `workplaces` (jobs after day 12, workplaces after day 17). They light up when a query touches that table (FROM table), and tapping one shows the table. Villagers, stores and cargo had signs already.
+- "Look back at finished days": a collapsed section under "Tables on the island" once three quests are done. Every finished quest, grouped by day, with its goal and the query that solves it, and a button that puts the query in the typing box. Read-only: it never changes progress.
+- Notebook on phones is settled: the Notes sheet that slides up over the game (button in the header). Wide screens keep it beside the game. No change needed.
+- Lucky answers closed by changing the hidden check island: Fig's hunger is now 75, so the average hunger is exactly Bryn's 50 and `>=` average no longer passes; the hidden stores also hold candles (7), net (9) and hooks (4), so `DELETE ... WHERE amount = 12` no longer passes.
+- Left as drafts for Amelia: the photo-album lines.
