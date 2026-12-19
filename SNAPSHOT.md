@@ -58,3 +58,11 @@ index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-5
 ## Round: Amelia's phone notes (Dec 19)
 - The table a lesson asks about now shows in full, right under the quest card, live (#ref).
 - The step-by-step breakdown now lists steps in written order: SELECT (and DISTINCT), FROM, WHERE, ORDER BY, LIMIT (Amelia's call). sw cache sqli-12.
+
+## Round: version 11 playtest fixes (Dec 19)
+- Carry on no longer reloads the solved quest at a new help level: level changes now wait until she moves on (S.mNext).
+- Next day only works once today's quests are done (Habit says why), and is hidden after the last quest. Days no longer drift from lessons, and hunger stops climbing at the end.
+- After Run the page lands on the steps and the answer instead of jumping to the top.
+- The WHERE step counts the kept rows correctly for every table (was showing the answer's row count on COUNT puzzles).
+- A proper ending card ("The end, for now") recaps what she has learned.
+- Habit's asides come from a shuffled bag saved with the game, so every line is used before any repeats; 20 celebration lines. sw cache sqli-13.

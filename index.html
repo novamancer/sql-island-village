@@ -663,6 +663,16 @@ const HABIT = {
     "Onion is so pleased a cardigan came off. There are still four on.",
     "Write that one down. I'm keeping a list of your good ones, and it's getting long.",
     "That's the sort of query I'd hang above the fireplace.",
+    "Drift just rowed past and saluted. Possibly at you. Possibly at a gull.",
+    "I've told the gulls. They seemed impressed, in their way.",
+    "Towers wants to build a monument to that query. Two monuments, knowing Towers.",
+    "Right first time. I once took a whole winter to learn that one.",
+    "Even the storehouse rats look impressed, and they've seen everything.",
+    "You're getting the hang of this island. It's getting the hang of you, too.",
+    "That one goes straight into the village records. In the good pile.",
+    "Steady hands, clear question. That's all SQL ever wants.",
+    "The fire flared up a bit just then. I choose to believe it was for you.",
+    "I'd shake your hand, but mine are full of staff and scroll.",
   ],
   wrong: [
     "Ah. Close, and close is where every good query starts.",
@@ -679,11 +689,11 @@ const HABIT = {
     "Even I've confused it. Once I asked for the moon and it asked me which table.",
   ],
 };
-let habitLast = '';
-function habitSays(kind, seed) {
-  const a = HABIT[kind]; let i = Math.abs(seed) % a.length;
-  if (a[i] === habitLast) i = (i + 1) % a.length;
-  return (habitLast = a[i]);
+function habitSays(kind) { // a shuffled bag per kind: every line is used once before any repeats, across visits too
+  const a = HABIT[kind]; S.hb = S.hb || {};
+  let bag = (S.hb[kind] || []).filter(i => i < a.length);
+  if (!bag.length) { bag = a.map((_, i) => i); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
+  const i = bag.shift(); S.hb[kind] = bag; return a[i];
 }
 const DAY_DONE = "You've completed the day, would you like to move on?";
 // Each quest teaches one concept. How much of the query is filled in depends on how she has been doing
@@ -1061,7 +1071,7 @@ async function showRun(sql, res) { // let her watch the query work on the island
   await pause(900);
   if (tr.where) {
     let keep = null; if (table === 'villagers') try { keep = ask(db, `SELECT name FROM villagers WHERE ${tr.where}`).rows.map(r => r[0]); } catch (e) {}
-    steps.push([`WHERE ${tr.where}`, keep ? `Keep only the rows where that's true: ${keep.length} kept, ${n - keep.length} left out.` : `Keep only the rows where that's true.`]); say();
+    steps.push([`WHERE ${tr.where}`, (k => `Keep only the rows where that's true: ${k} kept, ${n - k} left out.`)(keep ? keep.length : cnt(`SELECT COUNT(*) FROM ${tr.table} WHERE ${tr.where}`))]); say();
     if (keep) for (const v of document.querySelectorAll('#island .v')) { if (!keep.includes(v.dataset.look)) { v.classList.add('out'); outs.push(v.dataset.look); await pause(220); } }
     await pause(700);
   }
@@ -1114,21 +1124,26 @@ async function runInner() {
 }
 function learned(t) { // the help shrinks as she succeeds, and grows back only if she asks for the whole answer
   S.m = S.m || {select:0, where:0};
-  if (t.place) { S.m = {select:3, where:3}; S.guide = 'hints'; return; }
+  if (t.place) { S.mNext = {select:3, where:3}; S.guide = 'hints'; return; }
   const L = levelOf(t), plan = hintPlan(t), used = hints ? plan[Math.min(hints, plan.length) - 1] : -1;
-  if (used === 4) S.m[t.concept] = Math.max(0, L - 1);
-  else if (used < 2 && tries <= 1) S.m[t.concept] = Math.min(3, L + 1);
+  const m = {...S.m};
+  if (used === 4) m[t.concept] = Math.max(0, L - 1);
+  else if (used < 2 && tries <= 1) m[t.concept] = Math.min(3, L + 1);
+  S.mNext = m; // applied when she taps Carry on, so the solved quest stays as she solved it
 }
-function done() { if (document.activeElement) document.activeElement.blur(); save(); draw(); scrollTo({top:0, behavior:'smooth'}); }
+function done() { if (document.activeElement) document.activeElement.blur(); save(); draw(); const to = rows ? $('trace') : $('answer'); if (to) to.scrollIntoView({block:'start', behavior:'smooth'}); }
 function setText(s) { S.text = s; sel = null; ptab = 'clauses'; const t = tok(s), g = t.indexOf('___'); cur = t.length; if (g >= 0) sel = g; followGap(); }
 function fresh_quest() { win = null; msg = rows = thanks = look = trace = null; picked = []; outs = []; ranks = {}; hints = 0; tries = 0; if ($('trace')) $('trace').innerHTML = ''; setText(startOf(task())); }
 function advance() { // marks the current task finished and moves to whatever is next
   const i = taskId(); if (i >= 0) S.done.push(i);
+  if (S.mNext) { S.m = S.mNext; delete S.mNext; }
   S.passed = false; S.rest = false; fresh_quest();
 }
 function nextDay() {
-  const before = taskId();
   if (S.passed) advance();
+  if (task()) { msg = {say: `There's still a quest waiting today. Next day opens once today's quests are done. Days only move when you're ready.`}; draw(); $('answer').scrollIntoView({block:'center', behavior:'smooth'}); return; }
+  if (S.done.length === TASKS.length) { draw(); return; }
+  const before = taskId();
   db.run('UPDATE villagers SET hunger = MIN(100, hunger + 5)'); S.day++; S.rest = false;
   if (S.day >= 5 && !hasTable('cargo')) db.run(CARGO);
   if (S.day >= 3 && !hasBuilding('Lighthouse')) db.run("INSERT INTO buildings (name, kind, built_day) VALUES ('Lighthouse', 'tower', 3)");
@@ -1335,8 +1350,9 @@ function draw() {
   const t = task(); drawIsland();
   $('day').textContent = 'Day ' + S.day;
   const over = !t && S.done.length === TASKS.length;
-  $('kind').textContent = t ? (t.place ? 'Quick check (optional)' : KINDS[levelOf(t)]) : over ? 'End of the prototype' : 'Day complete';
-  $('ask').textContent = t ? (t.place ? t.goal : levelOf(t) === 0 ? t.teach : t.goal + (guide() === 'guided' ? FADE_NOTE[levelOf(t)] : '')) : over ? 'That is everything so far, through the Storehouse. The island is yours: run any SELECT you like.' : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
+  $('next-day').hidden = over;
+  $('kind').textContent = t ? (t.place ? 'Quick check (optional)' : KINDS[levelOf(t)]) : over ? 'The end, for now' : 'Day complete';
+  $('ask').textContent = t ? (t.place ? t.goal : levelOf(t) === 0 ? t.teach : t.goal + (guide() === 'guided' ? FADE_NOTE[levelOf(t)] : '')) : over ? "That's every quest on the island so far, and you did all of them. You can now pick columns, filter with WHERE, AND and OR, sort, LIMIT, DISTINCT, count and add up, and name answers with AS. Next comes Feeding Day, when your queries start changing the island itself. Until it arrives the island is yours: ask it anything. I'll be by the fire." : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
     document.querySelectorAll('#guide button').forEach(b => b.setAttribute('aria-pressed', b.dataset.guide === guide()));
   $('ask').hidden = S.passed; $('task').hidden = S.passed && !!t; $('habit').innerHTML = folkSVG('Habit'); $('moveon').hidden = !!t || over || S.rest; $('hint').hidden = !t || S.passed || !S.door || guide() === 'off' || levelOf(t) === 0; if (t) $('hint').textContent = nextHint(t); $('skipPlace').hidden = !(t && t.place && !S.passed);
   $('warn').hidden = canSave; drawDoor();
