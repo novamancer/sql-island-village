@@ -1,6 +1,6 @@
 # SQL Island: project snapshot
 
-**Next: the six-tester release playtest, then fix what it finds. Amelia's own first-play (FIRST-PLAY.md) can happen any time. New eras and SQL topics stay paused.**
+**Next: Amelia's own first-play (FIRST-PLAY.md), then fix what she finds. New eras and SQL topics stay paused.**
 
 Last refreshed: 2026-12-19 (Pacific), after era 10. The top sections below describe the game as it stands now; the dated rounds at the bottom are the history. Live game: https://novamancer.github.io/sql-island-village/
 Repo: https://github.com/novamancer/sql-island-village (main branch, deployed by GitHub Pages)
@@ -199,3 +199,9 @@ From the six-tester report in /mnt/project-files/sql-island/playtest-era10-2026-
 - Notebook on phones is settled: the Notes sheet that slides up over the game (button in the header). Wide screens keep it beside the game. No change needed.
 - Lucky answers closed by changing the hidden check island: Fig's hunger is now 75, so the average hunger is exactly Bryn's 50 and `>=` average no longer passes; the hidden stores also hold candles (7), net (9) and hooks (4), so `DELETE ... WHERE amount = 12` no longer passes.
 - Left as drafts for Amelia: the photo-album lines.
+
+## Round: release playtest fixes (Dec 19, sw sqli-32)
+- Album: Towers and Drift lines made accurate (drafts for Amelia), the group photo shows every villager (8), intro says "the first six of us", last page ends in plain "The end." instead of a disabled button.
+- Repair feedback names what a wrong row would become ("Drift's hunger would become 0").
+- Function quests no longer end with "check your WHERE"; day 22 says the storm is blowing itself out; a ledger sign joins the island signs.
+- The storm leaves Boogaloo (85) and Towers (64) hungry from day 20, so the CASE mood quests show 'starving' (back-filled on load for older saves).
