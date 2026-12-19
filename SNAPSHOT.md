@@ -6,7 +6,7 @@ Repo: https://github.com/novamancer/sql-island-village (main branch, deployed by
 ## What's playable
 A single-file web game (index.html, SQLite in the browser via sql.js, inlined). Installable as an app (manifest.webmanifest, icon-192/512.png, sw.js offline cache, prefix `sqli-`).
 
-107 quests across 21 village days (eras 0 to 9 built):
+110 quests across 21 village days (eras 0 to 9 built):
 - Placement quest (optional): passing skips the worked examples and sets help to Hints only.
 - Era 0–1, days 1–2: SELECT, columns, WHERE (feed the hungry, blankets), AND, OR, <>.
 - Era 2, The Lighthouse, days 3–5: ORDER BY, DESC, LIMIT (lamp keeper, restock), DISTINCT (a ship's `cargo` table).
@@ -16,7 +16,7 @@ A single-file web game (index.html, SQLite in the browser via sql.js, inlined). 
 - Era 6, Many Baskets, days 13–15: IN, NOT IN, BETWEEN, LIKE, LENGTH, UPPER, IS NULL, COUNT(column), COALESCE, and exploring an unknown database (sqlite_master, PRAGMA table_info).
 - Era 7, Two Tables, One Village, days 16–17: JOIN, nicknames, LEFT JOIN, anti-join, three-table join (foreign keys and normalization explained), self-join.
 - Era 8, The Council Counts, days 18–19: GROUP BY (cargo piles per ship and item, piles over a join), MAX and the other aggregates per pile, WHERE before GROUP BY, ranking by COUNT(*), HAVING, all clauses together, COUNT(DISTINCT).
-- Era 9, Questions Inside Questions, days 20–21: subqueries (one value, IN (SELECT ...), EXISTS), CASE labels (also with GROUP BY), UNION and UNION ALL.
+- Era 9, Questions Inside Questions, days 20–21: subqueries (one value, IN (SELECT ...), EXISTS), CASE labels (also with GROUP BY), UNION and UNION ALL; plus written practice: a second IN-subquery quest, NOT EXISTS, SUM over CASE.
 - Still to build: era 10 The Open Sea (free play and the repair-the-island capstone).
 
 ## Tables on the island
@@ -143,3 +143,13 @@ index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-5
 - Run steps show the bracketed question running first and what it answered ("answers 54", "a list: farmer, gatherer"). CASE gets a "work out a label" step. UNION queries skip the animation.
 - Help: UNION column mismatch, a subquery giving two columns, a subquery with several answers after = or > (quiet warning), CASE without END or without ELSE, a missing bracket before SELECT. clauseNote no longer reads clauses inside brackets and understands UNION.
 - Pieces: EXISTS from day 20; CASE, WHEN, THEN, ELSE, END, UNION, UNION ALL from day 21; the tray moves on after WHEN/THEN/ELSE. sw cache sqli-24.
+
+## Round: era 9 playtest fixes (Dec 19, sw sqli-25)
+From the six-tester playtest (report in /mnt/project-files/sql-island/playtest-era9-2026-12-19/).
+- Chips: the name a quest gives its answer (AS state, shout, hungry) and any number it needs (the 5 on day 2) are now on a chip, so the Build door can finish every quest.
+- Feedback: CASE + COUNT with no GROUP BY says GROUP BY state; wrong piles say what the piles should be made from; aggregate in WHERE points to a subquery from day 20 (HAVING before that); EXISTS and CASE-without-ELSE slips name the real fix; unquoted words in INSERT/CASE get "add single quotes"; ANY/SOME explained; INSERT with no column list names the id; clause-order message lists GROUP BY and HAVING from day 18; MAX wording no longer contradicts the quest.
+- Hints: nudges name the gap's kind (table, column, value, name) or the concept; clues are short and never the whole query (`clue` field, CLUES map); the Hint button hides after the whole answer.
+- LEFT OUTER JOIN accepted; column types read by SQLite affinity (VARCHAR(20) = TEXT, INT = INTEGER).
+- Three written practice quests: IN with a subquery (Lighthouse), NOT EXISTS, SUM over CASE.
+- A returning player whose save is older than the quest list sees "Habit has news: N new quests arrived" (S.seenTotal).
+- Not done (design calls for Lia, or later): hunger is a dead meter after day 9; a real ending with credits and stats; signs for workplaces/jobs/buildings on the island; relationships/friends table (storyteller idea); a few lucky answers still slip past the hidden island (`>=` average, `name = 'Towers'` on the LIKE quest, `DELETE ... WHERE amount = 12`).

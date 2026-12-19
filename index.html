@@ -1114,12 +1114,12 @@ const TASKS = [
   goal:"Run this exactly as written. Both tables have an id column, so the database should refuse.",
   ok:"Refused, and rightly. Both tables have an id, so you must say which: v.id or j.id. Whenever two tables share a column name, put the nickname and a dot in front.",
   hint:"Run SELECT id, name FROM villagers v JOIN jobs j ON v.job = j.title exactly as it is."},
- {day:16, concept:'leftjoin', must:/\bLEFT\s+JOIN\b/i, mustSay:"This one needs LEFT JOIN, which keeps every villager even when no job matches.", ref:'SELECT v.name, j.tool FROM villagers v LEFT JOIN jobs j ON v.job = j.title',
+ {day:16, concept:'leftjoin', must:/\bLEFT\s+(?:OUTER\s+)?JOIN\b/i, mustSay:"This one needs LEFT JOIN, which keeps every villager even when no job matches.", ref:'SELECT v.name, j.tool FROM villagers v LEFT JOIN jobs j ON v.job = j.title',
   teach:"Remember how the plain JOIN lost Boogaloo? Sometimes you want everyone on the left, match or no match. LEFT JOIN keeps every row of the first table and fills the gaps with NULL. Tap Run and look for Boogaloo.",
   goal:"Show every villager's name and tool, and keep the villagers who have no job, with a blank tool. Use LEFT JOIN.",
   ok:"Everyone is here now. Boogaloo's tool is NULL because no job matched. LEFT JOIN means: all rows from the left table, matched or not.",
   hint:"Change JOIN to LEFT JOIN."},
- {day:16, concept:'leftjoin', must:/\bLEFT\s+JOIN\b/i, mustSay:"This one needs LEFT JOIN, so the villagers with no match stay in the answer.", ref:'SELECT v.name FROM villagers v LEFT JOIN jobs j ON v.job = j.title WHERE j.title IS NULL',
+ {day:16, concept:'leftjoin', must:/\bLEFT\s+(?:OUTER\s+)?JOIN\b/i, mustSay:"This one needs LEFT JOIN, so the villagers with no match stay in the answer.", ref:'SELECT v.name FROM villagers v LEFT JOIN jobs j ON v.job = j.title WHERE j.title IS NULL',
   teach:"Here is a clever trick: who has no tool at all? LEFT JOIN, then keep only the rows where the right side came out empty. WHERE j.title IS NULL finds exactly the villagers who matched nothing. Tap Run.",
   goal:"Show the name of every villager who has no matching job. Use LEFT JOIN and then WHERE j.title IS NULL.",
   ok:"The ones nothing matched. LEFT JOIN with IS NULL is the standard way to ask which rows have no partner in the other table.",
@@ -1253,7 +1253,22 @@ const TASKS = [
   teach:"UNION ALL stacks the lists the same way, but keeps every row, repeats included. It is also quicker, because it doesn't hunt for duplicates. Same two lists, kept in full. Tap Run.",
   goal:"Stack the same two lists, but keep every row, duplicates included. Use UNION ALL.",
   ok:"Every row from both lists, so fisher appears twice. Use UNION for a tidy list, and UNION ALL when the repeats are part of the answer.",
-  hint:"Change UNION to UNION ALL."}
+  hint:"Change UNION to UNION ALL."},
+ {day:20, concept:'subqin', must:/\bIN\s*\(\s*SELECT\b/i, mustSay:"I need IN with a question inside the brackets: IN (SELECT ...).", ref:"SELECT name FROM villagers WHERE job IN (SELECT job FROM workplaces WHERE building = 'Lighthouse')",
+  teach:"Same trick, a different building: who works in the Lighthouse? Let a subquery on workplaces make the list of jobs, and let IN pick the villagers. Tap Run.",
+  goal:"Show the name of every villager whose job is done in the Lighthouse. Use IN with a subquery on workplaces, like before, for a different building.",
+  ok:"The lighthouse keeper's trade, found without a JOIN. The brackets made the list, and IN checked each villager against it.",
+  hint:"WHERE job IN (SELECT job FROM workplaces WHERE building = 'Lighthouse')."},
+ {day:20, concept:'exists', must:/\bNOT\s+EXISTS\b/i, mustSay:"I need NOT EXISTS here, which keeps a villager when the question in brackets finds nothing.", ref:'SELECT name FROM villagers v WHERE NOT EXISTS (SELECT 1 FROM workplaces w WHERE w.job = v.job)',
+  teach:"NOT EXISTS is the opposite of EXISTS: it keeps a villager when the question in brackets finds nothing. Who has no workplace? Tap Run.",
+  goal:"Show the name of every villager who has no row in workplaces. NOT EXISTS is the opposite of EXISTS: it keeps a villager when the question in brackets finds nothing. Use v and w as before.",
+  ok:"The villagers with no workplace, including anyone with no job at all. NOT EXISTS is the safe way to ask who has no match, and it has none of the NULL traps of NOT IN.",
+  hint:"WHERE NOT EXISTS (SELECT 1 FROM workplaces w WHERE w.job = v.job)."},
+ {day:21, concept:'case', alias:'hungry', must:/\bSUM\s*\(\s*CASE\b/i, mustSay:"I need SUM over a CASE here: CASE gives 1 for each hungry villager and 0 for the rest, and SUM adds them up.", ref:'SELECT SUM(CASE WHEN hunger > 50 THEN 1 ELSE 0 END) AS hungry FROM villagers',
+  teach:"CASE inside an aggregate counts things on a condition. Make CASE give 1 for each hungry villager (hunger over 50) and 0 for everyone else, and SUM adds up the ones: that is the number of hungry villagers. Tap Run.",
+  goal:"Count the hungry villagers (hunger over 50) as a single number, with SUM over a CASE that gives 1 for hungry and 0 for everyone else. Call the column hungry.",
+  ok:"One number, counted with a condition. SUM over CASE is a standard trick for counting different kinds of rows in one query.",
+  hint:"SUM(CASE WHEN hunger > 50 THEN 1 ELSE 0 END) AS hungry."}
 ];
 const KINDS = ['Watch one', 'Finish one', 'Fill the shape', 'Write one'];
 const FADE_NOTE = ['', ' I wrote most of it. Fill the gap at the end.', ' I laid out the shape. Fill each gap.', ''];
@@ -1290,7 +1305,7 @@ function goStale() { staleTab = true; const b = $('stale'); if (b) b.hidden = fa
 function save() {
   if (pending || staleTab) return; // a preview is never saved; reloading is the same as Undo
   try { const cur = JSON.parse(localStorage.getItem(KEY) || 'null'); if (cur && (cur.v || 0) > (S.v || 0)) { goStale(); return; } } catch (e) {}
-  S.v = (S.v || 0) + 1; S.last = Date.now();
+  S.v = (S.v || 0) + 1; S.last = Date.now(); S.seenTotal = TASKS.length;
   S.db = btoa(String.fromCharCode(...db.export()));
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { canSave = false; }
 }
@@ -1302,6 +1317,7 @@ function load() {
   if (!d || !S) fresh();
   if (S.day >= 17 && !hasTable('workplaces')) db.run(WORKPLACES);
   S.rest = false; // "Stay a while" is for one sitting; the Move on prompt comes back
+  if (S.seenTotal && S.seenTotal < TASKS.length && !S.passed && task()) msg = {say: `Habit has news: ${TASKS.length - S.seenTotal} new quest${TASKS.length - S.seenTotal === 1 ? ' has' : 's have'} arrived while you were away, so there is more to do on day ${S.day}.`};
   if (S.passed) { const t = task(); msg = {say: `Welcome back! You had just solved this one. ${t ? t.ok : ''} Tap Carry on when you're ready.`, good:true}; } // closed the game between "done" and "next"
   cur = tok(S.text).length;
 }
@@ -1365,6 +1381,10 @@ function orderNote(t, res, want) { // right rows; are they in the order asked fo
 function judge(t, sql, res) { // '' means right; otherwise what the elder says
   const want = ask(db, t.ref);
   if (t.must && !t.must.test(sql)) return t.mustSay || 'This one is about JOIN: bring the second table in with JOIN and say how the two match with ON.';
+  { const gr = x => (x.match(/\bGROUP\s+BY\s+([\w.,\s]+?)(?=\s+(?:HAVING|ORDER|LIMIT)\b|\s*$)/i) || [])[1], rg = gr(t.ref), sg = gr(sql), nz = x => x.replace(/\s+/g, '').toLowerCase();
+    if (rg && sg && nz(rg) !== nz(sg) && !sameAnswer(res, want)) return `That makes one pile for each ${sg.trim()}, but I asked for piles by ${rg.trim()}. Check what the piles should be made from.`; }
+  if (/\bEXISTS\b/i.test(t.ref) && /\bEXISTS\b/i.test(sql) && !sameAnswer(res, want)) return 'The question in the brackets has to be linked to the villager being checked: inside it, compare the workplace\'s job with the outer villager\'s job, like w.job = v.job. Then EXISTS asks about one villager at a time.';
+  if (/\bCASE\b/i.test(t.ref) && /\bCASE\b/i.test(sql) && /\bELSE\b/i.test(t.ref) && !/\bELSE\b/i.test(sql) && !sameAnswer(res, want)) return 'Anyone that no WHEN catches gets NULL. Add ELSE and a value to catch everyone else.';
   let other = null; try { other = ask(hidden, sql); } catch (e) {}
   const lucky = "Those are the right rows today, but your rule isn't quite the one I asked for, so on another day it could pick the wrong ones. Read the request once more and check your rule against it.";
   if (t.who) {
@@ -1388,7 +1408,7 @@ function judge(t, sql, res) { // '' means right; otherwise what the elder says
     if (/\bCOUNT\s*\(\s*(?!\*)[^)]+\)/i.test(sql) && /COUNT\s*\(\s*\*\s*\)/i.test(t.ref) && typeof g === 'number' && typeof w === 'number' && g < w) return "COUNT with a column name skips every row where that column is NULL (nothing written down), so it counted fewer rows. COUNT(*) counts every row.";
     if (/\//.test(sql) && Number.isInteger(g) && typeof w === 'number' && !Number.isInteger(w)) return 'Dividing one whole number by another gives a whole number in SQL, so the decimals were cut off. AVG does the dividing for you, or you could multiply by 1.0 first.';
   }
-  if (/\b(COUNT|SUM|AVG|MIN|MAX)\s*\(/i.test(t.ref) && want.rows.length === 1) {
+  if (/\b(COUNT|SUM|AVG|MIN|MAX)\s*\(/i.test(t.ref) && want.rows.length === 1 && !/\bGROUP\s+BY\b/i.test(t.ref)) {
     const fn = t.ref.match(/\b(COUNT|SUM|AVG|MIN|MAX)\s*\(/i)[1].toUpperCase();
     if (res.rows.length > 1) return `That shows the rows themselves, ${res.rows.length} of them. I only need ${want.cols.length === 1 ? 'one number' : 'one row of answers'}: put ${fn}( ) around the column after SELECT.`;
     if (res.rows.length === 1 && res.cols.length === want.cols.length) return `That gives ${res.rows[0].map(v => v === null ? 'NULL' : v).join(', ')}, but I expected ${want.rows[0].join(', ')}. Check the function and the column inside the brackets${/WHERE/i.test(t.ref) ? ', and the WHERE' : ''}.`;
@@ -1420,7 +1440,7 @@ function clauseNote(U) { // names the clause that is out of place, instead of a 
       if (w === 'UNION') { last = -1; lastName = ''; union = true; continue; }
       if (!Object.prototype.hasOwnProperty.call(CLAUSE_RANK, w)) continue; const r = CLAUSE_RANK[w];
       if (r < last && w === 'SELECT' && !union) return 'A question inside another question has to be in brackets: IN (SELECT ...) or > (SELECT ...).';
-      if (r < last) return `${nm(w)} is out of place: it has to come before ${nm(lastName)}. A query goes in this order: SELECT, FROM, WHERE, ORDER BY, LIMIT.`;
+      if (r < last) return `${nm(w)} is out of place: it has to come before ${nm(lastName)}. A query goes in this order: ${S.day >= 18 ? 'SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT' : 'SELECT, FROM, WHERE, ORDER BY, LIMIT'}.`;
       if (r === last && w === 'WHERE') return 'WHERE appears twice. Join the two conditions with AND or OR inside a single WHERE.';
       if (r > last) { last = r; lastName = w; } } }
   if (U[0] === 'UPDATE' && U.includes('SET') && U.includes('WHERE') && U.indexOf('WHERE') < U.indexOf('SET')) return 'WHERE is out of place: UPDATE needs SET first, to say what changes, and then WHERE, to say which rows.';
@@ -1435,12 +1455,14 @@ function explainError(m, sql) {
   let c;
   if ((c = m.match(/UNIQUE constraint failed: (\w+)\.(\w+)/))) return `The ${c[2]} column of ${c[1]} is UNIQUE, so no two rows may have the same one, and that one is already on the list. Look at the table, then pick a different value.`;
   if ((c = m.match(/NOT NULL constraint failed: (\w+)\.(\w+)/))) return `${c[2]} in ${c[1]} is NOT NULL, so it can never be left blank. Add it to your column list and give it a value.`;
-  if ((c = m.match(/table (\w+) has (\d+) columns? but (\d+) values? w/)) || (c = m.match(/(\d+) values? for (\d+) columns?/))) return c.length === 4 ? `You gave ${c[3]} value${c[3] === '1' ? '' : 's'} for ${c[2]} columns. Every column in your list needs exactly one value, in the same order.` : `You gave ${c[1]} value${c[1] === '1' ? '' : 's'} for ${c[2]} columns. Every column in your list needs exactly one value, in the same order.`;
+  if ((c = m.match(/table (\w+) has (\d+) columns? but (\d+) values? w/)) || (c = m.match(/(\d+) values? for (\d+) columns?/))) return c.length === 4 ? (U[0] === 'INSERT' && (U[3] || '') === 'VALUES' ? `You gave ${c[3]} value${c[3] === '1' ? '' : 's'}, but ${c[1]} has ${c[2]} columns, and with no column list every column needs a value, starting with the id. To fill only some, name them first: INSERT INTO ${c[1]} (${columns(c[1]).slice(1).join(', ')}) VALUES ...` : `You gave ${c[3]} value${c[3] === '1' ? '' : 's'} for ${c[2]} columns. Every column in your list needs exactly one value, in the same order.`) : `You gave ${c[1]} value${c[1] === '1' ? '' : 's'} for ${c[2]} columns. Every column in your list needs exactly one value, in the same order.`;
   if (U.includes('CASE') && !U.includes('END')) return 'CASE has to be closed with END: CASE WHEN ... THEN ... ELSE ... END, and then AS and a name for the new column.';
   if (/same number of result columns/.test(m)) return 'UNION stacks two lists into one, so both SELECTs must give the same number of columns. Count the columns on each side of UNION.';
   if (/row value misused/.test(m)) return 'The question in the brackets gives back more than one column, but a comparison can use only one value. Ask it for a single column.';
   if ((c = m.match(/sub-select returns (\d+) columns/))) return `The question in the brackets gives back ${c[1]} columns, but here it may give back only one. Ask it for a single column.`;
-  if (/misuse of aggregate/.test(m)) return "COUNT, SUM, AVG, MIN and MAX can't go inside WHERE: WHERE looks at one row at a time, before any counting has happened. To filter on a count, group first and then use HAVING, like GROUP BY ship HAVING COUNT(*) > 2.";
+  if (/misuse of aggregate/.test(m)) { const am = sql.match(/\b(AVG|SUM|MIN|MAX|COUNT)\s*\(\s*([\w.*]+)\s*\)/i), tb = t[U.indexOf('FROM') + 1];
+    if (S.day >= 20 && am && !U.includes('GROUP') && tb) return `${am[1].toUpperCase()} can't go straight inside WHERE, because WHERE looks at one row at a time. To compare with it, work it out in brackets as a question of its own, like > (SELECT ${am[1].toUpperCase()}(${am[2]}) FROM ${tb}).`;
+    return "COUNT, SUM, AVG, MIN and MAX can't go inside WHERE: WHERE looks at one row at a time, before any counting has happened. To filter on a count, group first and then use HAVING, like GROUP BY ship HAVING COUNT(*) > 2."; }
   if (/GROUP BY clause is required before HAVING/.test(m)) return 'HAVING filters piles, so it needs a GROUP BY before it to make them: GROUP BY ship HAVING COUNT(*) > 2.';
   if ((c = m.match(/ambiguous column name: (?:\w+\.)?(\w+)/))) return `More than one table in this query has a column called ${c[1]}, so the database can't tell which you mean. Put the table's nickname and a dot in front of it, like v.${c[1]} or j.${c[1]}.`;
   if ((c = m.match(/table (\w+) already exists/))) return `There is already a table called ${c[1]}. Pick a different name, or use the one that's there.`;
@@ -1451,7 +1473,11 @@ function explainError(m, sql) {
   if ((sql.match(/'/g) || []).length % 2) return "A quote was opened and never closed. Words need one ' before and one ' after.";
   const al = new Set(); for (let i = 0; i + 2 < t.length; i++) if ((U[i] === 'FROM' || U[i] === 'JOIN') && T.some(n => n.toLowerCase() === t[i + 1].toLowerCase()) && isWord(t[i + 2]) && !KW.includes(U[i + 2])) al.add(t[i + 2].toLowerCase());
   for (let i = 0; i + 1 < t.length; i++) if (U[i] === 'AS' && isWord(t[i + 1])) al.add(t[i + 1].toLowerCase());
-  for (const w of t) if (isWord(w) && !known.has(w.toLowerCase()) && !KW.includes(w.toUpperCase()) && !value(w) && !al.has(w.toLowerCase())) { const k = near(w, KW); if (k) return `I think "${w}" was meant to be ${k}.`; }
+  for (const [wi, w] of t.entries()) if (isWord(w) && !known.has(w.toLowerCase()) && !KW.includes(w.toUpperCase()) && !value(w) && !al.has(w.toLowerCase())) {
+    if (/^(ANY|SOME)$/i.test(w)) return "SQLite doesn't have ANY or SOME. Use IN with a list, or with a question in brackets, instead.";
+    const pu = U[wi - 1] || '', vi = U[0] === 'INSERT' && U.indexOf('VALUES') >= 0 && wi > U.indexOf('VALUES');
+    if ((vi || /^(THEN|ELSE|=|<>|!=|LIKE)$/.test(pu)) && !near(w, C)) return `"${w}" is a word, not a column or a keyword, so it needs single quotes around it: '${w}'.`;
+    const k = near(w, KW); if (k) return `I think "${w}" was meant to be ${k}.`; }
   let x;
   if ((x = m.match(/no such table: (.+)/))) { const n = near(x[1], T); return `There is no table called "${x[1]}". ${n ? `Did you mean ${n}?` : `We have ${list(T)}.`}`; }
   if ((x = m.match(/no such column: (\w+)\.(\w+)/))) { const n = near(x[2], C); if (!al.has(x[1].toLowerCase()) && !U.some((u, i) => (U[i - 1] === 'FROM' || U[i - 1] === 'JOIN') && t[i].toLowerCase() === x[1].toLowerCase())) return `"${x[1]}" isn't the name or nickname of any table in this query. A nickname goes right after the table's name in FROM or JOIN, like villagers v.`;
@@ -1483,7 +1509,9 @@ function quiet(sql, res) { // queries that run without complaint but probably do
     const gcols = t.slice(gi + 2, ge).filter(isWord).map(x => x.toLowerCase()), items = []; let depth = 0, item = [];
     for (let i = 1; i < f0; i++) { if (t[i] === '(') depth++; else if (t[i] === ')') depth--; if (t[i] === ',' && !depth) { items.push(item); item = []; } else item.push(t[i]); } items.push(item);
     for (const it of items) { if (it.includes('(')) continue; const last = it[it.length - 1] || ''; if (isWord(last) && lc.includes(last.toLowerCase()) && !gcols.includes(last.toLowerCase())) return `${last} isn't in GROUP BY, so SQLite shows it from just one row of each pile, which may not say anything true about the whole pile. Add it to GROUP BY, or leave it out.`; } }
-  if (f0 > 0 && !U.includes('GROUP') && U.slice(1, f0).some(x => AGG.includes(x))) { let depth = 0; for (let i = 1; i < f0; i++) { if (t[i] === '(') depth++; else if (t[i] === ')') depth--; else if (!depth && lc.includes(t[i].toLowerCase()) && !AGG.includes(U[i - 1])) return U.slice(1, f0).filter(x => AGG.includes(x)).every(x => x === 'MIN' || x === 'MAX') ? `That worked, and SQLite lets this one through on purpose: with MIN or MAX, the ${t[i]} it shows comes from the row that has the smallest or biggest value. Most databases refuse it, though, so ORDER BY with LIMIT 1 is the habit that works everywhere.` : `That ran, but the ${t[i]} it shows is just one row SQLite happened to pick. A COUNT or SUM describes all the rows together, not any one of them. Most databases would refuse this query.${S.day >= 18 ? ` For one answer for each ${t[i]}, add GROUP BY ${t[i]}.` : ''}`; } }
+  if (S.day >= 18 && f0 > 0 && !U.includes('GROUP') && U.slice(1, f0).some(x => AGG.includes(x))) { let d = 0, cs = false; for (let i = 1; i < f0; i++) { if (t[i] === '(') d++; else if (t[i] === ')') d--; else if (!d && U[i] === 'CASE') cs = true; }
+    if (cs) { const ei = U.lastIndexOf('END', f0), lab = U[ei + 1] === 'AS' ? t[ei + 2] : ''; return `COUNT gives one answer for the whole table. To count each label separately, group by the label${lab ? `: GROUP BY ${lab}` : ''}.`; } }
+  if (f0 > 0 && !U.includes('GROUP') && U.slice(1, f0).some(x => AGG.includes(x))) { let depth = 0; for (let i = 1; i < f0; i++) { if (t[i] === '(') depth++; else if (t[i] === ')') depth--; else if (!depth && lc.includes(t[i].toLowerCase()) && !AGG.includes(U[i - 1])) return U.slice(1, f0).filter(x => AGG.includes(x)).every(x => x === 'MIN' || x === 'MAX') ? `That worked, and SQLite lets this one through on purpose: with MIN or MAX, the ${t[i]} it shows comes from the row that has the smallest or biggest value. Most databases refuse it, though, so ${S.day >= 20 ? 'the portable way is a subquery for the biggest value, which keeps ties.' : 'ORDER BY with LIMIT 1 is the habit that works everywhere, though it keeps just one row if there is a tie.'}` : `That ran, but the ${t[i]} it shows is just one row SQLite happened to pick. A COUNT or SUM describes all the rows together, not any one of them. Most databases would refuse this query.${S.day >= 18 ? ` For one answer for each ${t[i]}, add GROUP BY ${t[i]}.` : ''}`; } }
   { const ne = t.findIndex(x => x === '<>' || x === '!='); if (ne > 0 && f0 > 0 && /^[\p{L}_]/u.test(t[ne - 1])) { const col = t[ne - 1], tb = t[f0 + 1]; try { if (ask(db, `SELECT COUNT(*) FROM ${tb} WHERE ${col} IS NULL`).rows[0][0] > 0) return `That ran. One thing to know: <> skips rows where ${col} is NULL (nothing written down), because NULL is not equal to anything and not different from anything either. If you want those rows too, add OR ${col} IS NULL.`; } catch (e) {} } }
   { const bi = U.indexOf('BETWEEN'); if (bi > 0 && /^\d+$/.test(t[bi + 1] || '') && U[bi + 2] === 'AND' && /^\d+$/.test(t[bi + 3] || '') && +t[bi + 1] > +t[bi + 3]) return `BETWEEN needs the smaller number first. ${t[bi + 1]} AND ${t[bi + 3]} is an empty range, so nothing can match. Try BETWEEN ${t[bi + 3]} AND ${t[bi + 1]}.`; }
   { const li = U.indexOf('LIKE'); if (li > 0 && /^'/.test(t[li + 1] || '') && !/[%_]/.test(t[li + 1]) && !res.rows.length) return `A LIKE pattern with no % or _ has to match the whole word exactly. Put a % where any letters may go, like ${t[li + 1].replace(/'?$/, "%'")}.`; }
@@ -1654,7 +1682,8 @@ function judgeCreate(t, name, mine) {
   const n = a => a.map(x => x.name.toLowerCase());
   if (n(mine).join() !== n(want).join()) return `I'd expect the columns ${list(want.map(x => x.name))}, in that order. This has ${list(mine.map(x => x.name))}. Nothing has been made yet.`;
   for (let i = 0; i < want.length; i++) { const a = mine[i], b = want[i];
-    if (a.type !== b.type) return `${b.name} should be ${b.type}${b.type === 'INTEGER' ? ' (whole numbers)' : b.type === 'TEXT' ? ' (words)' : ''}. Nothing has been made yet.`;
+    const aff = ty => { const u = String(ty).toUpperCase(); return /INT/.test(u) ? 'INTEGER' : /CHAR|CLOB|TEXT|STRING/.test(u) ? 'TEXT' : /REAL|FLOA|DOUB/.test(u) ? 'REAL' : /BLOB|^$/.test(u) ? 'BLOB' : 'NUMERIC'; };
+    if (aff(a.type) !== aff(b.type)) return `${b.name} should be ${b.type}${b.type === 'INTEGER' ? ' (whole numbers)' : b.type === 'TEXT' ? ' (words)' : ''}. Nothing has been made yet.`;
     if (a.pk !== b.pk) return b.pk ? `${b.name} should be the PRIMARY KEY, each row's own number. Nothing has been made yet.` : `${a.name} shouldn't be the PRIMARY KEY here. Nothing has been made yet.`;
     if (a.notnull !== b.notnull) return b.notnull ? `${b.name} should be NOT NULL, so it can never be left blank. Nothing has been made yet.` : `${a.name} doesn't need NOT NULL here. Nothing has been made yet.`;
     if (a.unique !== b.unique) return b.unique ? `${b.name} should also be UNIQUE, so no two rows can have the same one. Nothing has been made yet.` : `${a.name} doesn't need UNIQUE here. Nothing has been made yet.`; }
@@ -1811,12 +1840,26 @@ let tries = 0;
 function hintPlan(t) { // which help steps make sense at this level: never offer less than she already has
   const L = levelOf(t); return [0, 1, ...(L >= 3 ? [2] : []), ...(L >= 2 ? [3] : []), 4];
 }
+const NUDGE = {subq:'A nudge: one number has to be worked out first. Put that question in brackets, and let the outer WHERE compare with it.',
+  subqin:'A nudge: the brackets should hold a question that gives a list of values, and IN checks each row against that list.',
+  exists:'A nudge: EXISTS asks, for each villager, whether the question in brackets finds at least one row. That question has to be linked to the villager with v.',
+  case:'A nudge: CASE goes in the SELECT list like a column: WHEN a test THEN a value, ELSE a value, END, then AS and a name.',
+  union:'A nudge: UNION and UNION ALL stack two complete SELECTs, one after the other, with the same number of columns.',
+  group:'A nudge: GROUP BY makes one pile for each different value of its column, and the aggregate after SELECT counts each pile.',
+  having:'A nudge: HAVING filters the finished piles by their aggregate, after GROUP BY.',
+  countd:'A nudge: put DISTINCT inside the brackets of COUNT.',
+  join:'A nudge: JOIN brings in another table, and ON says which columns have to match.', leftjoin:'A nudge: LEFT JOIN keeps every row of the first table, and fills the gaps with NULL.',
+  join3:'A nudge: each JOIN brings in one more table, with its own ON.', selfjoin:'A nudge: use the same table twice, with two different nicknames.'};
+function gapNudge() { const t = task(); if (!t) return ''; const now = tok(S.text), ref = tok(t.ref), g = now.indexOf('___'); if (g < 0 || now.length !== ref.length) return '';
+  return `A nudge: the gap ${g === 0 ? 'at the start' : `after "${now[g - 1]}"`} wants ${TAB_WORD[catOf(ref[g], ref[g + 1])]}.`; }
+const CLUES = {"SELECT ship, COUNT(*) FROM cargo GROUP BY ship": "COUNT(*) counts, and GROUP BY ship makes one pile for each ship.", "SELECT item, COUNT(*) FROM cargo GROUP BY item": "Same as before, but the piles are made from item.", "SELECT w.building, COUNT(*) FROM villagers v JOIN workplaces w ON v.job = w.job GROUP BY w.building": "Join villagers to workplaces first, then pile the joined rows by building.", "SELECT w.building, MAX(v.hunger) FROM villagers v JOIN workplaces w ON v.job = w.job GROUP BY w.building": "MAX takes the biggest hunger in each pile, and the piles are made from the building.", "SELECT ship, COUNT(*) FROM cargo WHERE item <> 'rope' GROUP BY ship": "WHERE throws the rope away first, and then GROUP BY piles what is left.", "SELECT item, COUNT(*) FROM cargo GROUP BY item ORDER BY COUNT(*) DESC": "Rank by the count itself, biggest first: ORDER BY with COUNT(*), then DESC.", "SELECT ship, COUNT(*) FROM cargo GROUP BY ship HAVING COUNT(*) > 2": "HAVING comes after GROUP BY and keeps only the piles with more than two.", "SELECT item, COUNT(*) FROM cargo GROUP BY item HAVING COUNT(*) = 2": "HAVING keeps the piles whose count is exactly two.", "SELECT w.building, COUNT(*) FROM villagers v JOIN workplaces w ON v.job = w.job GROUP BY w.building HAVING COUNT(*) > 1": "Join, pile by building, then HAVING keeps the piles bigger than one.", "SELECT item, COUNT(*) FROM cargo WHERE ship <> 'Puffin' GROUP BY item HAVING COUNT(*) > 1 ORDER BY item": "The clauses go in order: WHERE, then GROUP BY, then HAVING, then ORDER BY.", "SELECT COUNT(DISTINCT ship) FROM cargo": "DISTINCT goes inside the brackets of COUNT, in front of the column.", "SELECT item, COUNT(DISTINCT ship) FROM cargo GROUP BY item": "Count the different ships in each pile, and pile by item.", "SELECT name, hunger FROM villagers WHERE hunger > (SELECT AVG(hunger) FROM villagers)": "Work the average out in brackets, and compare hunger with it.", "SELECT item, amount FROM stores WHERE amount < (SELECT AVG(amount) FROM stores)": "Work the average amount out in brackets, and compare with it.", "SELECT name FROM villagers WHERE energy = (SELECT MAX(energy) FROM villagers)": "Work out the biggest energy in brackets, and compare with it.", "SELECT name FROM villagers WHERE job IN (SELECT job FROM workplaces WHERE building = 'Storehouse')": "IN takes a list, and the brackets can make that list from workplaces.", "SELECT name FROM villagers v WHERE EXISTS (SELECT 1 FROM workplaces w WHERE w.job = v.job)": "Inside the brackets, look for a workplaces row with the same job as this villager.", "SELECT name, CASE WHEN hunger > 60 THEN 'starving' WHEN hunger > 30 THEN 'peckish' ELSE 'full' END AS mood FROM villagers": "Each WHEN has a test and a THEN value. ELSE catches everyone else, END closes it, and AS names it.", "SELECT CASE WHEN hunger > 50 THEN 'hungry' ELSE 'fed' END AS state, COUNT(*) FROM villagers GROUP BY state": "Make the label with CASE and call it state, then GROUP BY that name.", "SELECT job FROM villagers WHERE job IS NOT NULL UNION SELECT job FROM workplaces": "UNION stacks the two lists of jobs and drops the repeats.", "SELECT job FROM villagers WHERE job IS NOT NULL UNION ALL SELECT job FROM workplaces": "The same stacking, but with the word that keeps every row."};
+TASKS.forEach(t => { if (CLUES[t.ref]) t.clue = CLUES[t.ref]; });
 function hint() {
   const t = task(); if (!t) return; $('sql').blur();
   const plan = hintPlan(t), step = plan[Math.min(hints, plan.length - 1)]; hints++;
   const v = verbOf(t.ref), dml = ['UPDATE', 'INSERT', 'DELETE', 'CREATE'].includes(v), table = dml ? tableOf(t.ref) : (tok(t.ref)[tok(t.ref).findIndex(x => x.toUpperCase() === 'FROM') + 1]) || 'villagers';
-  if (step === 0) msg = {say: v === 'UPDATE' ? `A nudge: this one changes the ${table} table. UPDATE names it, SET says what changes${/WHERE/i.test(t.ref) ? ', and WHERE picks the rows' : ''}.` : v === 'INSERT' ? `A nudge: this one adds rows to the ${table} table. INSERT INTO names the table and the columns, and VALUES gives one value for each.` : v === 'DELETE' ? `A nudge: this one removes rows from the ${table} table. DELETE FROM names it, and WHERE picks the rows.` : v === 'CREATE' ? `A nudge: this one makes a new table called ${table}. Each column needs a name and a type.` : `A nudge: look in the ${table} table${/WHERE/i.test(t.ref) ? ', and think about which rows you want to keep' : ''}.`};
-  if (step === 1) msg = {say: t.hint};
+  if (step === 0 && gapNudge()) msg = {say: gapNudge()}; else if (step === 0 && NUDGE[t.concept] && !dml) msg = {say: NUDGE[t.concept]}; else if (step === 0) msg = {say: v === 'UPDATE' ? `A nudge: this one changes the ${table} table. UPDATE names it, SET says what changes${/WHERE/i.test(t.ref) ? ', and WHERE picks the rows' : ''}.` : v === 'INSERT' ? `A nudge: this one adds rows to the ${table} table. INSERT INTO names the table and the columns, and VALUES gives one value for each.` : v === 'DELETE' ? `A nudge: this one removes rows from the ${table} table. DELETE FROM names it, and WHERE picks the rows.` : v === 'CREATE' ? `A nudge: this one makes a new table called ${table}. Each column needs a name and a type.` : `A nudge: look in the ${table} table${/WHERE/i.test(t.ref) ? ', and think about which rows you want to keep' : ''}.`};
+  if (step === 1) msg = {say: t.clue || t.hint};
   if (step === 2) { setText(shape(t.ref, 2)); msg = {say: 'Here is the shape, with a gap for each piece.'}; }
   if (step === 3) { setText(shape(t.ref, 1)); msg = {say: 'Here it is with only the last piece missing.'}; }
   if (step === 4) { setText(t.ref); msg = {say: 'Here is one that works. Read it through, then tap Run.'}; }
@@ -1935,6 +1978,8 @@ function drawIsland() {
   $('look').innerHTML = lookHTML() + (look ? '<button class="noteit" data-note="look">Note it</button>' : '');
 }
 
+const aliasGroup = () => { const tt = task(); if (!tt) return ''; const tk = tok(tt.ref), al = [...new Set(tk.filter((x, i) => i && tk[i - 1].toUpperCase() === 'AS' && isWord(x)))];
+  return al.length ? `<h3>The name for this answer</h3><div>${al.map(x => chip(x)).join('')}</div>` : ''; };
 const chip = (s, cls = '') => `<button class="chip ${cls}" data-add="${esc(s)}">${esc(s)}</button>`;
 let ptab = 'clauses';
 const TAB_WORD = {tables:'a table', columns:'a column', values:'a value', clauses:'a clause or sign'};
@@ -1995,7 +2040,7 @@ function drawDoor() {
   if (lock) return;
   const tabs = [['clauses','Clauses'],['tables','Tables'],['columns','Columns'],['values','Values']];
   let body = '';
-  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR', ...(S.day >= 3 ? ['ORDER BY','ASC','DESC','LIMIT'] : []), ...(S.day >= 5 ? ['DISTINCT'] : []), ...(S.day >= 8 ? ['UPDATE','SET'] : []), ...(S.day >= 10 ? ['INSERT INTO','VALUES','DELETE FROM'] : []), ...(S.day >= 12 ? ['CREATE TABLE','INTEGER','TEXT','PRIMARY KEY','NOT NULL','UNIQUE'] : []), ...(S.day >= 13 ? ['IN','NOT','BETWEEN','LIKE'] : []), ...(S.day >= 14 ? ['UPPER','LOWER','LENGTH'] : []), ...(S.day >= 15 ? ['IS NULL','IS NOT NULL','COALESCE'] : []), ...(S.day >= 16 ? ['JOIN','LEFT JOIN','ON'] : []), ...(S.day >= 18 ? ['GROUP BY','HAVING'] : []), ...(S.day >= 20 ? ['EXISTS'] : []), ...(S.day >= 21 ? ['CASE','WHEN','THEN','ELSE','END','UNION','UNION ALL'] : [])].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>${S.day >= 6 ? `<h3>Count and add up</h3><div>${['COUNT','SUM','AVG','MIN','MAX','(',')'].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>` : ''}<h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>${S.day >= 7 ? `<h3>Work out and name</h3><div>${['AS','-','+','crates','fullness'].map(s => chip(s, /^[A-Z]+$/.test(s) ? 'kw' : '')).join('')}</div>` : ''}`;
+  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR', ...(S.day >= 3 ? ['ORDER BY','ASC','DESC','LIMIT'] : []), ...(S.day >= 5 ? ['DISTINCT'] : []), ...(S.day >= 8 ? ['UPDATE','SET'] : []), ...(S.day >= 10 ? ['INSERT INTO','VALUES','DELETE FROM'] : []), ...(S.day >= 12 ? ['CREATE TABLE','INTEGER','TEXT','PRIMARY KEY','NOT NULL','UNIQUE'] : []), ...(S.day >= 13 ? ['IN','NOT','BETWEEN','LIKE'] : []), ...(S.day >= 14 ? ['UPPER','LOWER','LENGTH'] : []), ...(S.day >= 15 ? ['IS NULL','IS NOT NULL','COALESCE'] : []), ...(S.day >= 16 ? ['JOIN','LEFT JOIN','ON'] : []), ...(S.day >= 18 ? ['GROUP BY','HAVING'] : []), ...(S.day >= 20 ? ['EXISTS'] : []), ...(S.day >= 21 ? ['CASE','WHEN','THEN','ELSE','END','UNION','UNION ALL'] : [])].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>${S.day >= 6 ? `<h3>Count and add up</h3><div>${['COUNT','SUM','AVG','MIN','MAX','(',')'].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>` : ''}<h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>${S.day >= 7 ? `<h3>Work out and name</h3><div>${['AS','-','+','crates','fullness'].map(s => chip(s, /^[A-Z]+$/.test(s) ? 'kw' : '')).join('')}</div>` : ''}${aliasGroup()}`;
   const NICKS = S.day >= 16 ? `<h3>Nicknames</h3><div>${NICK.map(s => chip(s)).join('')}</div>` : '';
   if (ptab === 'tables') body = `<div>${tables().map(s => chip(s, 'tbl')).join('')}</div>${NICKS}`;
   if (ptab === 'columns') body = (S.day >= 16 ? `<h3>Nickname, then a dot</h3><div>${['.', ...NICK].map(s => chip(s)).join('')}</div>` : '') + tables().map(n => `<h3>in <code>${n}</code></h3><div>${columns(n).map(s => chip(s)).join('')}</div>`).join('');
@@ -2003,7 +2048,7 @@ function drawDoor() {
     const grp = [['job', 'SELECT DISTINCT job FROM villagers WHERE job IS NOT NULL'], ['name', 'SELECT name FROM villagers'], ['item', 'SELECT item FROM stores'], ...(hasTable('cargo') ? [['ship', 'SELECT DISTINCT ship FROM cargo']] : [])];
     body = `<h3>Numbers</h3><div class="swipe">${[...(S.day >= 3 ? [1,2,3,5] : []),0,10,20,30,40,50,60,70,80,90,100].map(s => chip(s)).join('')}</div>` +
       grp.map(([c, q]) => `<h3>Words in <code>${c}</code></h3><div>${ask(db, q).rows.map(r => chip(`'${r[0]}'`)).join('')}</div>`).join('') +
-      (() => { const tt = task(), lits = tt && S.day >= 10 ? [...new Set(tok(tt.ref).filter(x => /^'|^\d+$/.test(x)))] : []; return lits.length ? `<h3>In today's request</h3><div>${lits.map(x => chip(x)).join('')}</div>` : ''; })();
+      (() => { const tt = task(), have = new Set([...(S.day >= 3 ? [1,2,3,5] : []),0,10,20,30,40,50,60,70,80,90,100].map(String), ...grp.flatMap(([c, q]) => ask(db, q).rows.map(r => `'${r[0]}'`))), lits = tt ? [...new Set(tok(tt.ref).filter(x => /^'|^\d+$/.test(x)))].filter(x => S.day >= 10 || !have.has(x)) : []; return lits.length ? `<h3>In today's request</h3><div>${lits.map(x => chip(x)).join('')}</div>` : ''; })();
   }
   const want = gapTab();
   $('palette').innerHTML = `<p class="plabel">Pieces, in four groups. Tap a group to switch.</p><div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${ptab === k}"${want === k && ptab !== k ? ' class="wants"' : ''}>${l}</button>`).join('')}</div><div class="drawer">${body}</div>`;
@@ -2016,7 +2061,7 @@ function draw() {
   $('kind').textContent = t ? (t.place ? 'Quick check (optional)' : KINDS[levelOf(t)]) : over ? 'The end, for now' : 'Day complete';
   $('ask').textContent = t ? (t.place ? t.goal : levelOf(t) === 0 ? t.teach : t.goal + (guide() === 'guided' ? FADE_NOTE[levelOf(t)] : '')) : over ? "That's every quest on the island so far, and you did all of them. You can now pick columns, filter with WHERE, AND and OR, sort, LIMIT, DISTINCT, count and add up, name answers with AS, pick rows with IN, BETWEEN and LIKE, handle blanks with IS NULL and COALESCE, and change the island with UPDATE, INSERT and DELETE, keeping or undoing each change. You even built your own table, with rules, and you can look around a database you have never seen, and you can join tables together, with JOIN, LEFT JOIN, nicknames, three tables at once and even a table joined to itself, and you can sort rows into piles with GROUP BY and keep only the piles you want with HAVING, ask a question inside a question with a subquery or EXISTS, make your own labels with CASE, and stack two lists with UNION. Next comes The Open Sea: a strange island, a storm, and a village to repair. Until it arrives the island is yours: ask it anything. I'll be by the fire." : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
     document.querySelectorAll('#guide button').forEach(b => b.setAttribute('aria-pressed', b.dataset.guide === guide()));
-  $('ask').hidden = S.passed; $('task').hidden = S.passed && !!t; $('habit').innerHTML = folkSVG('Habit'); $('moveon').hidden = !!t || over || S.rest; $('hint').hidden = !t || S.passed || !S.door || guide() === 'off' || levelOf(t) === 0; if (t) $('hint').textContent = nextHint(t); $('skipPlace').hidden = !(t && t.place && !S.passed);
+  $('ask').hidden = S.passed; $('task').hidden = S.passed && !!t; $('habit').innerHTML = folkSVG('Habit'); $('moveon').hidden = !!t || over || S.rest; $('hint').hidden = !t || S.passed || !S.door || guide() === 'off' || levelOf(t) === 0 || hints >= hintPlan(t).length; if (t) $('hint').textContent = nextHint(t); $('skipPlace').hidden = !(t && t.place && !S.passed);
   $('warn').hidden = canSave; drawDoor();
   let h = '';
   if (msg) { h += `<div class="say${msg.good ? ' good' : ''}"><button class="noteit" data-note="say">Note it</button>${msg.good ? `<p class="solved"><span>✓</span> ${S.passed && task() && levelOf(task()) === 0 && !task().place ? 'Nicely done!' : 'Solved!'}</p>` : ''}<b>${ELDER}</b><p>${esc(msg.say)}</p>${msg.aside ? `<p class="aside">${esc(msg.aside)}</p>` : ''}${msg.raw ? `<details><summary>What the database said</summary><code>${esc(msg.raw)}</code></details>` : ''}${msg.wrote ? `<p class="small">What the helpers wrote to do it:</p><pre>${esc(msg.wrote.join(';\n'))};</pre>` : ''}${msg.preview ? '<div class="two"><button class="main" id="keep">Keep it (COMMIT)</button><button class="plain" id="undo">Undo (ROLLBACK)</button></div>' : ''}${S.passed && msg.good ? '<button class="main" id="next">Carry on</button>' : ''}</div>`; }
