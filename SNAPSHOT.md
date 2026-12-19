@@ -1,0 +1,43 @@
+# SQL Island: project snapshot
+
+Snapshot date: 2026-12-18 (Pacific). Live game: https://novamancer.github.io/sql-island-village/
+Repo: https://github.com/novamancer/sql-island-village (main branch, deployed by GitHub Pages)
+
+## What's playable
+A single-file web game (index.html, SQLite in the browser via sql.js, inlined). Installable as an app (manifest.webmanifest, icon-192/512.png, sw.js offline cache, prefix `sqli-`).
+
+27 quests across 7 village days:
+- Placement quest (optional): passing skips the worked examples and sets help to Hints only.
+- Era 0–1, days 1–2: SELECT, columns, WHERE (feed the hungry, blankets).
+- Era 2, The Lighthouse, days 3–5: ORDER BY, DESC, LIMIT (lamp keeper, restock), DISTINCT (a ship's `cargo` table).
+- Era 3, The Storehouse, days 6–7: COUNT, SUM, AVG, MIN, MAX (storehouse wing).
+
+## Tables on the island
+villagers (id, name, job, hunger, energy) · stores (id, item, amount) · buildings (id, name, kind, built_day) · cargo (id, item, ship; arrives on day 5).
+Villagers: Drift (fisher), Marigold (farmer), Towers (builder), Onion (gatherer), Habit (elder), Boogaloo (child, job NULL).
+
+## How it teaches
+- Real SQL only. Answers are judged by the rows returned (and against a hidden second island), never by wording.
+- Two doors: build from tabbed pieces (Clauses / Tables / Columns / Values) or type, switchable anytime.
+- Each run plays on the island: FROM lights the table's sign, WHERE greys out left-out villagers, ORDER BY numbers them, LIMIT cuts off, aggregates fold rows into one answer. A step list shows the order.
+- Help shrinks by performance, per concept: worked example → last piece missing → shape only → blank. Each clean solve (no hint past the clue, at most one wrong try) removes a piece; asking for the full answer adds one back. Fast lane: "I know this one".
+- Five-step hint ladder, only on request. "Help from Habit": Guided / Hints only / Off.
+- Habit explains errors and quiet mistakes in plain words; raw engine errors are never shown.
+- Notebook: side panel on wide screens, Notes sheet on phones; "Note it" copies any game text; kept separate from the save.
+- Title screen: Begin / Continue / Start a new island.
+
+## Amelia's rulings so far
+Hex-tile art; SELECT results send the helpers; time moves on "Next day" plus the "You've completed the day" prompt; sequel-named villagers; island name SQL Island; eras swapped (Lighthouse is era 2, Storehouse era 3); DISTINCT stays in era 2; both reflection upgrades approved (on-island query runs, performance-based help, placement quest); capstone approved (final era repairs storm-scrambled records); notebook approved; installable like Japanese Village.
+
+## Open questions for Amelia
+1. Notebook on phones: slide-up sheet (current) or always-visible strip under the island?
+2. Raw engine errors in the final Open Sea era only, under Habit's explanation?
+3. CTEs and window functions: add, or leave to free play?
+4. Should Habit's worked examples stay locked when help is Off?
+5. Per-concept "I know this" dismissal: build from era 3 on?
+
+## Next
+Era 4, Feeding Day: UPDATE ... WHERE, with a preview-then-keep-or-undo step and the memorable UPDATE-without-WHERE lesson.
+
+## Files
+index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-512.png · README.md · progression-tutorial-research.md (research report) · SNAPSHOT.md (this file)
