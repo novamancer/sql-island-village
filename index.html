@@ -1148,7 +1148,67 @@ const TASKS = [
   teach:"One last trick: a table can join itself. Towers wants to know who is hungrier than they are. Use villagers twice, as a and b, as if there were two copies: b is Towers, and a is anyone hungrier than b. Tap Run.",
   goal:"Show the name of every villager hungrier than Towers. Join villagers to itself, as a and b, with ON a.hunger > b.hunger, and let WHERE pick Towers as b.",
   ok:"Two copies of one table. An ON does not have to use =: any comparison works. A table joined to itself is called a self-join.",
-  hint:"FROM villagers a JOIN villagers b ON a.hunger > b.hunger, then WHERE b.name = 'Towers'."}
+  hint:"FROM villagers a JOIN villagers b ON a.hunger > b.hunger, then WHERE b.name = 'Towers'."},
+ {day:18, concept:'group', must:/\bGROUP\s+BY\b/i, mustSay:"I need GROUP BY here, to sort the crates into one pile for each ship.", ref:'SELECT ship, COUNT(*) FROM cargo GROUP BY ship',
+  teach:"The Council Counts! The village council meets tonight, and they want tallies, not lists: how many crates did each ship bring? COUNT(*) alone would count all of them together. GROUP BY ship first sorts the rows into piles, one pile for each ship, and then COUNT(*) counts every pile separately. Tap Run and watch the piles form.",
+  goal:"How many crates did each ship bring? Show each ship and its number of crates, with GROUP BY ship to make one pile for each ship.",
+  ok:"One row for each ship, with its own count. GROUP BY turns many rows into one row for each pile. Whatever you put after SELECT must be either the pile's name or an aggregate like COUNT(*).",
+  hint:"SELECT ship, COUNT(*) FROM cargo GROUP BY ship."},
+ {day:18, concept:'group', must:/\bGROUP\s+BY\b/i, mustSay:"I need GROUP BY here, to make one pile for each item.", ref:'SELECT item, COUNT(*) FROM cargo GROUP BY item',
+  teach:"Same shape, different piles: sort the crates by what is inside instead. Tap Run.",
+  goal:"How many crates of each item arrived? Show each item and its count.",
+  ok:"Rope is the most common cargo. You can pile the rows by any column you like.",
+  hint:"SELECT item, COUNT(*) FROM cargo GROUP BY item."},
+ {day:18, concept:'group', must:/\bGROUP\s+BY\b/i, mustSay:"I need GROUP BY here, to make one pile for each building.", ref:'SELECT w.building, COUNT(*) FROM villagers v JOIN workplaces w ON v.job = w.job GROUP BY w.building',
+  teach:"Piles work on joined tables too. How many villagers work in each building? Join villagers to workplaces like before, and then pile the rows by building. Tap Run.",
+  goal:"Show each building and how many villagers work there. Join villagers to workplaces on job, then GROUP BY the building.",
+  ok:"The Storehouse has two workers and the other buildings one each. JOIN builds the rows, GROUP BY piles them, and COUNT counts each pile.",
+  hint:"FROM villagers v JOIN workplaces w ON v.job = w.job GROUP BY w.building."},
+ {day:18, concept:'group', must:/\bGROUP\s+BY\b/i, mustSay:"I need GROUP BY here, to make one pile for each building.", ref:'SELECT w.building, MAX(v.hunger) FROM villagers v JOIN workplaces w ON v.job = w.job GROUP BY w.building',
+  teach:"COUNT is not the only one. SUM, AVG, MIN and MAX also work on each pile separately. How hungry is the hungriest worker in each building? Tap Run.",
+  goal:"Show each building and the highest hunger among the villagers who work there.",
+  ok:"MAX looked inside every pile and picked its biggest hunger. SUM, AVG and MIN work on piles in exactly the same way.",
+  hint:"Use MAX(v.hunger) after SELECT, and GROUP BY w.building at the end."},
+ {day:18, concept:'group', must:/\bGROUP\s+BY\b/i, mustSay:"I need GROUP BY here, to make one pile for each ship.", ref:"SELECT ship, COUNT(*) FROM cargo WHERE item <> 'rope' GROUP BY ship",
+  teach:"WHERE and GROUP BY work together, and WHERE always goes first: it throws away rows, and only then are the rest piled up. How many crates that are not rope did each ship bring? Tap Run.",
+  goal:"Count the crates that are not rope, for each ship.",
+  ok:"WHERE first, then GROUP BY: the rope never reached the piles. Written order is working order here: WHERE comes before GROUP BY.",
+  hint:"WHERE item <> 'rope' goes before GROUP BY ship."},
+ {day:18, concept:'group', must:/\bGROUP\s+BY\b/i, mustSay:"I need GROUP BY here, to make one pile for each item.", ref:'SELECT item, COUNT(*) FROM cargo GROUP BY item ORDER BY COUNT(*) DESC',
+  teach:"To rank the piles, sort by the count itself. ORDER BY comes last and can use COUNT(*) just like a column. Put the biggest pile first. Tap Run.",
+  goal:"Show each item and its crate count, with the biggest count first.",
+  ok:"Ranked piles. ORDER BY comes after GROUP BY because it sorts the finished answer rows.",
+  hint:"Add ORDER BY COUNT(*) DESC at the end."},
+ {day:19, concept:'having', must:/\bHAVING\b/i, mustSay:"Choosing piles by their count is a job for HAVING, after GROUP BY.", ref:'SELECT ship, COUNT(*) FROM cargo GROUP BY ship HAVING COUNT(*) > 2',
+  teach:"Now the council only wants the busy ships: the ones with more than two crates. WHERE cannot do it, because WHERE looks at one row at a time, before any counting. HAVING works after GROUP BY and keeps or drops whole piles by their counts. Tap Run.",
+  goal:"Show only the ships that brought more than two crates. Use HAVING after GROUP BY.",
+  ok:"Only Heron brought more than two. WHERE filters rows before the piles are made, and HAVING filters the piles after they are counted.",
+  hint:"GROUP BY ship HAVING COUNT(*) > 2."},
+ {day:19, concept:'having', must:/\bHAVING\b/i, mustSay:"Choosing piles by their count is a job for HAVING, after GROUP BY.", ref:'SELECT item, COUNT(*) FROM cargo GROUP BY item HAVING COUNT(*) = 2',
+  teach:"HAVING can use any comparison, not just a bigger-than. Which items came in exactly two crates? Tap Run.",
+  goal:"Show the items that came in exactly two crates.",
+  ok:"Nails and flour. HAVING takes the same comparisons as WHERE: =, >, <, >=, <= and <>.",
+  hint:"GROUP BY item HAVING COUNT(*) = 2."},
+ {day:19, concept:'having', must:/\bHAVING\b/i, mustSay:"Choosing piles by their count is a job for HAVING, after GROUP BY.", ref:'SELECT w.building, COUNT(*) FROM villagers v JOIN workplaces w ON v.job = w.job GROUP BY w.building HAVING COUNT(*) > 1',
+  teach:"Which buildings have more than one worker? Join, pile by building, and keep the piles bigger than one. Tap Run.",
+  goal:"Show the buildings where more than one villager works, with their counts.",
+  ok:"Only the Storehouse has a crowd. JOIN, GROUP BY and HAVING all in one query.",
+  hint:"GROUP BY w.building HAVING COUNT(*) > 1."},
+ {day:19, concept:'having', must:/\bHAVING\b/i, mustSay:"Choosing piles by their count is a job for HAVING, after GROUP BY.", ref:"SELECT item, COUNT(*) FROM cargo WHERE ship <> 'Puffin' GROUP BY item HAVING COUNT(*) > 1 ORDER BY item",
+  teach:"All the clauses together, in their fixed order: SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY and LIMIT. Leave out the Puffin's crates, count what is left for each item, keep the items with more than one crate, and sort them by name. Tap Run.",
+  goal:"Leaving out the Puffin's crates, count the crates of each item, keep only the items with more than one, and sort by item.",
+  ok:"That is the whole order: SELECT, FROM, JOIN, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT. WHERE filters rows, GROUP BY piles them, HAVING filters the piles, and ORDER BY sorts what is left.",
+  hint:"WHERE ship <> 'Puffin' GROUP BY item HAVING COUNT(*) > 1 ORDER BY item."},
+ {day:19, concept:'countd', must:/COUNT\s*\(\s*DISTINCT\b/i, mustSay:"I need COUNT(DISTINCT ship) here, so each ship is counted only once.", ref:'SELECT COUNT(DISTINCT ship) FROM cargo',
+  teach:"How many different ships have visited? COUNT(ship) would count every crate, seven in all. Put DISTINCT inside the brackets: COUNT(DISTINCT ship) counts each different ship once. Tap Run.",
+  goal:"How many different ships have brought cargo? Use COUNT(DISTINCT ship).",
+  ok:"Three different ships, even though there are seven crates. COUNT(DISTINCT x) counts every different value once.",
+  hint:"SELECT COUNT(DISTINCT ship) FROM cargo."},
+ {day:19, concept:'countd', must:/COUNT\s*\(\s*DISTINCT\b/i, mustSay:"I need COUNT(DISTINCT ship) here, so each ship is counted only once for every item.", ref:'SELECT item, COUNT(DISTINCT ship) FROM cargo GROUP BY item',
+  teach:"Put the two ideas together: for each item, how many different ships brought it? Pile by item, and count the different ships in each pile. Tap Run.",
+  goal:"For each item, show how many different ships brought it.",
+  ok:"Rope came on three ships, nails on two and flour on one. Each pile counts its own different ships.",
+  hint:"SELECT item, COUNT(DISTINCT ship) FROM cargo GROUP BY item."}
 ];
 const KINDS = ['Watch one', 'Finish one', 'Fill the shape', 'Write one'];
 const FADE_NOTE = ['', ' I wrote most of it. Fill the gap at the end.', ' I laid out the shape. Fill each gap.', ''];
@@ -1247,8 +1307,10 @@ function peopleIn(source, res) { // names of the villagers a result points at, o
 }
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 function orderNote(t, res, want) { // right rows; are they in the order asked for? ties may come either way
-  const by = tok(t.ref)[tok(t.ref).findIndex(x => x.toUpperCase() === 'BY') + 1].toLowerCase();
-  const gi = res.cols.findIndex(c => c.toLowerCase() === by), wi = want.cols.findIndex(c => c.toLowerCase() === by);
+  const tk = tok(t.ref), oi = tk.findIndex(x => x.toUpperCase() === 'ORDER');
+  let by = (tk[oi + 2] || '').toLowerCase(); if (tk[oi + 3] === '.') by = (tk[oi + 4] || '').toLowerCase();
+  let gi = res.cols.findIndex(c => c.toLowerCase() === by), wi = want.cols.findIndex(c => c.toLowerCase() === by);
+  if (/^(count|sum|avg|min|max)$/.test(by)) { const k = x => x.cols.findIndex(c => c.toLowerCase().startsWith(by + '(')); gi = k(res); wi = k(want); }
   if (gi < 0 || wi < 0) return '';
   const g = res.rows.map(r => r[gi]), w = want.rows.map(r => r[wi]);
   if (String(g) === String(w)) return '';
@@ -1325,6 +1387,8 @@ function explainError(m, sql) {
   if ((c = m.match(/UNIQUE constraint failed: (\w+)\.(\w+)/))) return `The ${c[2]} column of ${c[1]} is UNIQUE, so no two rows may have the same one, and that one is already on the list. Look at the table, then pick a different value.`;
   if ((c = m.match(/NOT NULL constraint failed: (\w+)\.(\w+)/))) return `${c[2]} in ${c[1]} is NOT NULL, so it can never be left blank. Add it to your column list and give it a value.`;
   if ((c = m.match(/table (\w+) has (\d+) columns? but (\d+) values? w/)) || (c = m.match(/(\d+) values? for (\d+) columns?/))) return c.length === 4 ? `You gave ${c[3]} value${c[3] === '1' ? '' : 's'} for ${c[2]} columns. Every column in your list needs exactly one value, in the same order.` : `You gave ${c[1]} value${c[1] === '1' ? '' : 's'} for ${c[2]} columns. Every column in your list needs exactly one value, in the same order.`;
+  if (/misuse of aggregate/.test(m)) return "COUNT, SUM, AVG, MIN and MAX can't go inside WHERE: WHERE looks at one row at a time, before any counting has happened. To filter on a count, group first and then use HAVING, like GROUP BY ship HAVING COUNT(*) > 2.";
+  if (/GROUP BY clause is required before HAVING/.test(m)) return 'HAVING filters piles, so it needs a GROUP BY before it to make them: GROUP BY ship HAVING COUNT(*) > 2.';
   if ((c = m.match(/ambiguous column name: (?:\w+\.)?(\w+)/))) return `More than one table in this query has a column called ${c[1]}, so the database can't tell which you mean. Put the table's nickname and a dot in front of it, like v.${c[1]} or j.${c[1]}.`;
   if ((c = m.match(/table (\w+) already exists/))) return `There is already a table called ${c[1]}. Pick a different name, or use the one that's there.`;
   if (/all VALUES must have the same number of terms/.test(m)) return 'Each group in brackets must have the same number of values. Check that every row has one value for every column.';
@@ -1359,7 +1423,11 @@ function quiet(sql, res) { // queries that run without complaint but probably do
   const t = tok(sql), U = t.map(x => x.toUpperCase()), C = allCols(), lc = C.map(c => c.toLowerCase());
   if (U.includes('JOIN') && !U.includes('ON') && !U.includes('USING')) return `A JOIN with no ON pairs every row of one table with every row of the other: ${res.rows.length} rows, mostly nonsense. ON says which columns have to match, like ON v.job = j.title.`;
   const AGG = ['COUNT','SUM','AVG','MIN','MAX'], f0 = U.indexOf('FROM');
-  if (f0 > 0 && !U.includes('GROUP') && U.slice(1, f0).some(x => AGG.includes(x))) { let depth = 0; for (let i = 1; i < f0; i++) { if (t[i] === '(') depth++; else if (t[i] === ')') depth--; else if (!depth && lc.includes(t[i].toLowerCase()) && !AGG.includes(U[i - 1])) return U.slice(1, f0).filter(x => AGG.includes(x)).every(x => x === 'MIN' || x === 'MAX') ? `That worked, and SQLite lets this one through on purpose: with MIN or MAX, the ${t[i]} it shows comes from the row that has the smallest or biggest value. Most databases refuse it, though, so ORDER BY with LIMIT 1 is the habit that works everywhere.` : `That ran, but the ${t[i]} it shows is just one row SQLite happened to pick. A COUNT or SUM describes all the rows together, not any one of them. Most databases would refuse this query.`; } }
+  if (U.includes('GROUP') && f0 > 0) { const gi = U.indexOf('GROUP'), ge = [U.indexOf('HAVING'), U.indexOf('ORDER'), U.indexOf('LIMIT'), t.length].filter(x => x > gi).sort((a, b) => a - b)[0];
+    const gcols = t.slice(gi + 2, ge).filter(isWord).map(x => x.toLowerCase()), items = []; let depth = 0, item = [];
+    for (let i = 1; i < f0; i++) { if (t[i] === '(') depth++; else if (t[i] === ')') depth--; if (t[i] === ',' && !depth) { items.push(item); item = []; } else item.push(t[i]); } items.push(item);
+    for (const it of items) { if (it.includes('(')) continue; const last = it[it.length - 1] || ''; if (isWord(last) && lc.includes(last.toLowerCase()) && !gcols.includes(last.toLowerCase())) return `${last} isn't in GROUP BY, so SQLite shows it from just one row of each pile, which may not say anything true about the whole pile. Add it to GROUP BY, or leave it out.`; } }
+  if (f0 > 0 && !U.includes('GROUP') && U.slice(1, f0).some(x => AGG.includes(x))) { let depth = 0; for (let i = 1; i < f0; i++) { if (t[i] === '(') depth++; else if (t[i] === ')') depth--; else if (!depth && lc.includes(t[i].toLowerCase()) && !AGG.includes(U[i - 1])) return U.slice(1, f0).filter(x => AGG.includes(x)).every(x => x === 'MIN' || x === 'MAX') ? `That worked, and SQLite lets this one through on purpose: with MIN or MAX, the ${t[i]} it shows comes from the row that has the smallest or biggest value. Most databases refuse it, though, so ORDER BY with LIMIT 1 is the habit that works everywhere.` : `That ran, but the ${t[i]} it shows is just one row SQLite happened to pick. A COUNT or SUM describes all the rows together, not any one of them. Most databases would refuse this query.${S.day >= 18 ? ` For one answer for each ${t[i]}, add GROUP BY ${t[i]}.` : ''}`; } }
   { const ne = t.findIndex(x => x === '<>' || x === '!='); if (ne > 0 && f0 > 0 && /^[\p{L}_]/u.test(t[ne - 1])) { const col = t[ne - 1], tb = t[f0 + 1]; try { if (ask(db, `SELECT COUNT(*) FROM ${tb} WHERE ${col} IS NULL`).rows[0][0] > 0) return `That ran. One thing to know: <> skips rows where ${col} is NULL (nothing written down), because NULL is not equal to anything and not different from anything either. If you want those rows too, add OR ${col} IS NULL.`; } catch (e) {} } }
   { const bi = U.indexOf('BETWEEN'); if (bi > 0 && /^\d+$/.test(t[bi + 1] || '') && U[bi + 2] === 'AND' && /^\d+$/.test(t[bi + 3] || '') && +t[bi + 1] > +t[bi + 3]) return `BETWEEN needs the smaller number first. ${t[bi + 1]} AND ${t[bi + 3]} is an empty range, so nothing can match. Try BETWEEN ${t[bi + 3]} AND ${t[bi + 1]}.`; }
   { const li = U.indexOf('LIKE'); if (li > 0 && /^'/.test(t[li + 1] || '') && !/[%_]/.test(t[li + 1]) && !res.rows.length) return `A LIKE pattern with no % or _ has to match the whole word exactly. Put a % where any letters may go, like ${t[li + 1].replace(/'?$/, "%'")}.`; }
@@ -1386,9 +1454,9 @@ let busy = false, outs = [], trace = null, ranks = {}, win = null;
 let skipRun = false;
 const pause = ms => new Promise(r => setTimeout(r, skipRun || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
 function traceOf(sql) { // the clauses of a simple query, in the order the database really works through them
-  const t = tok(sql), U = t.map(x => x.toUpperCase()), f = U.indexOf('FROM'), w = U.indexOf('WHERE'), o = U.indexOf('ORDER'), l = U.indexOf('LIMIT');
+  const t = tok(sql), U = t.map(x => x.toUpperCase()), f = U.indexOf('FROM'), w = U.indexOf('WHERE'), g = U.indexOf('GROUP'), hv = U.indexOf('HAVING'), o = U.indexOf('ORDER'), l = U.indexOf('LIMIT');
   if (U[0] !== 'SELECT' || f < 0) return null;
-  const end = i => [w, o, l, t.length].filter(x => x > i).sort((a, b) => a - b)[0];
+  const end = i => [w, g, hv, o, l, t.length].filter(x => x > i).sort((a, b) => a - b)[0];
   const e = end(f), ji = t.findIndex((x, i) => i > f && i < e && /^(JOIN|LEFT|INNER|CROSS)$/.test(U[i]));
   const upto = ji > 0 ? ji : e, first = t.slice(f + 1, upto);
   const alias = isWord(first[1] || '') && !KW.includes((first[1] || '').toUpperCase()) ? first[1] : (U[f + 2] === 'AS' && isWord(t[f + 3] || '') ? t[f + 3] : '');
@@ -1397,6 +1465,7 @@ function traceOf(sql) { // the clauses of a simple query, in the order the datab
     if (starts && cur.length) { segs.push(cur); cur = []; } cur.push(x); }); segs.push(cur); }
   return {cols: join(t.slice(1, f)), table: t[f + 1], alias, from: join(t.slice(f + 1, e)), first: join(first), joins: segs.map(join),
     where: w > 0 ? join(t.slice(w + 1, end(w))) : '',
+    group: g > 0 && U[g + 1] === 'BY' ? join(t.slice(g + 2, end(g))) : '', having: hv > 0 ? join(t.slice(hv + 1, end(hv))) : '',
     order: o > 0 && U[o + 1] === 'BY' ? join(t.slice(o + 2, end(o))) : '', limit: l > 0 ? join(t.slice(l + 1)) : ''};
 }
 async function showRun(sql, res) { // let her watch the query work on the island before the answer appears
@@ -1409,9 +1478,10 @@ async function showRun(sql, res) { // let her watch the query work on the island
   const n0 = cnt(`SELECT COUNT(*) FROM ${tr.table}`), nj = cnt(`SELECT COUNT(*) FROM ${tr.from}`);
   const names = q => { try { return [...new Set(ask(db, q).rows.map(r => r[0]))]; } catch (e) { return null; } };
   // Steps are listed in the order the query is written (Amelia's call): SELECT first, then FROM, JOINs, WHERE, ORDER BY, LIMIT.
-  const agg = /^(COUNT|SUM|AVG|MIN|MAX)\s*\(/i.test(tr.cols);
+  const agg = /^(COUNT|SUM|AVG|MIN|MAX)\s*\(/i.test(tr.cols) && !tr.group;
   if (agg) { const kept = cnt(`SELECT COUNT(*) FROM ${tr.from} ${W}`);
     steps.push([`SELECT ${tr.cols}`, `Fold the ${kept} matching row${kept === 1 ? '' : 's'} into one answer: ${res.rows[0] ? res.rows[0].map(v => v === null ? 'NULL' : v).join(', ') : 'nothing'}.`]); }
+  else if (tr.group) steps.push([`SELECT ${tr.cols}`, `Show one row for each pile: ${res.rows.length} row${res.rows.length === 1 ? '' : 's'} in all.`]);
   else steps.push([`SELECT ${tr.cols}`, tr.cols === '*' ? 'Show every column.' : `Show only ${tr.cols.split(',').length === 1 ? 'this column' : 'these columns'}.`]);
   say(); await pause(800);
   if (/^DISTINCT\b/i.test(tr.cols)) { const before = cnt(`SELECT COUNT(*) FROM (SELECT ${tr.cols.replace(/^DISTINCT\s+/i, '')} FROM ${tr.from} ${W})`);
@@ -1435,18 +1505,24 @@ async function showRun(sql, res) { // let her watch the query work on the island
     if (keep) for (const v of document.querySelectorAll('#island .v')) { if (!keep.includes(v.dataset.look)) { v.classList.add('out'); outs.push(v.dataset.look); await pause(220); } }
     await pause(700);
   }
+  if (tr.group) {
+    const rowsIn = cnt(`SELECT COUNT(*) FROM ${tr.from} ${W}`), piles = cnt(`SELECT COUNT(*) FROM (SELECT 1 FROM ${tr.from} ${W} GROUP BY ${tr.group})`);
+    steps.push([`GROUP BY ${tr.group}`, `Sort the ${rowsIn} remaining row${rowsIn === 1 ? '' : 's'} into piles, one pile for each ${tr.group.replace(/\b\w+\./g, '')}: ${piles} pile${piles === 1 ? '' : 's'}.`]); say(); await pause(1100);
+    if (tr.having) { const kept = cnt(`SELECT COUNT(*) FROM (SELECT 1 FROM ${tr.from} ${W} GROUP BY ${tr.group} HAVING ${tr.having})`);
+      steps.push([`HAVING ${tr.having}`, `Keep only the piles where that's true: ${kept} of ${piles} kept.`]); say(); await pause(1000); }
+  }
   let order = null;
   if (tr.order) {
     const desc = /\bDESC\b/i.test(tr.order), col = tr.order.replace(/\s+(ASC|DESC)\b/ig, '');
     steps.push([`ORDER BY ${tr.order}`, `Sort what's left by ${col}, ${desc ? 'biggest' : 'smallest'} first.`]); say();
-    if (table === 'villagers') order = names(`SELECT ${qual}.name FROM ${tr.from} ${W} ORDER BY ${tr.order}`);
+    if (table === 'villagers' && !tr.group) order = names(`SELECT ${qual}.name FROM ${tr.from} ${W} ORDER BY ${tr.order}`);
     if (order) for (const [i, n] of order.entries()) { const v = document.querySelector(`#island .v[data-look="${n}"]`); if (v) { v.insertAdjacentHTML('beforeend', `<b class="rank">${i + 1}</b>`); ranks[n] = i + 1; await pause(260); } }
     await pause(700);
   }
   if (tr.limit) {
     const k = parseInt(tr.limit, 10);
     steps.push([`LIMIT ${tr.limit}`, !(k >= 0) ? 'A negative LIMIT means no limit at all in SQLite, so every row stays.' : k === 1 ? 'Keep only the first row.' : `Keep only the first ${k} rows.`]); say();
-    if (table === 'villagers') { const list = order || names(`SELECT ${qual}.name FROM ${tr.from} ${W}`) || [];
+    if (table === 'villagers' && !tr.group) { const list = order || names(`SELECT ${qual}.name FROM ${tr.from} ${W}`) || [];
       for (const n of list.slice(k)) { const v = document.querySelector(`#island .v[data-look="${n}"]`); if (v) { v.classList.add('out'); outs.push(n); await pause(200); } } }
     await pause(700);
   }
@@ -1850,7 +1926,7 @@ function drawDoor() {
   if (lock) return;
   const tabs = [['clauses','Clauses'],['tables','Tables'],['columns','Columns'],['values','Values']];
   let body = '';
-  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR', ...(S.day >= 3 ? ['ORDER BY','ASC','DESC','LIMIT'] : []), ...(S.day >= 5 ? ['DISTINCT'] : []), ...(S.day >= 8 ? ['UPDATE','SET'] : []), ...(S.day >= 10 ? ['INSERT INTO','VALUES','DELETE FROM'] : []), ...(S.day >= 12 ? ['CREATE TABLE','INTEGER','TEXT','PRIMARY KEY','NOT NULL','UNIQUE'] : []), ...(S.day >= 13 ? ['IN','NOT','BETWEEN','LIKE'] : []), ...(S.day >= 14 ? ['UPPER','LOWER','LENGTH'] : []), ...(S.day >= 15 ? ['IS NULL','IS NOT NULL','COALESCE'] : []), ...(S.day >= 16 ? ['JOIN','LEFT JOIN','ON'] : [])].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>${S.day >= 6 ? `<h3>Count and add up</h3><div>${['COUNT','SUM','AVG','MIN','MAX','(',')'].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>` : ''}<h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>${S.day >= 7 ? `<h3>Work out and name</h3><div>${['AS','-','+','crates','fullness'].map(s => chip(s, /^[A-Z]+$/.test(s) ? 'kw' : '')).join('')}</div>` : ''}`;
+  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR', ...(S.day >= 3 ? ['ORDER BY','ASC','DESC','LIMIT'] : []), ...(S.day >= 5 ? ['DISTINCT'] : []), ...(S.day >= 8 ? ['UPDATE','SET'] : []), ...(S.day >= 10 ? ['INSERT INTO','VALUES','DELETE FROM'] : []), ...(S.day >= 12 ? ['CREATE TABLE','INTEGER','TEXT','PRIMARY KEY','NOT NULL','UNIQUE'] : []), ...(S.day >= 13 ? ['IN','NOT','BETWEEN','LIKE'] : []), ...(S.day >= 14 ? ['UPPER','LOWER','LENGTH'] : []), ...(S.day >= 15 ? ['IS NULL','IS NOT NULL','COALESCE'] : []), ...(S.day >= 16 ? ['JOIN','LEFT JOIN','ON'] : []), ...(S.day >= 18 ? ['GROUP BY','HAVING'] : [])].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>${S.day >= 6 ? `<h3>Count and add up</h3><div>${['COUNT','SUM','AVG','MIN','MAX','(',')'].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>` : ''}<h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>${S.day >= 7 ? `<h3>Work out and name</h3><div>${['AS','-','+','crates','fullness'].map(s => chip(s, /^[A-Z]+$/.test(s) ? 'kw' : '')).join('')}</div>` : ''}`;
   const NICKS = S.day >= 16 ? `<h3>Nicknames</h3><div>${NICK.map(s => chip(s)).join('')}</div>` : '';
   if (ptab === 'tables') body = `<div>${tables().map(s => chip(s, 'tbl')).join('')}</div>${NICKS}`;
   if (ptab === 'columns') body = (S.day >= 16 ? `<h3>Nickname, then a dot</h3><div>${['.', ...NICK].map(s => chip(s)).join('')}</div>` : '') + tables().map(n => `<h3>in <code>${n}</code></h3><div>${columns(n).map(s => chip(s)).join('')}</div>`).join('');
@@ -1869,7 +1945,7 @@ function draw() {
   const over = !t && S.done.length === TASKS.length;
   $('next-day').hidden = over;
   $('kind').textContent = t ? (t.place ? 'Quick check (optional)' : KINDS[levelOf(t)]) : over ? 'The end, for now' : 'Day complete';
-  $('ask').textContent = t ? (t.place ? t.goal : levelOf(t) === 0 ? t.teach : t.goal + (guide() === 'guided' ? FADE_NOTE[levelOf(t)] : '')) : over ? "That's every quest on the island so far, and you did all of them. You can now pick columns, filter with WHERE, AND and OR, sort, LIMIT, DISTINCT, count and add up, name answers with AS, pick rows with IN, BETWEEN and LIKE, handle blanks with IS NULL and COALESCE, and change the island with UPDATE, INSERT and DELETE, keeping or undoing each change. You even built your own table, with rules, and you can look around a database you have never seen, and you can join tables together, with JOIN, LEFT JOIN, nicknames, three tables at once and even a table joined to itself. Next comes The Council Counts: GROUP BY and HAVING. Until it arrives the island is yours: ask it anything. I'll be by the fire." : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
+  $('ask').textContent = t ? (t.place ? t.goal : levelOf(t) === 0 ? t.teach : t.goal + (guide() === 'guided' ? FADE_NOTE[levelOf(t)] : '')) : over ? "That's every quest on the island so far, and you did all of them. You can now pick columns, filter with WHERE, AND and OR, sort, LIMIT, DISTINCT, count and add up, name answers with AS, pick rows with IN, BETWEEN and LIKE, handle blanks with IS NULL and COALESCE, and change the island with UPDATE, INSERT and DELETE, keeping or undoing each change. You even built your own table, with rules, and you can look around a database you have never seen, and you can join tables together, with JOIN, LEFT JOIN, nicknames, three tables at once and even a table joined to itself, and you can sort rows into piles with GROUP BY and keep only the piles you want with HAVING. Next comes Questions Inside Questions: subqueries, CASE and UNION. Until it arrives the island is yours: ask it anything. I'll be by the fire." : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
     document.querySelectorAll('#guide button').forEach(b => b.setAttribute('aria-pressed', b.dataset.guide === guide()));
   $('ask').hidden = S.passed; $('task').hidden = S.passed && !!t; $('habit').innerHTML = folkSVG('Habit'); $('moveon').hidden = !!t || over || S.rest; $('hint').hidden = !t || S.passed || !S.door || guide() === 'off' || levelOf(t) === 0; if (t) $('hint').textContent = nextHint(t); $('skipPlace').hidden = !(t && t.place && !S.passed);
   $('warn').hidden = canSave; drawDoor();
@@ -1969,7 +2045,7 @@ function wireTitle() {
   const enter = () => { $('title').hidden = true; $('game').hidden = false; if (!msg && (S.done.length > 1 || S.day > 1)) {
     const left = TASKS.filter((x, i) => x.day <= S.day && !S.done.includes(i)).length, ago = S.last ? Date.now() - S.last : 0, hrs = Math.round(ago / 36e5), days = Math.round(ago / 864e5);
     const away = days >= 2 ? `It has been ${days} days.` : hrs >= 3 ? `It has been about ${hrs} hours.` : '';
-    const NAMES = {select:'choosing columns', where:'WHERE', order:'sorting', limit:'LIMIT', distinct:'DISTINCT', count:'counting', agg:'adding things up', andor:'AND and OR', alias:'naming answers', update:'UPDATE', nowhere:'forgetting WHERE', insert:'INSERT', delete:'DELETE', create:'making a table', constraint:'the rules of a table', join:'JOIN', leftjoin:'LEFT JOIN', join3:'joining three tables', selfjoin:'joining a table to itself'};
+    const NAMES = {select:'choosing columns', where:'WHERE', order:'sorting', limit:'LIMIT', distinct:'DISTINCT', count:'counting', agg:'adding things up', andor:'AND and OR', alias:'naming answers', update:'UPDATE', nowhere:'forgetting WHERE', insert:'INSERT', delete:'DELETE', create:'making a table', constraint:'the rules of a table', join:'JOIN', leftjoin:'LEFT JOIN', join3:'joining three tables', selfjoin:'joining a table to itself', group:'GROUP BY', having:'HAVING', countd:'COUNT(DISTINCT)'};
     const lt = S.done.length ? TASKS[S.done[S.done.length - 1]] : null, last = lt && NAMES[lt.concept] ? ` Last time you finished a quest about ${NAMES[lt.concept]}.` : '';
     msg = {say: `Welcome back! ${away} It's day ${S.day}${left ? `, with ${left} quest${left === 1 ? '' : 's'} left today` : ''}.${last} Hunger only rises when you start a new day, so there is no hurry. Feeding people brings it down.`.replace(/\s+/g, ' ')};
   } draw(); scrollTo(0, 0); };

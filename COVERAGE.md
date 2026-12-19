@@ -23,7 +23,7 @@ Checked 2026-12-19 against a standard intro curriculum. Status: **Built** = play
 | NOT, and NULL traps (NULL in <>, COUNT(col) vs COUNT(*)), COALESCE | Folded in | (Era 6) |
 | INNER JOIN, table aliases | Built (days 16-17, era 7) | Era 7 |
 | LEFT JOIN ("who has no job?"), anti-join | Built (day 16, era 7) | Era 7 |
-| GROUP BY, HAVING | Planned | Era 8 |
+| GROUP BY, HAVING, COUNT(DISTINCT) | Built (days 18-19, era 8) | Era 8 |
 
 ## SQL 102
 | Topic | Status | Where |
