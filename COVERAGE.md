@@ -21,8 +21,8 @@ Checked 2026-12-19 against a standard intro curriculum. Status: **Built** = play
 | INSERT, DELETE (with preview, Keep or Undo) | Built (Dec 19) | Era 5, days 10–11 |
 | LIKE, IN, BETWEEN, IS NULL / IS NOT NULL | Built (Dec 19) | Era 6 |
 | NOT, and NULL traps (NULL in <>, COUNT(col) vs COUNT(*)), COALESCE | Folded in | (Era 6) |
-| INNER JOIN, table aliases | Planned | Era 7 |
-| LEFT JOIN ("who has no job?") | Proposed Dec 18 | Era 7 |
+| INNER JOIN, table aliases | Built (days 16-17, era 7) | Era 7 |
+| LEFT JOIN ("who has no job?"), anti-join | Built (day 16, era 7) | Era 7 |
 | GROUP BY, HAVING | Planned | Era 8 |
 
 ## SQL 102
@@ -30,11 +30,11 @@ Checked 2026-12-19 against a standard intro curriculum. Status: **Built** = play
 |---|---|---|
 | Subqueries (in WHERE, IN (SELECT ...)) | Planned | Era 9 |
 | CASE | Planned | Era 9 |
-| Joining three tables; self-join | Folded in | (Era 7 / Era 9) |
+| Joining three tables; self-join | Built (day 17, era 7) | Era 7 |
 | UNION | Folded in | (Era 9) |
 | CREATE TABLE, data types | Built (Dec 19) | Era 5, day 12 |
 | PRIMARY KEY, NOT NULL, UNIQUE | Built (Dec 19); DEFAULT still to come | Era 5, day 12 |
-| FOREIGN KEY, how tables link, basic normalization | Folded in | (Era 7) |
+| Foreign keys (named), how tables link, normalization (explained) | Built (days 16-17, era 7); FOREIGN KEY syntax not typed | Era 7 |
 | ALTER TABLE, DROP TABLE | Folded in, not built yet | (Era 5, a later day) |
 | Transactions (BEGIN, COMMIT, ROLLBACK) | Built (Dec 19): every change is Keep (COMMIT) or Undo (ROLLBACK) | Era 4 onward |
 | Exploring a schema (sqlite_master, PRAGMA table_info) | Folded in | (Era 6 onward, then Era 10) |

@@ -114,3 +114,12 @@ index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-5
 - New pieces by day (IN/NOT/BETWEEN/LIKE from 13; UPPER/LOWER/LENGTH from 14; IS NULL/IS NOT NULL/COALESCE from 15).
 - Warnings for the classic slips: reversed BETWEEN, LIKE with no % or _, NOT IN over a column with blanks, IN without brackets. Error messages point to the last stray comma instead of the first. sw cache sqli-21.
 - Per Lia's standing rule (Dec 19), how-to-teach questions are settled by mainstream SQL-education practice, not asked.
+
+## Round: era 7, Two Tables, One Village (Dec 19)
+- Days 16-17, 12 new quests (86 in all): JOIN with full table names, nicknames, JOIN + WHERE / ORDER BY, the ambiguous-column refusal (refuse quest), LEFT JOIN, the anti-join (LEFT JOIN ... IS NULL), COUNT over a join, a new `workplaces` table (arrives day 17), a three-table join (normalization explained), and a self-join.
+- Run steps list each JOIN with the row count after it; unmatched villagers grey out on the island for an inner JOIN.
+- Quests may carry `must` (a regex the query has to match, with `mustSay`) so a join quest cannot be passed without a JOIN.
+- Pieces: JOIN, LEFT JOIN, ON, and nickname chips (v j w a b) plus "." live in the Tables and Columns tabs; the tray follows the gap onto them.
+- Errors: ambiguous column, unknown nickname, JOIN with no ON (a quiet() warning showing the row explosion).
+- The hidden judging island gained jobs and workplaces. sw cache sqli-22.
+- Still to come: era 8 GROUP BY/HAVING, era 9 subqueries/CASE/UNION, era 10 free play and the repair-the-island capstone; small follow-ups ALTER/DROP/DEFAULT, SUBSTR/REPLACE/dates/||.
