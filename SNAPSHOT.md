@@ -6,7 +6,7 @@ Repo: https://github.com/novamancer/sql-island-village (main branch, deployed by
 ## What's playable
 A single-file web game (index.html, SQLite in the browser via sql.js, inlined). Installable as an app (manifest.webmanifest, icon-192/512.png, sw.js offline cache, prefix `sqli-`).
 
-135 quests across 23 village days (eras 0 to 10 built):
+136 quests across 23 village days (eras 0 to 10 built):
 - Placement quest (optional): passing skips the worked examples and sets help to Hints only.
 - Era 0–1, days 1–2: SELECT, columns, WHERE (feed the hungry, blankets), AND, OR, <>.
 - Era 2, The Lighthouse, days 3–5: ORDER BY, DESC, LIMIT (lamp keeper, restock), DISTINCT (a ship's `cargo` table).
@@ -168,3 +168,12 @@ From the six-tester playtest (report in /mnt/project-files/sql-island/playtest-e
 - Engine: ALTER and DROP go through change() as previewed, judged, Keep/Undo schema changes (judgeSchema compares columns, types, DEFAULTs and rows on copies). judgeCreate now compares DEFAULT. tableOf, the verb lists and the preview text understand ALTER and DROP. The INSERT preview says "get their DEFAULT, or NULL".
 - Pieces: DEFAULT, ALTER TABLE, ADD COLUMN, DROP TABLE from day 12; DATE, STRFTIME, JULIANDAY from day 15.
 - Existing saves keep working: the new quests arrive as "Habit has news".
+
+## Round: era 10 playtest fixes (Dec 19, sw sqli-28)
+From the six-tester report in /mnt/project-files/sql-island/playtest-era10-2026-12-19/.
+- The "Add WHERE" guard only fires when the model answer has a WHERE (repair quests name the real mistake). Change messages name rows by their old values, with "(row N)" when names repeat, and cut long lists to "and N more".
+- Chips: view and new table names, view columns (Tables and Columns tabs). Answers with more than three columns are no longer matched on column names.
+- Clues for every era 10 and follow-up quest now describe the idea instead of giving the whole query. The CREATE VIEW, ALTER and DROP nudges name the right thing.
+- Accepted now: COUNT(*) AS n, ADD without COLUMN, NOT NULL DEFAULT, CREATE VIEW IF NOT EXISTS, a view column list, VARCHAR/BOOLEAN, COUNT(CASE ...).
+- Function mistakes name the functions or the order of the pieces instead of "Check your WHERE"; date mistakes explain 'YYYY-MM-DD' and the format-first rule.
+- Returning players are told older lessons come first. Day 22 no longer says there are no worked examples. A Finish-one (tidy three names) comes before the repair. The totals check needs ORDER BY, the date quest a modifier, the LIKE quest LIKE.
