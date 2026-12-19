@@ -121,9 +121,18 @@ body.notes-open #toast{bottom:calc(62vh + 12px)}
 .v.out{opacity:.28;filter:grayscale(1);transition:opacity .35s,filter .35s}
 #skipPlace{margin-top:8px}
 #run:disabled{opacity:.6}
+#title{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:24px 0}
+#tart{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px #17323a33}#tart>svg{position:absolute;inset:0;width:100%;height:100%}
+#tart .tf{position:absolute;width:15%;aspect-ratio:50/46;transform:translate(-50%,-80%);animation:bob 2.6s ease-in-out infinite}#tart .tf svg{width:100%;height:100%;overflow:visible}
+#tart .tf:nth-child(3){animation-delay:-.8s}#tart .tf:nth-child(4){animation-delay:-1.6s}
+#tname{font-size:30px;line-height:1.15;margin:14px 0 0;letter-spacing:-.01em}.tsub{margin:0 0 8px;color:var(--soft)}
+.tbtns{display:flex;flex-direction:column;gap:8px}.tbtns .main{min-height:56px;font-size:19px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style></head><body><div class="wrap"><main>
 <p id="loading">Opening the island…</p>
+<section id="title" hidden><div id="tart"></div><h1 id="tname"></h1><p class="tsub">A cozy island where every question you ask is real SQL.</p>
+<div class="tbtns"><button class="main" id="tgo">Begin</button><button class="plain" id="tnew" hidden>Start a new island</button></div>
+<div id="tsure" hidden><p>Start a new island from day 1? Your notes are kept.</p><div class="two"><button class="plain" id="tyes">Yes, start fresh</button><button class="plain" id="tno">No, keep mine</button></div></div></section>
 <div id="game" hidden>
 <div id="scene"><header><h1 id="day"></h1><span class="hbtns"><button class="plain" id="notesBtn" aria-expanded="false">Notes</button><button class="plain" id="next-day">Next day</button></span></header>
 <div id="island"></div><ol id="trace" aria-live="polite"></ol><p id="look" aria-live="polite"></p></div>
@@ -611,6 +620,7 @@ else if (typeof exports === 'object'){
 </script>
 <script>'use strict';
 /* ===== WORDS: everything the player reads about the story is in this block ===== */
+const ISLAND_NAME = 'SQL Island Village'; // placeholder until Amelia names the island
 const ELDER = 'Habit';
 const FOLK = {
   Drift:    'Fisher. Takes every corner sideways, even in a rowboat.',
@@ -1126,12 +1136,30 @@ function wireNotes() {
   $('ncopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('ntext').value); toast('Copied'); } catch (e) { $('ntext').select(); toast('Selected. Use your copy command.'); } });
   document.addEventListener('click', e => { const b = e.target.closest('[data-note]'); if (b) { e.stopPropagation(); addNote(noteText(b.dataset.note)); } }, true);
 }
+
+/* ===== TITLE SCREEN ===== */
+function titleScreen() {
+  const begun = S.done.length > 0 || S.day > 1;
+  $('tname').textContent = ISLAND_NAME;
+  $('tart').innerHTML = islandSVG() + ['Habit', 'Boogaloo', 'Drift'].map((n, i) => `<i class="tf" style="left:${[27, 66, 50][i]}%;top:${[52, 50, 70][i]}%">${folkSVG(n, n === 'Boogaloo')}</i>`).join('');
+  $('tart').style.aspectRatio = `${ISLAND_W.toFixed(0)} / ${ISLAND_H.toFixed(0)}`;
+  $('tgo').textContent = begun ? `Continue, day ${S.day}` : 'Begin';
+  $('tnew').hidden = !begun; $('tsure').hidden = true;
+  $('title').hidden = false; $('game').hidden = true;
+}
+function wireTitle() {
+  const enter = () => { $('title').hidden = true; $('game').hidden = false; draw(); scrollTo(0, 0); };
+  $('tgo').addEventListener('click', enter);
+  $('tnew').addEventListener('click', () => { $('tsure').hidden = false; });
+  $('tno').addEventListener('click', () => { $('tsure').hidden = true; });
+  $('tyes').addEventListener('click', () => { const d = S.door, g = S.guide; fresh(); S.door = d; S.guide = g || 'guided'; fresh_quest(); save(); enter(); });
+}
 async function start() {
   try {
     const bin = Uint8Array.from(atob($('wasm').textContent.trim()), c => c.charCodeAt(0));
     try { if (window.FORCE_ASM) throw 0; SQL = await initSqlJs({wasmBinary: bin}); }
     catch (e) { const s = document.createElement('script'); s.textContent = $('asm').textContent; document.head.append(s); SQL = await initSqlJs(); }
-    load(); wire(); wireNotes(); draw(); $('loading').hidden = true; $('game').hidden = false;
+    load(); wire(); wireNotes(); draw(); $('loading').hidden = true; wireTitle(); titleScreen();
   } catch (e) { $('loading').textContent = "The island's database could not start in this browser. Please try opening the file in Chrome or Safari. (" + e.message + ')'; }
 }
 start();
