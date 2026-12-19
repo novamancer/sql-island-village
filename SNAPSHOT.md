@@ -54,3 +54,7 @@ index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-5
 - Full map in COVERAGE.md. Added 5 quests that the built eras were missing: OR, AND, <> on day 2; AS aliases and arithmetic on day 7 (32 quests in all).
 - Quests now play in day order, then list order, so a quest added to an earlier day slots in after that day. Players already past day 2 meet the new ones next.
 - Remaining gaps are proposed for existing eras (Amelia to choose). sw cache sqli-11.
+
+## Round: Amelia's phone notes (Dec 19)
+- The table a lesson asks about now shows in full, right under the quest card, live (#ref).
+- The step-by-step breakdown now lists steps in written order: SELECT (and DISTINCT), FROM, WHERE, ORDER BY, LIMIT (Amelia's call). sw cache sqli-12.

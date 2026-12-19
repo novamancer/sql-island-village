@@ -70,6 +70,7 @@ footer{border-top:1.5px solid var(--line);margin-top:28px;padding-top:12px}#load
 .spot.sel{box-shadow:0 0 0 3px var(--lamp)}
 #task{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:12px 0}
 #habit{flex:none;width:44px;height:44px;background:#eaf6ef;border-radius:50%;display:grid;place-items:center;overflow:hidden}#habit svg{width:40px;height:40px;margin-top:6px}
+.reft{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin:-4px 0 12px}.reft summary{font-weight:600;cursor:pointer}.reft table{margin-top:6px}.reft th,.reft td{padding:5px 6px;font-size:13.5px}
 #task #kind{margin:0 0 2px;font-size:14px;text-transform:uppercase;letter-spacing:.04em}#task #ask{margin:0}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#e4efed;border-radius:12px;padding:4px;gap:4px}
 .seg button{border:0;background:none;border-radius:9px;min-height:40px;font-weight:600;color:var(--soft)}
@@ -154,6 +155,7 @@ body.notes-open #toast{bottom:calc(62vh + 12px)}
 <div id="scene"><header><h1 id="day"></h1><span class="hbtns"><button class="plain" id="notesBtn" aria-expanded="false">Notes</button><button class="plain" id="next-day">Next day</button></span></header>
 <div id="island"></div><p id="look" aria-live="polite"></p><ol id="trace" aria-live="polite"></ol><div id="output" aria-live="polite"></div></div>
 <div id="task"><div id="habit"></div><div><p id="kind"></p><p id="ask"></p><button class="plain" id="skipPlace" hidden>Start from the beginning</button></div><button class="noteit" data-note="ask">Note it</button></div>
+<div id="ref"></div>
 <div id="moveon" class="two"><button class="main" id="go">Move on</button><button class="plain" id="stay">Stay a while</button></div>
 <div id="answer" aria-live="polite"></div>
 <div id="choose"><p>How would you like to ask? You can switch any time.</p><div class="two"><button class="plain" id="cBuild">Build it from pieces</button><button class="plain" id="cType">Type it myself</button></div></div>
@@ -1045,23 +1047,24 @@ async function showRun(sql, res) { // let her watch the query work on the island
   const say = () => { $('trace').innerHTML = steps.map((s, i) => `<li${i === steps.length - 1 ? ' class="now"' : ''}><code>${esc(s[0])}</code> ${esc(s[1])}</li>`).join(''); };
   const sign = document.querySelector(`#island [data-sign="${table}"]`);
   const n = (() => { try { return ask(db, `SELECT COUNT(*) FROM ${tr.table}`).rows[0][0]; } catch (e) { return '?'; } })();
-  steps.push([`FROM ${tr.table}`, `First, open the ${tr.table} table: all ${n} rows.`]); say();
+  // Steps are listed in the order the query is written (Amelia's call): SELECT first, then FROM, WHERE, ORDER BY, LIMIT.
+  const agg = /^(COUNT|SUM|AVG|MIN|MAX)\s*\(/i.test(tr.cols), cnt = q => { try { return ask(db, q).rows[0][0]; } catch (e) { return '?'; } };
+  if (agg) { const kept = cnt(`SELECT COUNT(*) FROM ${tr.table} ${tr.where ? 'WHERE ' + tr.where : ''}`);
+    steps.push([`SELECT ${tr.cols}`, `Fold the ${kept} matching row${kept === 1 ? '' : 's'} into one answer: ${res.rows[0] ? res.rows[0].map(v => v === null ? 'NULL' : v).join(', ') : 'nothing'}.`]); }
+  else steps.push([`SELECT ${tr.cols}`, tr.cols === '*' ? 'Show every column.' : `Show only ${tr.cols.split(',').length === 1 ? 'this column' : 'these columns'}.`]);
+  say(); await pause(800);
+  if (/^DISTINCT\b/i.test(tr.cols)) { const before = (() => { try { return ask(db, `SELECT ${tr.cols.replace(/^DISTINCT\s+/i, '')} FROM ${tr.table} ${tr.where ? 'WHERE ' + tr.where : ''}`).rows.length; } catch (e) { return '?'; } })();
+    steps.push(['DISTINCT', `Remove repeated rows: ${before} became ${res.rows.length}.`]); say(); await pause(900); }
+  steps.push([`FROM ${tr.table}`, `Look in the ${tr.table} table: all ${n} rows.`]); say();
   if (sign) sign.classList.add('lit');
   if (table === 'villagers') document.querySelectorAll('#island .v').forEach(v => v.classList.add('scan'));
   await pause(900);
   if (tr.where) {
     let keep = null; if (table === 'villagers') try { keep = ask(db, `SELECT name FROM villagers WHERE ${tr.where}`).rows.map(r => r[0]); } catch (e) {}
-    steps.push([`WHERE ${tr.where}`, keep ? `Keep only the rows where that's true: ${keep.length} kept, ${n - keep.length} left out.` : `Keep only the rows where that's true: ${res.rows.length} kept.`]); say();
+    steps.push([`WHERE ${tr.where}`, keep ? `Keep only the rows where that's true: ${keep.length} kept, ${n - keep.length} left out.` : `Keep only the rows where that's true.`]); say();
     if (keep) for (const v of document.querySelectorAll('#island .v')) { if (!keep.includes(v.dataset.look)) { v.classList.add('out'); outs.push(v.dataset.look); await pause(220); } }
     await pause(700);
   }
-  const agg = /^(COUNT|SUM|AVG|MIN|MAX)\s*\(/i.test(tr.cols);
-  if (agg) { const kept = (() => { try { return ask(db, `SELECT COUNT(*) FROM ${tr.table} ${tr.where ? 'WHERE ' + tr.where : ''}`).rows[0][0]; } catch (e) { return '?'; } })();
-    steps.push([`SELECT ${tr.cols}`, `Fold the ${kept} row${kept === 1 ? '' : 's'} into one answer: ${res.rows[0] ? res.rows[0].map(v => v === null ? 'NULL' : v).join(', ') : 'nothing'}.`]); say(); await pause(1000); }
-  else steps.push([`SELECT ${tr.cols}`, tr.cols === '*' ? 'Show every column of the rows that are left.' : `Show only ${tr.cols.split(',').length === 1 ? 'that column' : 'those columns'} for the rows that are left.`]); say();
-  await pause(800);
-  if (/^DISTINCT\b/i.test(tr.cols)) { const before = (() => { try { return ask(db, `SELECT ${tr.cols.replace(/^DISTINCT\s+/i, '')} FROM ${tr.table} ${tr.where ? 'WHERE ' + tr.where : ''}`).rows.length; } catch (e) { return '?'; } })();
-    steps.push(['DISTINCT', `Remove repeated rows: ${before} became ${res.rows.length}.`]); say(); await pause(900); }
   let order = null;
   if (tr.order) {
     const desc = /\bDESC\b/i.test(tr.order), col = tr.order.replace(/\s+(ASC|DESC)\b/ig, '');
@@ -1342,6 +1345,12 @@ function draw() {
   let out = '';
   if (rows) out += `<p class="outlabel">The answer</p><div class="rowshead"><code>${esc(ran)}</code><button class="noteit" data-note="rows">Note it</button></div><div class="scroll"><table><thead><tr>${rows.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.rows.map(r => `<tr>${r.map(c => `<td${typeof c === 'number' ? ' class="n"' : ''}>${c === null ? '<i>NULL</i>' : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small">${rows.rows.length === 200 ? 'First 200 rows' : rows.rows.length + (rows.rows.length === 1 ? ' row' : ' rows')}</p>`;
   $('answer').innerHTML = h; $('output').innerHTML = out;
+  { // the table(s) this lesson asks about, in full, as they are right now
+    const tt = task(), names = tt ? tables().filter(n => new RegExp(`\\b${n}\\b`, 'i').test(tt.ref)) : [];
+    $('ref').innerHTML = names.map(n => { const r = ask(db, `SELECT * FROM ${n}`);
+      return `<details class="reft" open><summary>The <code>${esc(n)}</code> table <span class="small">(${r.rows.length} rows, right now)</span></summary><div class="scroll"><table><thead><tr>${r.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(row => `<tr>${row.map(c => `<td${typeof c === 'number' ? ' class="n"' : ''}>${c === null ? '<i>NULL</i>' : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`; }).join('');
+    $('ref').hidden = !names.length;
+  }
   $('tables').innerHTML = tables().map(n => `<p><b>${n}</b><br>${columns(n).join(', ')}</p>`).join('');
 }
 function addPiece(s) { const t = tok(S.text); if (sel !== null) { t[sel] = s; cur = sel + 1; } else { t.splice(cur, 0, s); cur++; } sel = null; S.text = join(t); const g = t.indexOf('___'); if (g >= 0) sel = g; if (gapTab()) followGap(); else if (guide() === 'guided') ptab = suggestTab(tok(S.text)); save(); drawDoor(); }
