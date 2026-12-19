@@ -1341,7 +1341,45 @@ const TASKS = [
  {day:23, concept:'repair', blank:true, must:/\btidy_ledger\b/i, mustSay:"Ask the view, tidy_ledger, in the FROM part, as if it were a table.", ref:'SELECT * FROM tidy_ledger WHERE total > 5',
   goal:"Ask your new view a question, exactly as if it were a table: show everything in tidy_ledger whose total is over 5.",
   ok:"The big entries. The view did the grouping and adding for you, and WHERE filtered its answer. That is the whole ladder: from SELECT to a repair job.",
-  hint:"SELECT * FROM tidy_ledger WHERE total > 5."}
+  hint:"SELECT * FROM tidy_ledger WHERE total > 5."},
+ {day:12, concept:'alter', change:true, must:/\bADD\s+COLUMN\b/i, mustSay:"I need ADD COLUMN here: ALTER TABLE, the table, ADD COLUMN, then the new column's name and type.", ref:"ALTER TABLE jobs ADD COLUMN shift TEXT DEFAULT 'day'",
+  teach:"Sometimes a table needs a new column after it already has rows. ALTER TABLE changes the shape of an existing table: ALTER TABLE jobs ADD COLUMN shift TEXT DEFAULT 'day'. DEFAULT is the value each row gets when you don't give one, so every job that already exists starts on the day shift. Tap Run, and you can still undo it.",
+  goal:"The noticeboard needs to say which shift each job works. Add a text column called shift to jobs, with the DEFAULT 'day'.",
+  ok:"Every job now has a shift, and all of them start as 'day'. ALTER TABLE changed the table's shape and left its rows alone.",
+  hint:"ALTER TABLE jobs ADD COLUMN shift TEXT DEFAULT 'day'."},
+ {day:12, concept:'alter', ref:'SELECT title, shift FROM jobs',
+  teach:"A new column is just another column now. Ask for each job's title and its shift. Tap Run.",
+  goal:"Show each job's title and shift.",
+  ok:"The default did its work: every row has 'day' without anyone typing it six times.",
+  hint:"SELECT title, shift FROM jobs."},
+ {day:12, concept:'default', change:true, must:/\bDEFAULT\b/i, mustSay:"I need DEFAULT here, on the done column.", ref:'CREATE TABLE chores (id INTEGER PRIMARY KEY, label TEXT NOT NULL, done INTEGER DEFAULT 0)',
+  teach:"Habit keeps a list of chores. A new table can have DEFAULT from the start: done INTEGER DEFAULT 0 means a chore starts not done unless you say otherwise. Tap Run.",
+  goal:"Make a table called chores with an id (the PRIMARY KEY), a label (text, NOT NULL) and done (a whole number whose DEFAULT is 0).",
+  ok:"A chores table where every new chore starts undone. DEFAULT saves typing and avoids blanks.",
+  hint:"CREATE TABLE chores (id INTEGER PRIMARY KEY, label TEXT NOT NULL, done INTEGER DEFAULT 0)."},
+ {day:12, concept:'default', change:true, ref:"INSERT INTO chores (label) VALUES ('mend the nets')",
+  teach:"Add a chore, naming only the label. The done column isn't mentioned, so its DEFAULT fills it in. Tap Run.",
+  goal:"Add a chore called 'mend the nets'. Give only the label, and let the DEFAULT do the rest.",
+  ok:"The chore arrived with done = 0 without you saying so. That is what DEFAULT is for.",
+  hint:"INSERT INTO chores (label) VALUES ('mend the nets')."},
+ {day:12, concept:'drop', change:true, must:/^\s*DROP\s+TABLE\b/i, mustSay:"I need DROP TABLE and the table's name.", ref:'DROP TABLE chores',
+  goal:"The chores list was only practice. Remove the whole chores table with DROP TABLE. This is the big one: unlike DELETE, it removes the table itself, and once kept there is no way back, so look at the preview carefully.",
+  ok:"The chores table is gone, rows and all. DELETE empties a table; DROP TABLE removes it. Habit double-checks the name before he ever types this.",
+  hint:"DROP TABLE chores."},
+ {day:15, concept:'date', alias:'date', must:/\bDATE\s*\(/i, mustSay:"I need the date function here, to move a day by a number of days.", ref:"SELECT date('2026-12-19', '+7 days') AS date",
+  teach:"SQL has tools for days too. date(a day, a change) moves a day: date('2026-12-19', '+7 days') is a week later. Days are written year-month-day in quotes, so they sort correctly. A SELECT needs no table when the answer comes from the tools alone. Tap Run.",
+  goal:"The winter feast is a week after the 19th of December 2026. Show that day, calling the column date. Use the date function.",
+  ok:"The 26th. Writing days as year-month-day is what lets them sort and compare correctly.",
+  hint:"SELECT date('2026-12-19', '+7 days') AS date."},
+ {day:15, concept:'strftime', alias:'month', must:/\bSTRFTIME\s*\(/i, mustSay:"I need strftime here, to pick the month out of the day.", ref:"SELECT strftime('%m', '2026-12-25') AS month",
+  teach:"strftime(format, day) picks a piece out of a day: %Y the year, %m the month, %d the day. strftime('%m', '2026-12-25') is '12'. Tap Run.",
+  goal:"Show the month of '2026-12-25', calling the column month. Use strftime with the format '%m'.",
+  ok:"'12'. With strftime you can group or filter a table by month or year, which is how real reports are made.",
+  hint:"SELECT strftime('%m', '2026-12-25') AS month."},
+ {day:15, concept:'juliandiff', alias:'days_left', must:/\bJULIANDAY\s*\(/i, mustSay:"I need julianday here, to turn each day into a number you can subtract.", ref:"SELECT julianday('2026-12-25') - julianday('2026-12-19') AS days_left",
+  goal:"How many days from the 19th of December to the 25th? Subtract the two days after turning each into a number with julianday, and call the column days_left.",
+  ok:"Six days. julianday turns a day into a number of days, so subtraction counts the gap.",
+  hint:"SELECT julianday('2026-12-25') - julianday('2026-12-19') AS days_left."}
 ];
 const KINDS = ['Watch one', 'Finish one', 'Fill the shape', 'Write one'];
 const FADE_NOTE = ['', ' I wrote most of it. Fill the gap at the end.', ' I laid out the shape. Fill each gap.', ''];
@@ -1411,7 +1449,7 @@ const stripComments = s => { let o = '', q = ''; for (let i = 0; i < s.length; i
   if (c === '/' && d === '*') { const e = s.indexOf('*/', i + 2); i = e < 0 ? s.length : e + 1; o += ' '; continue; }
   o += c; } return o; };
 const tok = s => s.match(/'(?:[^']|'')*'?|"[^"]*"?|\d+(?:\.\d+)?|[\p{L}_][\p{L}\p{N}_]*|<>|>=|<=|!=|==|\|\||\S/gu) || [];
-const join = t => t.join(' ').replace(/ ([,);.])/g, '$1').replace(/([(.]) /g, '$1').replace(/\b(COUNT|SUM|AVG|MIN|MAX|UPPER|LOWER|LENGTH|COALESCE|TABLE_INFO|TRIM|SUBSTR|REPLACE|ABS) \(/gi, '$1(');
+const join = t => t.join(' ').replace(/ ([,);.])/g, '$1').replace(/([(.]) /g, '$1').replace(/\b(COUNT|SUM|AVG|MIN|MAX|UPPER|LOWER|LENGTH|COALESCE|TABLE_INFO|TRIM|SUBSTR|REPLACE|ABS|DATE|STRFTIME|JULIANDAY) \(/gi, '$1(');
 // Runs on a throwaway copy, so nothing the player types can alter the island by accident.
 function ask(source, sql) {
   const copy = new SQL.Database(source.export());
@@ -1505,7 +1543,7 @@ function judge(t, sql, res) { // '' means right; otherwise what the elder says
 function dist(a, b) { const d = [...Array(a.length + 1)].map((_, i) => [i, ...Array(b.length).fill(0)]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
   for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) { d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1); } return d[a.length][b.length]; }
 const near = (w, opts) => { const s = opts.map(o => [dist(w.toLowerCase(), o.toLowerCase()), o]).sort((a, b) => a[0] - b[0])[0]; return s && s[0] > 0 && s[0] <= (w.length < 5 ? 1 : 2) ? s[1] : null; };
-const KW = ['SELECT','FROM','WHERE','UPDATE','SET','COALESCE','UPPER','LOWER','LENGTH','PRAGMA','TABLE_INFO','SQLITE_MASTER','INSERT','INTO','VALUES','DELETE','CREATE','TABLE','PRIMARY','KEY','TEXT','INTEGER','UNIQUE','DEFAULT','AND','OR','NOT','NULL','IS','IN','LIKE','BETWEEN','AS','ORDER','BY','LIMIT','DISTINCT','COUNT','SUM','AVG','MIN','MAX','GROUP','HAVING','JOIN','ON','ASC','DESC','LEFT','CASE','WHEN','THEN','ELSE','END','UNION','INNER','OUTER','CROSS','USING','EXISTS','ALL','VIEW','TRIM','SUBSTR','REPLACE','ABS'];
+const KW = ['SELECT','FROM','WHERE','UPDATE','SET','COALESCE','UPPER','LOWER','LENGTH','PRAGMA','TABLE_INFO','SQLITE_MASTER','INSERT','INTO','VALUES','DELETE','CREATE','TABLE','PRIMARY','KEY','TEXT','INTEGER','UNIQUE','DEFAULT','AND','OR','NOT','NULL','IS','IN','LIKE','BETWEEN','AS','ORDER','BY','LIMIT','DISTINCT','COUNT','SUM','AVG','MIN','MAX','GROUP','HAVING','JOIN','ON','ASC','DESC','LEFT','CASE','WHEN','THEN','ELSE','END','UNION','INNER','OUTER','CROSS','USING','EXISTS','ALL','VIEW','TRIM','SUBSTR','REPLACE','ABS','ALTER','ADD','COLUMN','DROP','DEFAULT','DATE','STRFTIME','JULIANDAY'];
 const isWord = t => /^[\p{L}_]/u.test(t), bare = t => t.replace(/^['"]|['"]$/g, '');
 const CLAUSE_RANK = {SELECT:0, FROM:1, WHERE:2, GROUP:3, HAVING:4, ORDER:5, LIMIT:6};
 function clauseNote(U) { // names the clause that is out of place, instead of a vague "syntax" complaint
@@ -1567,7 +1605,7 @@ function explainError(m, sql) {
   }
   if (/incomplete input/.test(m)) return `The query stops too early. Something should come after "${t[t.length - 1] || ''}".`;
   if (U[0] === 'UPDATE') { if (!U.includes('SET')) return 'After UPDATE and the table name comes SET, then what to change, like SET hunger = 0.'; if (U.includes('FROM')) return 'UPDATE names its table straight after the word UPDATE, so it needs no FROM.'; }
-  if (!['SELECT', 'UPDATE', 'INSERT', 'DELETE', 'CREATE'].includes(U[0])) return 'Our questions start with SELECT.';
+  if (!['SELECT', 'UPDATE', 'INSERT', 'DELETE', 'CREATE', 'ALTER', 'DROP'].includes(U[0])) return 'Our questions start with SELECT.';
   if (/^(FROM|WHERE)$/.test(U[1])) return 'Say which columns you want between SELECT and FROM. Use * for all of them.';
   for (let i = 1; i < t.length; i++) if (t[i] === ',' && /^(FROM|,)$/.test(U[i + 1] || '')) return `There is an extra comma before ${t[i + 1]}.`;
   const co = clauseNote(U); if (co) return co;
@@ -1717,12 +1755,28 @@ function judgeView(t, sql, name) {
   const key = r => JSON.stringify(r); if (String(a.rows.map(key).sort()) !== String(b.rows.map(key).sort())) return 'That view would show different rows than I asked for. Check the GROUP BY and what you add up. Nothing has been made yet.';
   return '';
 }
+function judgeSchema(t, sql, name) {
+  const rt = tableOf(t.ref); if (rt.toLowerCase() !== name.toLowerCase()) return `This one is about the ${rt} table, not ${name}. Nothing has changed.`;
+  const run = q => { const c = new SQL.Database(db.export()); try { c.run(q); const has = hasTableIn(c, rt); return {has, info: has ? tableInfo(c, rt) : [], data: has ? ask(c, `SELECT * FROM ${rt}`).rows : []}; } finally { c.close(); } };
+  const a = run(sql), b = run(t.ref);
+  if (b.has !== a.has) return b.has ? `That would remove the ${rt} table, and I asked to keep it. Nothing has changed.` : `That leaves the ${rt} table in place, and I asked to drop it. Nothing has changed.`;
+  if (!b.has) return '';
+  const n = x => x.map(c => c.name.toLowerCase()).join();
+  if (n(a.info) !== n(b.info)) return `I'd expect the columns ${list(b.info.map(c => c.name))}. This would give ${list(a.info.map(c => c.name))}. Nothing has changed yet.`;
+  for (let i = 0; i < b.info.length; i++) { const x = a.info[i], y = b.info[i];
+    if (String(x.type).toUpperCase() !== String(y.type).toUpperCase()) return `${y.name} should be ${y.type}. Nothing has changed yet.`;
+    if (String(x.dflt) !== String(y.dflt)) return y.dflt !== null ? `${y.name} should have DEFAULT ${y.dflt}. Nothing has changed yet.` : `${x.name} doesn't need a DEFAULT here. Nothing has changed yet.`; }
+  if (JSON.stringify(a.data) !== JSON.stringify(b.data)) return 'That would change the rows too, and this one only changes the shape of the table. Nothing has changed yet.';
+  return '';
+}
 function tableOf(sql) {
   const t = tok(sql), U = t.map(x => x.toUpperCase()), v = U[0];
   if (v === 'UPDATE') return t[1];
   if ((v === 'INSERT' && U[1] === 'INTO') || (v === 'DELETE' && U[1] === 'FROM')) return t[2];
   if (v === 'CREATE' && U[1] === 'TABLE') return t[U[2] === 'IF' ? 5 : 2];
   if (v === 'CREATE' && U[1] === 'VIEW') return t[U[2] === 'IF' ? 5 : 2];
+  if (v === 'ALTER' && U[1] === 'TABLE') return t[2];
+  if (v === 'DROP' && U[1] === 'TABLE') return t[U[2] === 'IF' ? 4 : 2];
   return null;
 }
 function tableNow(src, table, sql) { // the whole table, sorted by id, after an optional change, on a throwaway copy
@@ -1772,6 +1826,7 @@ function judgeCreate(t, name, mine) {
     if (aff(a.type) !== aff(b.type)) return `${b.name} should be ${b.type}${b.type === 'INTEGER' ? ' (whole numbers)' : b.type === 'TEXT' ? ' (words)' : ''}. Nothing has been made yet.`;
     if (a.pk !== b.pk) return b.pk ? `${b.name} should be the PRIMARY KEY, each row's own number. Nothing has been made yet.` : `${a.name} shouldn't be the PRIMARY KEY here. Nothing has been made yet.`;
     if (a.notnull !== b.notnull) return b.notnull ? `${b.name} should be NOT NULL, so it can never be left blank. Nothing has been made yet.` : `${a.name} doesn't need NOT NULL here. Nothing has been made yet.`;
+    if (String(a.dflt) !== String(b.dflt)) return b.dflt !== null ? `${b.name} should have DEFAULT ${b.dflt}, the value a new row gets when you don't give one. Nothing has been made yet.` : `${a.name} doesn't need a DEFAULT here. Nothing has been made yet.`;
     if (a.unique !== b.unique) return b.unique ? `${b.name} should also be UNIQUE, so no two rows can have the same one. Nothing has been made yet.` : `${a.name} doesn't need UNIQUE here. Nothing has been made yet.`; }
   return '';
 }
@@ -1781,6 +1836,23 @@ async function change(sql, t) {
   const steps = [], say = () => { $('trace').innerHTML = steps.map((s, i) => `<li${i === steps.length - 1 ? ' class="now"' : ''}><code>${esc(s[0])}</code> ${esc(s[1])}</li>`).join(''); };
   if (quest && quest.must && !quest.must.test(sql)) { tries++; msg = {say: quest.mustSay || 'This one asks for a particular tool. Read the request again.', aside: habitSays('wrong')}; return done(); }
   if (verb === 'UPDATE') { const u = tok(sql).map(x => x.toUpperCase()), si0 = u.indexOf('SET'), wi0 = u.indexOf('WHERE'); if (si0 > 0 && u.slice(si0 + 1, wi0 > 0 ? wi0 : u.length).includes('AND')) { tries++; msg = {say: 'To change more than one column, separate the changes with a comma, not AND: SET hunger = 0, energy = 100. AND belongs in WHERE. Nothing has changed.', aside: habitSays('wrong')}; return done(); } }
+  if (verb === 'ALTER' || verb === 'DROP') {
+    const had = hasTableIn(db, tbl || ''); const c = new SQL.Database(db.export()); let mine = [];
+    try { c.run(sql); if (verb === 'ALTER') mine = tableInfo(c, tbl); } catch (e) { c.close(); tries++; msg = {say: explainError(e.message, sql) + ' Nothing has changed yet.', aside: habitSays('error', S.day + tries)}; return done(); } c.close();
+    if (!had) { tries++; msg = {say: `There is no table called "${tbl}". We have ${list(tables())}. Nothing has changed.`, aside: habitSays('error', S.day + tries)}; return done(); }
+    if (quest) { const wrong = judgeSchema(quest, sql, tbl); if (wrong) { tries++; msg = {say: wrong, aside: habitSays('wrong')}; return done(); } }
+    const n0 = ask(db, `SELECT COUNT(*) FROM ${tbl}`).rows[0][0];
+    msg = null; draw(); scrollTo({top:0, behavior:'smooth'});
+    if (verb === 'ALTER') { steps.push([`ALTER TABLE ${tbl}`, `Change the shape of the ${tbl} table. Its ${n0} rows stay.`]); say(); await pause(800);
+      steps.push(['ADD COLUMN', `A new column appears on every row. Each existing row gets the DEFAULT, or NULL when there isn't one.`]); say(); await pause(800); }
+    else { steps.push([`DROP TABLE ${tbl}`, `Remove the ${tbl} table and all ${n0} of its rows. This is not a DELETE: even the table itself goes.`]); say(); await pause(800); }
+    trace = steps;
+    const pdb = new SQL.Database(db.export()); pdb.run('BEGIN'); pdb.run(sql);
+    pending = {sql, table: tbl, pdb, ids: [], t: quest, verb, before: []};
+    if (verb === 'ALTER') { rows = {...viewNow(db, tbl, sql), label: `Preview: the ${tbl} table with its new column`}; msg = {say: `This would add a column to ${tbl}: every row gets the DEFAULT you gave (or NULL if you gave none). Keep it, or undo it?`, preview: true}; }
+    else { rows = {cols: ['table', 'rows that would be lost'], rows: [[tbl, n0]], label: `Preview: ${tbl} would be gone`}; msg = {say: `This would remove the ${tbl} table and all ${n0} of its rows. Once you keep it there is no way back, so real databases make people stop and think here. Keep it, or undo it?`, preview: true}; }
+    return done();
+  }
   if (verb === 'CREATE') {
     const c = new SQL.Database(db.export()); let mine; try { c.run(sql); mine = tableInfo(c, tbl); } catch (e) { c.close(); tries++; msg = {say: explainError(e.message, sql) + ' Nothing has been made yet.', aside: habitSays('error', S.day + tries)}; return done(); } c.close();
     const isView = /^CREATE\s+VIEW/i.test(sql);
@@ -1818,7 +1890,7 @@ async function change(sql, t) {
     await pause(700);
   }
   if (verb === 'UPDATE') steps.push([`SET ${join(tk.slice(si + 1, wi > 0 ? wi : tk.length))}`, `Change ${k === 1 ? 'that row' : `those ${k} rows`}, but only as a preview for now.`]);
-  else if (verb === 'INSERT') { const v = join(tk.slice(vi + 1)); steps.push([`VALUES ${v.length > 46 ? v.slice(0, 44) + '…' : v}`, `Make ${k} new row${k === 1 ? '' : 's'}. Columns you leave out become NULL, and the id is made for you. This is only a preview for now.`]); }
+  else if (verb === 'INSERT') { const v = join(tk.slice(vi + 1)); steps.push([`VALUES ${v.length > 46 ? v.slice(0, 44) + '…' : v}`, `Make ${k} new row${k === 1 ? '' : 's'}. Columns you leave out get their DEFAULT, or NULL when they have none, and the id is made for you. This is only a preview for now.`]); }
   else steps.push([`DELETE`, `Remove ${k === 1 ? 'that row' : `those ${k} rows`}, but only as a preview for now.`]);
   say(); await pause(800);
   if (sign) sign.classList.remove('lit');
@@ -1838,7 +1910,9 @@ function keepChange() {
   db.exec(`BEGIN; ${sql}; COMMIT;`);
   if (t && t.undo && verb === 'DELETE') restoreRows(table, before); // a wipe the helpers had a copy of
   outs = []; picked = [];
-  if (verb === 'CREATE' && /^CREATE\s+VIEW/i.test(sql)) rows = {...viewNow(db, table), label: `The ${table} view now exists`};
+  if (verb === 'ALTER') rows = {...viewNow(db, table), label: `The ${table} table now has its new column`};
+  else if (verb === 'DROP') rows = null;
+  else if (verb === 'CREATE' && /^CREATE\s+VIEW/i.test(sql)) rows = {...viewNow(db, table), label: `The ${table} view now exists`};
   else if (verb === 'CREATE') rows = {cols: ['column', 'type', 'rules'], rows: tableInfo(db, table).map(x => [x.name, x.type, rulesOf(x)]), label: `The ${table} table now exists`};
   else { const now = tableNow(db, table); rows = {...now, label: `The ${table} table, kept`}; if (table.toLowerCase() === 'villagers' && verb !== 'DELETE') picked = ids.map(id => labelIn(now.cols, now.rows, id)).filter(x => !/^row \d+$/.test(x)); }
   if (t) return solve(t, null, {say: t.undo ? t.keptOk : t.ok, kept: true});
@@ -1863,7 +1937,7 @@ async function runInner() {
     tries++; msg = {say: explainError(e.message, sql), aside: habitSays('error', S.day + tries)}; return done(); }
   const v0 = verbOf(sql);
   if (t && t.refuse && !S.passed) { tries++; msg = {say: "That one would have worked, but I asked for the one the table's rules refuse. Run exactly what the request says."}; return done(); }
-  if ((v0 === 'UPDATE' && S.day >= 8) || ((v0 === 'INSERT' || v0 === 'DELETE') && S.day >= 10) || (v0 === 'CREATE' && S.day >= 12)) return change(sql, t);
+  if ((v0 === 'UPDATE' && S.day >= 8) || ((v0 === 'INSERT' || v0 === 'DELETE') && S.day >= 10) || ((v0 === 'CREATE' || v0 === 'ALTER' || v0 === 'DROP') && S.day >= 12)) return change(sql, t);
   if (t && t.change && !S.passed) { tries++; const kw = verbOf(t.ref); msg = {say: `That only looks at the island. This quest changes it, so start with ${kw === 'CREATE' ? (/^CREATE\s+VIEW/i.test(t.ref) ? 'CREATE VIEW' : 'CREATE TABLE') : kw}.`}; return done(); }
   if (!/^(SELECT|WITH|VALUES|PRAGMA|EXPLAIN)$/i.test(tok(sql)[0] || '')) { msg = {say:'Ooh, that kind of query changes the island. Patience, we get to those on a later day. I kept everything just as it was.'}; return done(); }
   msg = null; draw(); await showRun(sql, res);
@@ -1942,6 +2016,7 @@ const NUDGE = {subq:'A nudge: one number has to be worked out first. Put that qu
   group:'A nudge: GROUP BY makes one pile for each different value of its column, and the aggregate after SELECT counts each pile.',
   having:'A nudge: HAVING filters the finished piles by their aggregate, after GROUP BY.',
   countd:'A nudge: put DISTINCT inside the brackets of COUNT.',
+  alter:'A nudge: ALTER TABLE names the table, and ADD COLUMN gives the new column a name and a type. DEFAULT sets what existing rows get.', default:'A nudge: DEFAULT after a column and its type is the value a row gets when you leave that column out.', drop:'A nudge: DROP TABLE and the name removes the whole table, rows and all.', date:'A nudge: date(a day, a change) moves a day; a change looks like \'+7 days\'.', strftime:'A nudge: strftime(format, day) picks a piece of a day out; %Y is the year, %m the month, %d the day.', juliandiff:'A nudge: julianday(day) turns a day into a number of days, so subtracting two of them counts the days between.',
   trim:'A nudge: TRIM(x) cuts the spaces off both ends of the text in x.', substr:'A nudge: SUBSTR(text, start, length) cuts a piece out; the first letter is at position 1.', replace:'A nudge: REPLACE(text, old, new) swaps every old piece for the new one.', concat:'A nudge: || sticks pieces of text together, and the words between pieces need quotes.', abs:'A nudge: ABS(x) is x without its minus sign.',
   join:'A nudge: JOIN brings in another table, and ON says which columns have to match.', leftjoin:'A nudge: LEFT JOIN keeps every row of the first table, and fills the gaps with NULL.',
   join3:'A nudge: each JOIN brings in one more table, with its own ON.', selfjoin:'A nudge: use the same table twice, with two different nicknames.'};
@@ -1952,7 +2027,7 @@ TASKS.forEach(t => { if (CLUES[t.ref]) t.clue = CLUES[t.ref]; });
 function hint() {
   const t = task(); if (!t) return; $('sql').blur();
   const plan = hintPlan(t), step = plan[Math.min(hints, plan.length - 1)]; hints++;
-  const v = verbOf(t.ref), dml = ['UPDATE', 'INSERT', 'DELETE', 'CREATE'].includes(v), table = dml ? tableOf(t.ref) : (tok(t.ref)[tok(t.ref).findIndex(x => x.toUpperCase() === 'FROM') + 1]) || 'villagers';
+  const v = verbOf(t.ref), dml = ['UPDATE', 'INSERT', 'DELETE', 'CREATE', 'ALTER', 'DROP'].includes(v), table = dml ? tableOf(t.ref) : (tok(t.ref)[tok(t.ref).findIndex(x => x.toUpperCase() === 'FROM') + 1]) || 'villagers';
   if (step === 0 && gapNudge()) msg = {say: gapNudge()}; else if (step === 0 && NUDGE[t.concept] && !dml) msg = {say: NUDGE[t.concept]}; else if (step === 0) msg = {say: v === 'UPDATE' ? `A nudge: this one changes the ${table} table. UPDATE names it, SET says what changes${/WHERE/i.test(t.ref) ? ', and WHERE picks the rows' : ''}.` : v === 'INSERT' ? `A nudge: this one adds rows to the ${table} table. INSERT INTO names the table and the columns, and VALUES gives one value for each.` : v === 'DELETE' ? `A nudge: this one removes rows from the ${table} table. DELETE FROM names it, and WHERE picks the rows.` : v === 'CREATE' ? `A nudge: this one makes a new table called ${table}. Each column needs a name and a type.` : `A nudge: look in the ${table} table${/WHERE/i.test(t.ref) ? ', and think about which rows you want to keep' : ''}.`};
   if (step === 1) msg = {say: t.clue || t.hint};
   if (step === 2) { setText(shape(t.ref, 2)); msg = {say: 'Here is the shape, with a gap for each piece.'}; }
@@ -2135,7 +2210,7 @@ function drawDoor() {
   if (lock) return;
   const tabs = [['clauses','Clauses'],['tables','Tables'],['columns','Columns'],['values','Values']];
   let body = '';
-  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR', ...(S.day >= 3 ? ['ORDER BY','ASC','DESC','LIMIT'] : []), ...(S.day >= 5 ? ['DISTINCT'] : []), ...(S.day >= 8 ? ['UPDATE','SET'] : []), ...(S.day >= 10 ? ['INSERT INTO','VALUES','DELETE FROM'] : []), ...(S.day >= 12 ? ['CREATE TABLE','INTEGER','TEXT','PRIMARY KEY','NOT NULL','UNIQUE'] : []), ...(S.day >= 13 ? ['IN','NOT','BETWEEN','LIKE'] : []), ...(S.day >= 14 ? ['UPPER','LOWER','LENGTH'] : []), ...(S.day >= 15 ? ['IS NULL','IS NOT NULL','COALESCE'] : []), ...(S.day >= 16 ? ['JOIN','LEFT JOIN','ON'] : []), ...(S.day >= 18 ? ['GROUP BY','HAVING'] : []), ...(S.day >= 20 ? ['EXISTS'] : []), ...(S.day >= 21 ? ['CASE','WHEN','THEN','ELSE','END','UNION','UNION ALL'] : []), ...(S.day >= 22 ? ['TRIM','SUBSTR','REPLACE','ABS','||'] : []), ...(S.day >= 23 ? ['CREATE VIEW'] : [])].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>${S.day >= 6 ? `<h3>Count and add up</h3><div>${['COUNT','SUM','AVG','MIN','MAX','(',')'].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>` : ''}<h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>${S.day >= 7 ? `<h3>Work out and name</h3><div>${['AS','-','+','crates','fullness'].map(s => chip(s, /^[A-Z]+$/.test(s) ? 'kw' : '')).join('')}</div>` : ''}${aliasGroup()}`;
+  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR', ...(S.day >= 3 ? ['ORDER BY','ASC','DESC','LIMIT'] : []), ...(S.day >= 5 ? ['DISTINCT'] : []), ...(S.day >= 8 ? ['UPDATE','SET'] : []), ...(S.day >= 10 ? ['INSERT INTO','VALUES','DELETE FROM'] : []), ...(S.day >= 12 ? ['CREATE TABLE','INTEGER','TEXT','PRIMARY KEY','NOT NULL','UNIQUE','DEFAULT','ALTER TABLE','ADD COLUMN','DROP TABLE'] : []), ...(S.day >= 13 ? ['IN','NOT','BETWEEN','LIKE'] : []), ...(S.day >= 14 ? ['UPPER','LOWER','LENGTH'] : []), ...(S.day >= 15 ? ['IS NULL','IS NOT NULL','COALESCE','DATE','STRFTIME','JULIANDAY'] : []), ...(S.day >= 16 ? ['JOIN','LEFT JOIN','ON'] : []), ...(S.day >= 18 ? ['GROUP BY','HAVING'] : []), ...(S.day >= 20 ? ['EXISTS'] : []), ...(S.day >= 21 ? ['CASE','WHEN','THEN','ELSE','END','UNION','UNION ALL'] : []), ...(S.day >= 22 ? ['TRIM','SUBSTR','REPLACE','ABS','||'] : []), ...(S.day >= 23 ? ['CREATE VIEW'] : [])].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>${S.day >= 6 ? `<h3>Count and add up</h3><div>${['COUNT','SUM','AVG','MIN','MAX','(',')'].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>` : ''}<h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>${S.day >= 7 ? `<h3>Work out and name</h3><div>${['AS','-','+','crates','fullness'].map(s => chip(s, /^[A-Z]+$/.test(s) ? 'kw' : '')).join('')}</div>` : ''}${aliasGroup()}`;
   const NICKS = S.day >= 16 ? `<h3>Nicknames</h3><div>${NICK.map(s => chip(s)).join('')}</div>` : '';
   if (ptab === 'tables') body = `<div>${tables().map(s => chip(s, 'tbl')).join('')}</div>${NICKS}`;
   if (ptab === 'columns') body = (S.day >= 16 ? `<h3>Nickname, then a dot</h3><div>${['.', ...NICK].map(s => chip(s)).join('')}</div>` : '') + tables().map(n => `<h3>in <code>${n}</code></h3><div>${columns(n).map(s => chip(s)).join('')}</div>`).join('');
@@ -2254,7 +2329,7 @@ function wireTitle() {
   const enter = () => { $('title').hidden = true; $('game').hidden = false; if (!msg && (S.done.length > 1 || S.day > 1)) {
     const left = TASKS.filter((x, i) => x.day <= S.day && !S.done.includes(i)).length, ago = S.last ? Date.now() - S.last : 0, hrs = Math.round(ago / 36e5), days = Math.round(ago / 864e5);
     const away = days >= 2 ? `It has been ${days} days.` : hrs >= 3 ? `It has been about ${hrs} hours.` : '';
-    const NAMES = {select:'choosing columns', where:'WHERE', order:'sorting', limit:'LIMIT', distinct:'DISTINCT', count:'counting', agg:'adding things up', andor:'AND and OR', alias:'naming answers', update:'UPDATE', nowhere:'forgetting WHERE', insert:'INSERT', delete:'DELETE', create:'making a table', constraint:'the rules of a table', join:'JOIN', leftjoin:'LEFT JOIN', join3:'joining three tables', selfjoin:'joining a table to itself', group:'GROUP BY', having:'HAVING', countd:'COUNT(DISTINCT)', subq:'subqueries', subqin:'IN with a subquery', exists:'EXISTS', case:'CASE', union:'UNION', trim:'TRIM', substr:'SUBSTR', replace:'REPLACE', concat:'joining text', abs:'ABS', repair:'repairing the ledger', ledger:'the ledger'};
+    const NAMES = {select:'choosing columns', where:'WHERE', order:'sorting', limit:'LIMIT', distinct:'DISTINCT', count:'counting', agg:'adding things up', andor:'AND and OR', alias:'naming answers', update:'UPDATE', nowhere:'forgetting WHERE', insert:'INSERT', delete:'DELETE', create:'making a table', constraint:'the rules of a table', join:'JOIN', leftjoin:'LEFT JOIN', join3:'joining three tables', selfjoin:'joining a table to itself', group:'GROUP BY', having:'HAVING', countd:'COUNT(DISTINCT)', subq:'subqueries', subqin:'IN with a subquery', exists:'EXISTS', case:'CASE', union:'UNION', trim:'TRIM', substr:'SUBSTR', replace:'REPLACE', concat:'joining text', abs:'ABS', repair:'repairing the ledger', alter:'ALTER TABLE', default:'DEFAULT', drop:'DROP TABLE', date:'dates', strftime:'strftime', juliandiff:'counting days', ledger:'the ledger'};
     const lt = S.done.length ? TASKS[S.done[S.done.length - 1]] : null, last = lt && NAMES[lt.concept] ? ` Last time you finished a quest about ${NAMES[lt.concept]}.` : '';
     msg = {say: `Welcome back! ${away} It's day ${S.day}${left ? `, with ${left} quest${left === 1 ? '' : 's'} left today` : ''}.${last} Hunger only rises when you start a new day, so there is no hurry. Feeding people brings it down.`.replace(/\s+/g, ' ')};
   } draw(); scrollTo(0, 0); };

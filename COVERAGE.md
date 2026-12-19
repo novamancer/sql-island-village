@@ -33,16 +33,16 @@ Checked 2026-12-19 against a standard intro curriculum. Status: **Built** = play
 | Joining three tables; self-join | Built (day 17, era 7) | Era 7 |
 | UNION, UNION ALL | Built (day 21, era 9) | Era 9 |
 | CREATE TABLE, data types | Built (Dec 19) | Era 5, day 12 |
-| PRIMARY KEY, NOT NULL, UNIQUE | Built (Dec 19); DEFAULT still to come | Era 5, day 12 |
+| PRIMARY KEY, NOT NULL, UNIQUE, DEFAULT | Built (Dec 19) | Era 5, day 12 |
 | Foreign keys (named), how tables link, normalization (explained) | Built (days 16-17, era 7); FOREIGN KEY syntax not typed | Era 7 |
-| ALTER TABLE, DROP TABLE | Folded in, not built yet | (Era 5, a later day) |
+| ALTER TABLE ADD COLUMN, DROP TABLE | Built (day 12, era 5) | Era 5 |
 | Transactions (BEGIN, COMMIT, ROLLBACK) | Built (Dec 19): every change is Keep (COMMIT) or Undo (ROLLBACK) | Era 4 onward |
 | Exploring a schema (sqlite_master, PRAGMA table_info) | Built (day 15, era 6) | Era 6 |
 | Views | Built (day 23, era 10): CREATE VIEW tidy_ledger and a query on it | Era 10 |
 | Indexes | Explained only if a later round adds it | (Era 10 follow-up) |
 | CTEs (WITH), window functions | Open question for Amelia | (Era 10 sandbox suggested) |
 | String functions (UPPER, LOWER, LENGTH, TRIM, SUBSTR, REPLACE, ||) and ABS | Built (days 14 and 22) | Eras 6 and 10 |
-| Date functions | Folded in, not built yet | (Era 6 follow-up) |
+| Date functions (date, strftime, julianday) | Built (day 15, era 6) | Era 6 |
 | Data cleaning (duplicates, NULLs, typos, case) | Built (days 22-23, era 10) | Era 10 |
 
 ## Decision (Dec 19)

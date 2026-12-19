@@ -6,19 +6,19 @@ Repo: https://github.com/novamancer/sql-island-village (main branch, deployed by
 ## What's playable
 A single-file web game (index.html, SQLite in the browser via sql.js, inlined). Installable as an app (manifest.webmanifest, icon-192/512.png, sw.js offline cache, prefix `sqli-`).
 
-127 quests across 23 village days (eras 0 to 10 built):
+135 quests across 23 village days (eras 0 to 10 built):
 - Placement quest (optional): passing skips the worked examples and sets help to Hints only.
 - Era 0–1, days 1–2: SELECT, columns, WHERE (feed the hungry, blankets), AND, OR, <>.
 - Era 2, The Lighthouse, days 3–5: ORDER BY, DESC, LIMIT (lamp keeper, restock), DISTINCT (a ship's `cargo` table).
 - Era 3, The Storehouse, days 6–7: COUNT, SUM, AVG, MIN, MAX (storehouse wing), AS aliases, arithmetic.
 - Era 4, Feeding Day, days 8–9: UPDATE ... SET ... WHERE, sums in SET, two columns at once, the UPDATE-without-WHERE lesson (Undo is the right answer), transactions: every change is a preview, then Keep (COMMIT) or Undo (ROLLBACK).
-- Era 5, New Arrivals, days 10–12: INSERT, DELETE, CREATE TABLE jobs with PRIMARY KEY, NOT NULL and UNIQUE; two quests where the table's own rules refuse a row.
-- Era 6, Many Baskets, days 13–15: IN, NOT IN, BETWEEN, LIKE, LENGTH, UPPER, IS NULL, COUNT(column), COALESCE, and exploring an unknown database (sqlite_master, PRAGMA table_info).
+- Era 5, New Arrivals, days 10–12: INSERT, DELETE, CREATE TABLE jobs with PRIMARY KEY, NOT NULL and UNIQUE; two quests where the table's own rules refuse a row. Day 12 also ends with ALTER TABLE ... ADD COLUMN ... DEFAULT (on jobs), CREATE TABLE with DEFAULT (chores), an INSERT that leans on the DEFAULT, and DROP TABLE (every one a Keep/Undo preview).
+- Era 6, Many Baskets, days 13–15: IN, NOT IN, BETWEEN, LIKE, LENGTH, UPPER, IS NULL, COUNT(column), COALESCE, and exploring an unknown database (sqlite_master, PRAGMA table_info). Day 15 also teaches dates: date(day, '+7 days'), strftime('%m', day), and counting days with julianday.
 - Era 7, Two Tables, One Village, days 16–17: JOIN, nicknames, LEFT JOIN, anti-join, three-table join (foreign keys and normalization explained), self-join.
 - Era 8, The Council Counts, days 18–19: GROUP BY (cargo piles per ship and item, piles over a join), MAX and the other aggregates per pile, WHERE before GROUP BY, ranking by COUNT(*), HAVING, all clauses together, COUNT(DISTINCT).
 - Era 9, Questions Inside Questions, days 20–21: subqueries (one value, IN (SELECT ...), EXISTS), CASE labels (also with GROUP BY), UNION and UNION ALL; plus written practice: a second IN-subquery quest, NOT EXISTS, SUM over CASE.
 - Era 10, The Open Sea, days 22–23: the storm-soaked `ledger` table (16 messy rows). Day 22 starts with written-from-scratch quests (no worked example): look at the ledger, find NULL and negative amounts, find duplicates with GROUP BY and HAVING. Then TRIM, SUBSTR, nested functions, REPLACE, `||` and ABS. Day 23 is the repair capstone, every step a Keep/Undo preview: delete duplicates (NOT IN with MIN(id)), tidy names (UPPER/LOWER/SUBSTR/TRIM), fix spelling (REPLACE and a plain UPDATE), ABS for flipped signs, COALESCE for blanks. Then a check with GROUP BY, CREATE VIEW tidy_ledger (a saved question, previewed and judged by what it shows), and a query on the view.
-- Still to build: small follow-ups (ALTER TABLE, DROP TABLE, DEFAULT, date functions) and whatever Lia and Amelia decide from the open design calls.
+- Still to build: only what Lia and Amelia decide from the open design calls (and indexes, if a later round wants them explained).
 
 ## Tables on the island
 villagers (id, name, job, hunger, energy) · stores (id, item, amount) · buildings (id, name, kind, built_day) · cargo (id, item, ship; arrives on day 5) · jobs (id, title, tool; she builds it on day 12) · workplaces (id, job, building; arrives on day 17).
@@ -49,7 +49,7 @@ Game-design or taste calls only (how-to-teach-SQL questions are settled by mains
 5. Per-concept "I know this" dismissal: build from era 3 on?
 
 ## Next
-Follow-ups still owed: ALTER TABLE, DROP TABLE, DEFAULT (era 5); date functions (era 6). Era 10 is built; the `ledger` table (id, who, item, amount) arrives on day 22.
+The small follow-ups (ALTER TABLE, DROP TABLE, DEFAULT, dates) are built. Era 10 is built; the `ledger` table (id, who, item, amount) arrives on day 22.
 
 ## Files
 index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-512.png · README.md · progression-tutorial-research.md (research report) · COVERAGE.md (SQL 101/102 topic map) · SNAPSHOT.md (this file)
@@ -162,3 +162,9 @@ From the six-tester playtest (report in /mnt/project-files/sql-island/playtest-e
 - Quest `must` now also applies to change quests, so the repair steps insist on the tool the lesson is about.
 - Ending text now recaps the ledger repair.
 - A DELETE or CREATE quest shown a SELECT now says "start with DELETE" (it used to always say UPDATE).
+
+## Round: small follow-ups (Dec 19, sw sqli-27)
+- 8 new quests (135 in all), appended and slotted by day: day 12 gets ALTER TABLE ADD COLUMN with DEFAULT, a SELECT on the new column, CREATE TABLE chores with DEFAULT, an INSERT using the DEFAULT, and DROP TABLE chores; day 15 gets date(), strftime() and julianday().
+- Engine: ALTER and DROP go through change() as previewed, judged, Keep/Undo schema changes (judgeSchema compares columns, types, DEFAULTs and rows on copies). judgeCreate now compares DEFAULT. tableOf, the verb lists and the preview text understand ALTER and DROP. The INSERT preview says "get their DEFAULT, or NULL".
+- Pieces: DEFAULT, ALTER TABLE, ADD COLUMN, DROP TABLE from day 12; DATE, STRFTIME, JULIANDAY from day 15.
+- Existing saves keep working: the new quests arrive as "Habit has news".
