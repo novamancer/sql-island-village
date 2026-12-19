@@ -81,3 +81,11 @@ index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-5
 - Hunger and energy explained under the villagers table; header shows quests left today; Welcome back message on Continue.
 - One statement at a time (a second statement after ; is refused, not silently dropped); negative LIMIT explained; same-count wrong answers name the wrong rows.
 - Already fixed before this round (testers played older builds): Run scroll jump, Next day skipping, COUNT kept-count, Carry on loop, ending, repeated Habit lines. sw cache sqli-15.
+
+## Round: three-persona playtest bugs (Dec 19)
+- Blocker: `--` and `/* */` comments are stripped before running (a comment used to swallow the save step after an UPDATE).
+- Keeper and restock quests read the name/item column by name, so reordered columns no longer break them.
+- Multi-word chips (ORDER BY, GROUP BY) insert as separate tokens, so the next piece lands after BY.
+- Placement counts as passed only if she used no help past a clue and at most one wrong try.
+- UPDATE hints name the table correctly; an unquoted word in an UPDATE gets the quote advice, not "add FROM".
+- The run animation can be skipped by tapping the island. sw cache sqli-16.

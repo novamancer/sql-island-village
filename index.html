@@ -155,7 +155,7 @@ body.notes-open #toast{bottom:calc(62vh + 12px)}
 <div id="tsure" hidden><p>Start a new island from day 1?</p><div class="two"><button class="plain" id="tyes">Yes, keep my notes</button><button class="plain" id="tyesN">Yes, and clear my notes</button></div><button class="plain" id="tno">No, keep my island</button></div></section>
 <div id="game" hidden>
 <div id="scene"><header><h1 id="day"></h1><span class="hbtns"><button class="plain" id="notesBtn" aria-expanded="false">Notes</button><button class="plain" id="next-day">Next day</button></span></header>
-<div id="island"></div><p id="look" aria-live="polite"></p><ol id="trace" aria-live="polite"></ol><div id="output" aria-live="polite"></div></div>
+<div id="island"></div><p id="look" aria-live="polite"></p><ol id="trace" aria-live="polite"></ol><p id="skiphint" class="small" hidden>Tap the island to skip the animation.</p><div id="output" aria-live="polite"></div></div>
 <div id="answer" aria-live="polite"></div>
 <div id="task"><div id="habit"></div><div><p id="kind"></p><p id="ask"></p><button class="plain" id="skipPlace" hidden>Start from the beginning</button></div><button class="noteit" data-note="ask">Note it</button></div>
 <div id="ref"></div>
@@ -958,6 +958,12 @@ const task = () => TASKS[taskId()];
 /* ===== RUNNING A QUERY ===== */
 // Phone keyboards swap in curly quotes and one-piece symbols; put the plain ones back.
 const clean = s => s.replace(/[\u2018\u2019\u201B\u2032]/g, "'").replace(/[\u201C\u201D\u2033]/g, '"').replace(/\u2265/g, '>=').replace(/\u2264/g, '<=').replace(/\u2260/g, '<>').replace(/\u00A0/g, ' ');
+const stripComments = s => { let o = '', q = ''; for (let i = 0; i < s.length; i++) { const c = s[i], d = s[i + 1];
+  if (q) { o += c; if (c === q) q = ''; continue; }
+  if (c === "'" || c === '"') { q = c; o += c; continue; }
+  if (c === '-' && d === '-') { while (i < s.length && s[i] !== '\n') i++; o += ' '; continue; }
+  if (c === '/' && d === '*') { const e = s.indexOf('*/', i + 2); i = e < 0 ? s.length : e + 1; o += ' '; continue; }
+  o += c; } return o; };
 const tok = s => s.match(/'(?:[^']|'')*'?|"[^"]*"?|\d+(?:\.\d+)?|[\p{L}_][\p{L}\p{N}_]*|<>|>=|<=|!=|==|\S/gu) || [];
 const join = t => t.join(' ').replace(/ ([,);.])/g, '$1').replace(/([(.]) /g, '$1').replace(/\b(COUNT|SUM|AVG|MIN|MAX) \(/gi, '$1(');
 // Runs on a throwaway copy, so nothing the player types can alter the island by accident.
@@ -1053,7 +1059,7 @@ function explainError(m, sql) {
   if ((x = m.match(/no such table: (.+)/))) { const n = near(x[1], T); return `There is no table called "${x[1]}". ${n ? `Did you mean ${n}?` : `We have ${list(T)}.`}`; }
   if ((x = m.match(/no such column: (.+)/))) {
     const w = bare(x[1]);
-    if (!U.includes('FROM')) return 'I can see what you want, but not where to look. Add FROM and the name of a table.';
+    if (!U.includes('FROM') && U[0] !== 'UPDATE') return 'I can see what you want, but not where to look. Add FROM and the name of a table.';
     if (value(w)) return `"${w}" is a word inside the table, not a column. Put single quotes around it: '${value(w)}'.`;
     const n = near(w, C); if (n) return `There is no column called "${w}". Did you mean ${n}?`;
     const tb = T.find(q => U.includes(q.toUpperCase())); return `There is no column called "${w}"${tb ? ` in ${tb}. It has ${list(columns(tb))}` : ''}. If you meant a word rather than a column, put single quotes around it.`;
@@ -1089,7 +1095,8 @@ function quiet(sql, res) { // queries that run without complaint but probably do
   return '';
 }
 let busy = false, outs = [], trace = null, ranks = {}, win = null;
-const pause = ms => new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
+let skipRun = false;
+const pause = ms => new Promise(r => setTimeout(r, skipRun || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
 function traceOf(sql) { // the clauses of a simple query, in the order the database really works through them
   const t = tok(sql), U = t.map(x => x.toUpperCase()), f = U.indexOf('FROM'), w = U.indexOf('WHERE'), o = U.indexOf('ORDER'), l = U.indexOf('LIMIT');
   if (U[0] !== 'SELECT' || f < 0) return null;
@@ -1141,8 +1148,9 @@ async function showRun(sql, res) { // let her watch the query work on the island
   trace = steps;
 }
 async function run() {
-  if (busy) return; busy = true; $('run').disabled = true;
-  try { await runInner(); } finally { busy = false; $('run').disabled = false; }
+  if (busy) return; busy = true; skipRun = false; $('run').disabled = true;
+  $('skiphint').hidden = false;
+  try { await runInner(); } finally { busy = false; $('run').disabled = false; $('skiphint').hidden = true; }
 }
 /* ===== CHANGING THE ISLAND (UPDATE): preview first, then Keep (COMMIT) or Undo (ROLLBACK) ===== */
 let pending = null, refSnap = null, undoStack = []; // {sql, table, pdb, ids, t}
@@ -1211,7 +1219,7 @@ function undoChange() {
 async function runInner() {
   if (document.activeElement) document.activeElement.blur();
   dropPending();
-  const sql = clean(S.text).trim(), t = task(); ran = sql; picked = []; thanks = null; rows = null; look = null; trace = null; outs = []; $('trace').innerHTML = '';
+  const sql = stripComments(clean(S.text)).replace(/\s+/g, ' ').trim().replace(/;\s*$/, ''), t = task(); ran = sql; picked = []; thanks = null; rows = null; look = null; trace = null; outs = []; $('trace').innerHTML = '';
   if (S.text !== sql) S.text = sql;
   if (/;\s*\S/.test(sql)) { msg = {say:'One question at a time, please. I only read up to the first semicolon, so take out everything after it and run them one by one.'}; return done(); }
   if (!sql) { msg = {say:'Nothing to run yet. Even I need a question before I can answer it. A question usually starts with SELECT.'}; return done(); }
@@ -1233,8 +1241,8 @@ function solve(t, res, m) {
   msg = {say: m.say, good:true, aside: habitSays('win')};
   learned(t);
   if (m.kept && t.thanks && picked.length) thanks = t.thanks;
-  if (t.keeper && res && res.rows.length) { const n = res.rows[0][0]; t.thenRun = [`UPDATE villagers SET energy = energy - 30 WHERE name = '${n}'`]; S.lit = true; picked = [n]; thanks = "I'll keep the lamp!"; }
-  if (t.restock && res && res.rows.length) t.thenRun = [`UPDATE stores SET amount = amount + 10 WHERE item IN (${res.rows.map(r => `'${r[0]}'`).join(', ')})`];
+  if (t.keeper && res && res.rows.length) { const ni = Math.max(0, res.cols.findIndex(c => c.toLowerCase() === 'name')), n = String(res.rows[0][ni]).replace(/'/g, "''"); t.thenRun = [`UPDATE villagers SET energy = energy - 30 WHERE name = '${n}'`]; S.lit = true; picked = [n]; thanks = "I'll keep the lamp!"; }
+  if (t.restock && res && res.rows.length) t.thenRun = [`UPDATE stores SET amount = amount + 10 WHERE item IN (${res.rows.map(r => `'${String(r[Math.max(0, res.cols.findIndex(c => c.toLowerCase() === 'item'))]).replace(/'/g, "''")}'`).join(', ')})`];
   if (t.thenRun) { t.thenRun.forEach(q => db.run(q)); msg.wrote = t.thenRun; delete t.thenRun; }
   if (t.then) { t.then.forEach(q => db.run(q)); msg.wrote = t.then; thanks = t.thanks; }
   S.passed = true; win = levelOf(t) === 0 && !t.place ? 'Nicely done!' : 'Solved!'; setTimeout(() => { win = null; const w = document.querySelector('#island .win'); if (w) w.remove(); }, 2600);
@@ -1243,8 +1251,8 @@ function solve(t, res, m) {
 }
 function learned(t) { // the help shrinks as she succeeds, and grows back only if she asks for the whole answer
   S.m = S.m || {select:0, where:0};
-  if (t.place) { S.mNext = {select:3, where:3}; S.guide = 'hints'; return; }
   const L = levelOf(t), plan = hintPlan(t), used = hints ? plan[Math.min(hints, plan.length) - 1] : -1;
+  if (t.place) { if (used < 3 && tries <= 1) { S.mNext = {select:3, where:3}; S.guide = 'hints'; } return; } // help past the shape means she hasn't shown it yet
   const m = {...S.m};
   if (used === 4) m[t.concept] = Math.max(0, L - 1);
   else if (used < 2 && tries <= 1) m[t.concept] = Math.min(3, L + 1);
@@ -1289,8 +1297,8 @@ function hintPlan(t) { // which help steps make sense at this level: never offer
 function hint() {
   const t = task(); if (!t) return; $('sql').blur();
   const plan = hintPlan(t), step = plan[Math.min(hints, plan.length - 1)]; hints++;
-  const table = (tok(t.ref)[tok(t.ref).findIndex(x => x.toUpperCase() === 'FROM') + 1]) || 'villagers';
-  if (step === 0) msg = {say: `A nudge: look in the ${table} table${/WHERE/i.test(t.ref) ? ', and think about which rows you want to keep' : ''}.`};
+  const upd = /^UPDATE/i.test(t.ref), table = upd ? tok(t.ref)[1] : (tok(t.ref)[tok(t.ref).findIndex(x => x.toUpperCase() === 'FROM') + 1]) || 'villagers';
+  if (step === 0) msg = {say: upd ? `A nudge: this one changes the ${table} table. UPDATE names it, SET says what changes${/WHERE/i.test(t.ref) ? ', and WHERE picks the rows' : ''}.` : `A nudge: look in the ${table} table${/WHERE/i.test(t.ref) ? ', and think about which rows you want to keep' : ''}.`};
   if (step === 1) msg = {say: t.hint};
   if (step === 2) { setText(shape(t.ref, 2)); msg = {say: 'Here is the shape, with a gap for each piece.'}; }
   if (step === 3) { setText(shape(t.ref, 1)); msg = {say: 'Here it is with only the last piece missing.'}; }
@@ -1492,7 +1500,7 @@ function draw() {
   }
   $('tables').innerHTML = tables().map(n => `<p><b>${n}</b><br>${columns(n).join(', ')}</p>`).join('');
 }
-function addPiece(s) { const t = tok(S.text); if (sel !== null) { t[sel] = s; cur = sel + 1; } else { t.splice(cur, 0, s); cur++; } sel = null; S.text = join(t); const g = t.indexOf('___'); if (g >= 0) sel = g; if (gapTab()) followGap(); else if (guide() === 'guided') ptab = suggestTab(tok(S.text)); save(); drawDoor(); }
+function addPiece(s) { const t = tok(S.text), parts = /^['"]/.test(String(s)) ? [s] : String(s).split(' '); if (sel !== null) { t.splice(sel, 1, ...parts); cur = sel + parts.length; } else { t.splice(cur, 0, ...parts); cur += parts.length; } sel = null; S.text = join(t); const g = t.indexOf('___'); if (g >= 0) sel = g; if (gapTab()) followGap(); else if (guide() === 'guided') ptab = suggestTab(tok(S.text)); save(); drawDoor(); }
 function wire() {
   const on = (id, f) => $(id).addEventListener('click', f);
   const door = d => { $('sql').blur(); S.door = d; S.text = clean(S.text); setText(S.text); save(); draw(); };
@@ -1554,6 +1562,7 @@ function wireNotes() {
   $('notesBtn').addEventListener('click', () => open(!document.body.classList.contains('notes-open')));
   $('nclose').addEventListener('click', () => open(false));
   $('ncopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('ntext').value); toast('Copied'); } catch (e) { $('ntext').select(); toast('Selected. Use your copy command.'); } });
+  document.addEventListener('click', e => { if (busy && e.target.closest('#scene')) skipRun = true; }, true);
   document.addEventListener('click', e => { const b = e.target.closest('[data-note]'); if (b) { e.stopPropagation(); addNote(noteText(b.dataset.note)); } }, true);
 }
 
