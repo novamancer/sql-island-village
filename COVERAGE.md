@@ -1,0 +1,42 @@
+# SQL coverage map (SQL 101 and 102)
+
+Checked 2026-12-19 against a standard intro curriculum. Status: **Built** = playable now. **Planned** = on Amelia's ladder. **Gap** = not on the ladder yet (proposed home in brackets).
+
+## SQL 101
+| Topic | Status | Where |
+|---|---|---|
+| SELECT, *, choosing columns | Built | Era 0, day 1 |
+| WHERE with =, >, < | Built | Era 1, day 2 |
+| AND, OR, <>, >=, <= | Built (added Dec 19) | Era 1, day 2 |
+| ORDER BY, ASC/DESC, LIMIT | Built | Era 2, days 3–4 |
+| DISTINCT | Built | Era 2, day 5 |
+| COUNT, SUM, AVG, MIN, MAX | Built | Era 3, days 6–7 |
+| Column aliases (AS), arithmetic in SELECT | Built (added Dec 19) | Era 3, day 7 |
+| Exploring an unknown table (peek with LIMIT, count rows) | Built, grows each era | Days 4, 5, 6 |
+| UPDATE ... WHERE (and without WHERE) | Planned | Era 4 |
+| INSERT, DELETE | Planned | Era 5 |
+| LIKE, IN, BETWEEN, IS NULL / IS NOT NULL | Planned | Era 6 |
+| NOT, and NULL traps (NULL in <>, COUNT(col) vs COUNT(*)), COALESCE | Gap | (Era 6) |
+| INNER JOIN, table aliases | Planned | Era 7 |
+| LEFT JOIN ("who has no job?") | Proposed Dec 18 | Era 7 |
+| GROUP BY, HAVING | Planned | Era 8 |
+
+## SQL 102
+| Topic | Status | Where |
+|---|---|---|
+| Subqueries (in WHERE, IN (SELECT ...)) | Planned | Era 9 |
+| CASE | Planned | Era 9 |
+| Joining three tables; self-join | Gap | (Era 7 / Era 9) |
+| UNION | Gap | (Era 9) |
+| CREATE TABLE, data types | Gap | (Era 5) |
+| PRIMARY KEY, NOT NULL, UNIQUE, DEFAULT | Gap | (Era 5) |
+| FOREIGN KEY, how tables link, basic normalization | Gap | (Era 7) |
+| ALTER TABLE, DROP TABLE | Gap | (Era 5) |
+| Transactions (BEGIN, COMMIT, ROLLBACK) | Partly planned (Era 4 preview uses ROLLBACK) | (Era 4, made explicit) |
+| Exploring a schema (sqlite_master, PRAGMA table_info) | Gap | (Era 6 onward, then Era 10) |
+| Views, indexes | Gap | (Era 10 sandbox) |
+| CTEs (WITH), window functions | Open question for Amelia | (Era 10 sandbox suggested) |
+| String and date functions (LOWER, LENGTH, SUBSTR, date) | Gap | (Era 6) |
+
+## Proposal
+Fold every gap into the era where the village already needs it, with no new eras, so her ladder and order stay as they are. Era 5 grows a new table (a jobs board) the way real ones are made, era 7 explains the keys that make joins work, and era 10 asks for all of it on an unfamiliar island.

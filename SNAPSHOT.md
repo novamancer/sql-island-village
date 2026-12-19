@@ -8,9 +8,9 @@ A single-file web game (index.html, SQLite in the browser via sql.js, inlined). 
 
 27 quests across 7 village days:
 - Placement quest (optional): passing skips the worked examples and sets help to Hints only.
-- Era 0–1, days 1–2: SELECT, columns, WHERE (feed the hungry, blankets).
+- Era 0–1, days 1–2: SELECT, columns, WHERE (feed the hungry, blankets), AND, OR, <>.
 - Era 2, The Lighthouse, days 3–5: ORDER BY, DESC, LIMIT (lamp keeper, restock), DISTINCT (a ship's `cargo` table).
-- Era 3, The Storehouse, days 6–7: COUNT, SUM, AVG, MIN, MAX (storehouse wing).
+- Era 3, The Storehouse, days 6–7: COUNT, SUM, AVG, MIN, MAX (storehouse wing), AS aliases, arithmetic.
 
 ## Tables on the island
 villagers (id, name, job, hunger, energy) · stores (id, item, amount) · buildings (id, name, kind, built_day) · cargo (id, item, ship; arrives on day 5).
@@ -49,3 +49,8 @@ index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-5
 - Every solve, wrong answer and error now ends with a short italic aside in Habit's voice (HABIT bank in index.html: 10 for solves, 6 for wrong answers, 4 for errors). The lesson stays in the main line, so the asides carry no teaching. Rotates without repeating back to back.
 - A few fixed lines got his voice too (empty Run, changing-query notice, the can't-follow fallback).
 - Service worker cache sqli-10.
+
+## Round: SQL 101/102 coverage review (Dec 19)
+- Full map in COVERAGE.md. Added 5 quests that the built eras were missing: OR, AND, <> on day 2; AS aliases and arithmetic on day 7 (32 quests in all).
+- Quests now play in day order, then list order, so a quest added to an earlier day slots in after that day. Players already past day 2 meet the new ones next.
+- Remaining gaps are proposed for existing eras (Amelia to choose). sw cache sqli-11.

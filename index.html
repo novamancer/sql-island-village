@@ -831,8 +831,32 @@ const TASKS = [
   teach:'You can ask for more than one answer at once, with a comma between them. This shows the smallest and biggest amounts together. Tap Run.',
   goal:'You can ask for more than one answer at once, with a comma between them. Show the smallest and the biggest amount in the storehouse, side by side.',
   ok:"The storehouse's whole range in one row. The village is ready for winter.",
-  hint:'SELECT MIN(amount), MAX(amount) FROM stores.'}
-
+  hint:'SELECT MIN(amount), MAX(amount) FROM stores.'},
+ {day:2, concept:'andor', ref:"SELECT name, job FROM villagers WHERE job = 'fisher' OR job = 'farmer'",
+  teach:"Who brings in the food? OR keeps a row if either side is true. Notice the whole comparison is written again after OR, column and all. Tap Run.",
+  goal:"Who brings in the food? Show the name and job of everyone whose job is fisher or whose job is farmer.",
+  ok:"Drift and Marigold. OR says yes to a row when either half is true.",
+  hint:"WHERE job = 'fisher' OR job = 'farmer'. SQL needs job = written twice."},
+ {day:2, concept:'andor', ref:'SELECT item, amount FROM stores WHERE amount > 5 AND amount < 20',
+  teach:"Onion wants the shelves that are neither nearly empty nor overflowing. AND keeps a row only if both sides are true. Tap Run.",
+  goal:"Onion wants the shelves that are neither nearly empty nor overflowing. Show the item and amount of every store with more than 5 and fewer than 20.",
+  ok:"Both rules had to be true for a row to stay. That's AND: stricter than either rule alone.",
+  hint:"Two comparisons joined by AND: amount > 5 AND amount < 20."},
+ {day:2, concept:'andor', ref:"SELECT * FROM stores WHERE item <> 'wood'",
+  teach:"Towers has borrowed all the wood again, so let's look at everything else. <> means \"is not\". Tap Run.",
+  goal:"Towers has borrowed all the wood again. Show everything in stores except the wood. <> means \"is not\".",
+  ok:"Everything but the wood. <> is the opposite of =, and >= and <= mean \"at least\" and \"at most\".",
+  hint:"WHERE item <> 'wood'."},
+ {day:7, concept:'alias', ref:'SELECT COUNT(*) AS crates FROM cargo', alias:'crates',
+  teach:"An answer called COUNT(*) is a bit cold. AS gives a column a name of your choosing, just for this answer. Tap Run.",
+  goal:"Count the rows of cargo again, but name the answer crates using AS.",
+  ok:"Same number, friendlier label. AS only renames the answer. The table itself is unchanged.",
+  hint:"Put AS crates right after COUNT(*)."},
+ {day:7, concept:'alias', ref:'SELECT name, 100 - hunger AS fullness FROM villagers', alias:'fullness',
+  teach:"SQL can do sums on each row. 100 - hunger turns hunger into how full someone is, and AS names that new column fullness. Nothing is written to the table. Tap Run.",
+  goal:"Show each villager's name and how full they are: 100 - hunger, named fullness with AS.",
+  ok:"A brand new column, worked out on the spot. You can use +, -, * and / like this on any number column.",
+  hint:"After name and a comma: 100 - hunger AS fullness."}
 ];
 const KINDS = ['Watch one', 'Finish one', 'Fill the shape', 'Write one'];
 const FADE_NOTE = ['', ' I wrote most of it. Fill the gap at the end.', ' I laid out the shape. Fill each gap.', ''];
@@ -871,7 +895,8 @@ function load() {
   if (S.passed) advance(); // closed the game between "done" and "next"
   cur = tok(S.text).length;
 }
-const taskId = () => TASKS.findIndex((t, i) => t.day <= S.day && !S.done.includes(i));
+const TASK_ORDER = TASKS.map((t, i) => i).sort((a, b) => (TASKS[a].day - TASKS[b].day) || (a - b));
+const taskId = () => { const i = TASK_ORDER.find(i => TASKS[i].day <= S.day && !S.done.includes(i)); return i === undefined ? -1 : i; };
 const task = () => TASKS[taskId()];
 
 /* ===== RUNNING A QUERY ===== */
@@ -933,6 +958,7 @@ function judge(t, sql, res) { // '' means right; otherwise what the elder says
     return other && String(peopleIn(hidden, other)) === String(peopleIn(hidden, ask(hidden, t.ref))) ? '' : lucky;
   }
   const sorted = /ORDER\s+BY/i.test(t.ref);
+  if (t.alias && sameAnswer(res, want) && !res.cols.some(c => c.toLowerCase() === t.alias)) return `The right answer, but the column is called ${res.cols.find(c => !/^name$/i.test(c)) || res.cols[0]}. Name it with AS ${t.alias}.`;
   if (sameAnswer(res, want)) {
     if (sorted) { const o = orderNote(t, res, want); if (o) return o; }
     return other && sameAnswer(other, ask(hidden, t.ref)) && (!sorted || !orderNote(t, other, ask(hidden, t.ref))) ? '' : lucky;
@@ -1291,7 +1317,7 @@ function drawDoor() {
   if (lock) return;
   const tabs = [['clauses','Clauses'],['tables','Tables'],['columns','Columns'],['values','Values']];
   let body = '';
-  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR', ...(S.day >= 3 ? ['ORDER BY','ASC','DESC','LIMIT'] : []), ...(S.day >= 5 ? ['DISTINCT'] : [])].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>${S.day >= 6 ? `<h3>Count and add up</h3><div>${['COUNT','SUM','AVG','MIN','MAX','(',')'].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>` : ''}<h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>`;
+  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR', ...(S.day >= 3 ? ['ORDER BY','ASC','DESC','LIMIT'] : []), ...(S.day >= 5 ? ['DISTINCT'] : [])].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>${S.day >= 6 ? `<h3>Count and add up</h3><div>${['COUNT','SUM','AVG','MIN','MAX','(',')'].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>` : ''}<h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>${S.day >= 7 ? `<h3>Work out and name</h3><div>${['AS','-','+','crates','fullness'].map(s => chip(s, /^[A-Z]+$/.test(s) ? 'kw' : '')).join('')}</div>` : ''}`;
   if (ptab === 'tables') body = `<div>${tables().map(s => chip(s, 'tbl')).join('')}</div>`;
   if (ptab === 'columns') body = tables().map(n => `<h3>in <code>${n}</code></h3><div>${columns(n).map(s => chip(s)).join('')}</div>`).join('');
   if (ptab === 'values') {
