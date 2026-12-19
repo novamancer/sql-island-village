@@ -102,3 +102,9 @@ index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-5
 - A bare column next to MIN or MAX is explained as allowed on purpose in SQLite (but not portable); other aggregates keep the "happened to pick" note.
 - Quiet aggregate mistakes get their real cause: COUNT(column) skips NULLs, and whole-number division cuts off decimals.
 - Typing BEGIN, COMMIT or ROLLBACK from day 8 explains that Keep and Undo run them. sw cache sqli-19.
+
+## Round: Lia's three teaching changes (Dec 19)
+- The first UPDATE explains once that real databases give no preview and save each statement at once unless wrapped in BEGIN; "SELECT first, then UPDATE" is the stated habit (also in the two no-WHERE lessons).
+- `<>` is taught as "not equal to". A new day-2 quest (57 in all, appended so saves carry over) shows the NULL trap: `job <> 'fisher'` returns 4 rows, not 5, because Boogaloo's job is NULL. Any later `<>` over a column with NULLs gets the same note.
+- Comma in SET: taught in the yams quest's ending and by the day-9 two-column quest; `SET a = 1 AND b = 2` is caught ("separate the changes with a comma, not AND").
+- Syntax errors now name the clause that is out of place (SELECT, FROM, WHERE, ORDER BY, LIMIT order; SET before WHERE in UPDATE; WHERE after the table in DELETE; VALUES after INSERT INTO), or say where the database got stuck, instead of "I lost the thread". sw cache sqli-20.

@@ -861,9 +861,9 @@ const TASKS = [
   ok:"Both rules had to be true for a row to stay. That's AND: stricter than either rule alone.",
   hint:"Two comparisons joined by AND: amount > 5 AND amount < 20."},
  {day:2, concept:'andor', ref:"SELECT * FROM stores WHERE item <> 'wood'",
-  teach:"Towers has borrowed all the wood again, so let's look at everything else. <> means \"is not\". Tap Run.",
-  goal:"Towers has borrowed all the wood again. Show everything in stores except the wood. <> means \"is not\".",
-  ok:"Everything but the wood. <> is the opposite of =, and >= and <= mean \"at least\" and \"at most\".",
+  teach:"Towers has borrowed all the wood again, so let's look at everything else. <> means \"not equal to\". Tap Run.",
+  goal:"Towers has borrowed all the wood again. Show everything in stores except the wood. <> means \"not equal to\".",
+  ok:"Everything but the wood. <> means not equal to, the opposite of =, and >= and <= mean \"at least\" and \"at most\". Careful, though: a row where the value is NULL (nothing written down) is never picked by <>, because NULL is not equal to anything and not different from anything either.",
   hint:"WHERE item <> 'wood'."},
  {day:7, concept:'alias', ref:'SELECT COUNT(*) AS crates FROM cargo', alias:'crates',
   teach:"An answer called COUNT(*) is a bit cold. AS gives a column a name of your choosing, just for this answer. Tap Run.",
@@ -878,17 +878,17 @@ const TASKS = [
  {day:8, concept:'update', change:true, ref:"UPDATE villagers SET hunger = 0 WHERE name = 'Drift'", thanks:'Delicious!',
   teach:"It's Feeding Day! Until now the helpers changed the island for you. Today you change it yourself. UPDATE names a table, SET says what changes, and WHERE says which rows. Drift just ate a whole fish on the boat. Tap Run, look at the preview, then Keep it.",
   goal:"Drift just ate a whole fish on the boat. Set Drift's hunger to 0.",
-  ok:"Drift's hunger is 0 now, for real. Keep ran a COMMIT, which saved the change into the table.",
+  ok:"Drift's hunger is 0 now, for real. Keep ran a COMMIT, which saved the change into the table. One thing to know: real databases don't give you a preview. They save each statement the moment it runs, unless you wrap it in BEGIN first. So keep this habit: run a SELECT with the same WHERE first, check the rows, and only then UPDATE.",
   hint:"UPDATE villagers SET hunger = 0 WHERE name = 'Drift'."},
  {day:8, concept:'update', change:true, ref:"UPDATE stores SET amount = amount + 5 WHERE item = 'yams'",
   teach:"Marigold dug up five more yams. SET can do sums: amount + 5 adds five to whatever is there already. Tap Run, then Keep it.",
   goal:"Marigold dug up five more yams. Add 5 to the amount of yams.",
-  ok:"Five more yams on the shelf. amount + 5 starts from the old value, so you never needed to know it.",
+  ok:"Five more yams on the shelf. amount + 5 starts from the old value, so you never needed to know it. Soon you'll change two columns at once: SET a = 1, b = 2, with a comma between the changes.",
   hint:"SET amount = amount + 5, and WHERE picks the yams."},
  {day:8, concept:'nowhere', change:true, undo:true, ref:'UPDATE villagers SET energy = 100',
   teach:"Watch closely. I want to give Towers a good rest, so I wrote this. But I forgot something. Tap Run, then read the preview carefully before you decide.",
   goal:"I want to give Towers a good rest, so I wrote this. But I forgot something. Tap Run, then read the preview carefully before you decide.",
-  ok:"Phew. Without WHERE, UPDATE changes every single row. That's why we look before we keep. Undo ran a ROLLBACK, and the database forgot the whole thing.",
+  ok:"Phew. Without WHERE, UPDATE changes every single row. In a real database you would not get this preview, so SELECT with the same WHERE first is the safe habit. That's why we look before we keep. Undo ran a ROLLBACK, and the database forgot the whole thing.",
   keptOk:"Well, everyone on the island is very well rested now! It worked, but it changed all 6 rows. Without WHERE, UPDATE changes every row. That's why we look before we keep.",
   hint:"Look at how many rows the preview says it would change."},
  {day:8, concept:'update', change:true, ref:"UPDATE villagers SET energy = 100 WHERE name = 'Towers'", thanks:'Zzz… thank you!',
@@ -949,7 +949,7 @@ const TASKS = [
  {day:11, concept:'nowhere', change:true, undo:true, ref:'DELETE FROM stores',
   teach:"Habit wants to clear out the broken net, so he wrote this. But he forgot something. Tap Run, then read the preview carefully before you decide.",
   goal:"Habit wants to clear out the broken net, so he wrote this. But he forgot something. Tap Run, then read the preview carefully before you decide.",
-  ok:"Phew. Without WHERE, DELETE removes every single row, the whole storehouse. Undo ran a ROLLBACK and everything is back. This is exactly how people lose real data, so look before you keep.",
+  ok:"Phew. Without WHERE, DELETE removes every single row, the whole storehouse. In a real database you would not get this preview, so SELECT with the same WHERE first is the safe habit. Undo ran a ROLLBACK and everything is back. This is exactly how people lose real data, so look before you keep.",
   keptOk:"The shelves are empty! Don't worry, I kept a copy of everything and put it all back. Without WHERE, DELETE removes every row, and Keep makes it final. Look first, then keep.",
   hint:"Look at how many rows the preview says it would remove."},
  {day:11, concept:'delete', change:true, ref:"DELETE FROM stores WHERE item = 'net'",
@@ -997,7 +997,12 @@ const TASKS = [
   teach:"Last, read your noticeboard. This shows each job and its tool, in alphabetical order. Tap Run.",
   goal:"Read the noticeboard: show each job's title and tool, in alphabetical order by title.",
   ok:"Five jobs, five tools, all in your own table. You made a table, filled it, and read it.",
-  hint:"SELECT title, tool FROM jobs ORDER BY title."}
+  hint:"SELECT title, tool FROM jobs ORDER BY title."},
+ {day:2, concept:'andor', ref:"SELECT name, job FROM villagers WHERE job <> 'fisher'",
+  teach:"Who isn't a fisher? <> means not equal to, so this keeps every row whose job is anything but fisher. Count the villagers in the table above first, and take away Drift. Then tap Run and compare.",
+  goal:"Show the name and job of everyone whose job is not fisher. Use <>.",
+  ok:"Four rows, though you might have expected five. Boogaloo has no job written down, so the job is NULL, and a comparison with NULL is never true, not even for <>. SQL quietly leaves Boogaloo out.",
+  hint:"WHERE job <> 'fisher'."}
 ];
 const KINDS = ['Watch one', 'Finish one', 'Fill the shape', 'Write one'];
 const FADE_NOTE = ['', ' I wrote most of it. Fill the gap at the end.', ' I laid out the shape. Fill each gap.', ''];
@@ -1145,6 +1150,19 @@ function dist(a, b) { const d = [...Array(a.length + 1)].map((_, i) => [i, ...Ar
 const near = (w, opts) => { const s = opts.map(o => [dist(w.toLowerCase(), o.toLowerCase()), o]).sort((a, b) => a[0] - b[0])[0]; return s && s[0] > 0 && s[0] <= (w.length < 5 ? 1 : 2) ? s[1] : null; };
 const KW = ['SELECT','FROM','WHERE','UPDATE','SET','INSERT','INTO','VALUES','DELETE','CREATE','TABLE','PRIMARY','KEY','TEXT','INTEGER','UNIQUE','DEFAULT','AND','OR','NOT','NULL','IS','IN','LIKE','BETWEEN','AS','ORDER','BY','LIMIT','DISTINCT','COUNT','SUM','AVG','MIN','MAX','GROUP','HAVING','JOIN','ON','ASC','DESC','LEFT','CASE','WHEN','THEN','ELSE','END','UNION'];
 const isWord = t => /^[\p{L}_]/u.test(t), bare = t => t.replace(/^['"]|['"]$/g, '');
+const CLAUSE_RANK = {SELECT:0, FROM:1, WHERE:2, GROUP:3, HAVING:4, ORDER:5, LIMIT:6};
+function clauseNote(U) { // names the clause that is out of place, instead of a vague "syntax" complaint
+  const nm = w => w === 'ORDER' ? 'ORDER BY' : w === 'GROUP' ? 'GROUP BY' : w;
+  if (U[0] === 'SELECT') { let last = -1, lastName = '';
+    for (const w of U) { if (!Object.prototype.hasOwnProperty.call(CLAUSE_RANK, w)) continue; const r = CLAUSE_RANK[w];
+      if (r < last) return `${nm(w)} is out of place: it has to come before ${nm(lastName)}. A query goes in this order: SELECT, FROM, WHERE, ORDER BY, LIMIT.`;
+      if (r === last && w === 'WHERE') return 'WHERE appears twice. Join the two conditions with AND or OR inside a single WHERE.';
+      if (r > last) { last = r; lastName = w; } } }
+  if (U[0] === 'UPDATE' && U.includes('SET') && U.includes('WHERE') && U.indexOf('WHERE') < U.indexOf('SET')) return 'WHERE is out of place: UPDATE needs SET first, to say what changes, and then WHERE, to say which rows.';
+  if (U[0] === 'DELETE' && U.includes('FROM') && U.includes('WHERE') && U.indexOf('WHERE') < U.indexOf('FROM')) return 'WHERE is out of place: DELETE FROM and the table name come first, then WHERE.';
+  if (U[0] === 'INSERT' && U.includes('VALUES') && U.includes('INTO') && U.indexOf('VALUES') < U.indexOf('INTO')) return 'VALUES is out of place: INSERT INTO, the table and its columns come first, then VALUES.';
+  return '';
+}
 function explainError(m, sql) {
   const t = tok(sql), U = t.map(x => x.toUpperCase()), T = tables(), C = allCols(), known = new Set([...T, ...C].map(x => x.toLowerCase()));
   const value = w => words().find(v => v.toLowerCase() === w.toLowerCase());
@@ -1174,13 +1192,15 @@ function explainError(m, sql) {
   if (!['SELECT', 'UPDATE', 'INSERT', 'DELETE', 'CREATE'].includes(U[0])) return 'Our questions start with SELECT.';
   if (/^(FROM|WHERE)$/.test(U[1])) return 'Say which columns you want between SELECT and FROM. Use * for all of them.';
   for (let i = 1; i < t.length; i++) if (t[i] === ',' && /^(FROM|,)$/.test(U[i + 1] || '')) return `There is an extra comma before ${t[i + 1]}.`;
-  if ((x = m.match(/near "(.+)": syntax/))) return `I lost the thread at "${x[1]}". Look at that piece, and at the one just before it.`;
+  const co = clauseNote(U); if (co) return co;
+  if ((x = m.match(/near "(.+)": syntax/))) { const k = t.findIndex(w => w.toUpperCase() === x[1].toUpperCase()), before = k > 0 ? t[k - 1] : ''; return `"${x[1]}" doesn't fit where it is${before ? `, right after "${before}"` : ''}. Check that piece, and that every comma, bracket and quote is where it belongs.`; }
   return "I couldn't follow that one, and I've read Towers' building plans. Try a smaller question first, then add to it.";
 }
 function quiet(sql, res) { // queries that run without complaint but probably don't say what she meant
   const t = tok(sql), U = t.map(x => x.toUpperCase()), C = allCols(), lc = C.map(c => c.toLowerCase());
   const AGG = ['COUNT','SUM','AVG','MIN','MAX'], f0 = U.indexOf('FROM');
   if (f0 > 0 && !U.includes('GROUP') && U.slice(1, f0).some(x => AGG.includes(x))) { let depth = 0; for (let i = 1; i < f0; i++) { if (t[i] === '(') depth++; else if (t[i] === ')') depth--; else if (!depth && lc.includes(t[i].toLowerCase()) && !AGG.includes(U[i - 1])) return U.slice(1, f0).filter(x => AGG.includes(x)).every(x => x === 'MIN' || x === 'MAX') ? `That worked, and SQLite lets this one through on purpose: with MIN or MAX, the ${t[i]} it shows comes from the row that has the smallest or biggest value. Most databases refuse it, though, so ORDER BY with LIMIT 1 is the habit that works everywhere.` : `That ran, but the ${t[i]} it shows is just one row SQLite happened to pick. A COUNT or SUM describes all the rows together, not any one of them. Most databases would refuse this query.`; } }
+  { const ne = t.findIndex(x => x === '<>' || x === '!='); if (ne > 0 && f0 > 0 && /^[\p{L}_]/u.test(t[ne - 1])) { const col = t[ne - 1], tb = t[f0 + 1]; try { if (ask(db, `SELECT COUNT(*) FROM ${tb} WHERE ${col} IS NULL`).rows[0][0] > 0) return `That ran. One thing to know: <> skips rows where ${col} is NULL (nothing written down), because NULL is not equal to anything and not different from anything either. If you want those rows too, add OR ${col} IS NULL.`; } catch (e) {} } }
   const f = U.indexOf('FROM'), num = ['id','hunger','energy','amount'], cmp = ['=','==','<>','!=','>','<','>=','<='];
   for (let i = 1; i < (f < 0 ? t.length : f); i++) if (lc.includes(t[i - 1].toLowerCase()) && lc.includes(t[i].toLowerCase())) return `I think a comma is missing. Without it, SQL shows ${t[i - 1]} and merely labels it "${t[i]}".`;
   for (let i = 1; i < t.length; i++) {
@@ -1320,6 +1340,7 @@ function restoreRows(table, before) { db.run(`DELETE FROM ${table}`); for (const
 async function change(sql, t) {
   const verb = verbOf(sql), tbl = tableOf(sql), quest = t && t.change && !S.passed ? t : null;
   const steps = [], say = () => { $('trace').innerHTML = steps.map((s, i) => `<li${i === steps.length - 1 ? ' class="now"' : ''}><code>${esc(s[0])}</code> ${esc(s[1])}</li>`).join(''); };
+  if (verb === 'UPDATE') { const u = tok(sql).map(x => x.toUpperCase()), si0 = u.indexOf('SET'), wi0 = u.indexOf('WHERE'); if (si0 > 0 && u.slice(si0 + 1, wi0 > 0 ? wi0 : u.length).includes('AND')) { tries++; msg = {say: 'To change more than one column, separate the changes with a comma, not AND: SET hunger = 0, energy = 100. AND belongs in WHERE. Nothing has changed.', aside: habitSays('wrong')}; return done(); } }
   if (verb === 'CREATE') {
     const c = new SQL.Database(db.export()); let mine; try { c.run(sql); mine = tableInfo(c, tbl); } finally { c.close(); }
     if (quest) { const wrong = judgeCreate(quest, tbl, mine); if (wrong) { tries++; msg = {say: wrong, aside: habitSays('wrong')}; return done(); } }
