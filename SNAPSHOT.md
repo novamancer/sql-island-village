@@ -1,6 +1,6 @@
 # SQL Island: project snapshot
 
-Snapshot date: 2026-12-18 (Pacific). Live game: https://novamancer.github.io/sql-island-village/
+Snapshot date: 2026-12-18, evening (Pacific). Round: playtest fixes after era 3. Live game: https://novamancer.github.io/sql-island-village/
 Repo: https://github.com/novamancer/sql-island-village (main branch, deployed by GitHub Pages)
 
 ## What's playable
@@ -25,6 +25,9 @@ Villagers: Drift (fisher), Marigold (farmer), Towers (builder), Onion (gatherer)
 - Habit explains errors and quiet mistakes in plain words; raw engine errors are never shown.
 - Notebook: side panel on wide screens, Notes sheet on phones; "Note it" copies any game text; kept separate from the save.
 - Title screen: Begin / Continue / Start a new island.
+- Correct answers get a clear moment: a "Solved!" stamp on the island and a "✓ Solved!" heading on Habit's card.
+- The answer table sits directly under the FROM/WHERE/SELECT steps; Habit's lesson follows it.
+- The piece tray opens on the group the current gap needs (and follows each gap); tabs are labelled as groups and the needed one pulses.
 
 ## Amelia's rulings so far
 Hex-tile art; SELECT results send the helpers; time moves on "Next day" plus the "You've completed the day" prompt; sequel-named villagers; island name SQL Island; eras swapped (Lighthouse is era 2, Storehouse era 3); DISTINCT stays in era 2; both reflection upgrades approved (on-island query runs, performance-based help, placement quest); capstone approved (final era repairs storm-scrambled records); notebook approved; installable like Japanese Village.

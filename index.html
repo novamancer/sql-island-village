@@ -130,6 +130,20 @@ body.notes-open #toast{bottom:calc(62vh + 12px)}
 .v .rank{position:absolute;top:10px;left:0;width:20px;height:20px;border-radius:50%;background:var(--kw);color:#fff;font:700 12px/20px system-ui;text-align:center;animation:pop .3s ease-out;z-index:2}
 #island .lit-lh .beam{animation:beam 2.4s ease-in-out infinite}#island .lit-lh .lamp{fill:#ffd35c}
 @keyframes beam{0%,100%{opacity:.15}50%{opacity:.7}}
+#island .win{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:6;background:#1d6b57;color:#fff;font:800 26px/1 system-ui,sans-serif;padding:14px 22px 14px 16px;border-radius:18px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px #17323a55,0 0 0 4px #ffd35c;animation:winpop .5s cubic-bezier(.2,1.6,.4,1),winout .5s ease-in 2.1s forwards;pointer-events:none}
+#island .win span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ffd35c;color:#17323a;font-size:22px}
+@keyframes winpop{from{transform:translate(-50%,-50%) scale(.3);opacity:0}}@keyframes winout{to{opacity:0;transform:translate(-50%,-60%)}}
+.say .solved{margin:0 0 6px;font:800 21px/1.2 system-ui,sans-serif;color:var(--go);display:flex;align-items:center;gap:8px}
+.say .solved span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--go);color:#fff;font-size:16px}
+.say.good{border-width:2.5px;box-shadow:0 0 0 4px #1d6b5722}
+.say.good .main{width:100%;min-height:52px;font-size:18px}
+.plabel{margin:0;padding:8px 12px 0;font-size:13.5px;color:var(--soft);background:#f3f8f7}
+.tabs{gap:4px;padding:6px 8px 8px;border-bottom:1.5px solid var(--line)}
+.tabs button{border:1.5px solid var(--line)!important;border-radius:10px;background:#fff;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
+.tabs button.wants{border-color:var(--go)!important;color:var(--go);animation:wants 1.2s ease-in-out infinite}
+@keyframes wants{50%{box-shadow:0 0 0 4px #1d6b5733}}
+#output:empty{display:none}#output{margin-top:8px}.outlabel{margin:6px 0 2px;font-size:13.5px;font-weight:700;color:var(--go);text-transform:uppercase;letter-spacing:.04em}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style></head><body><div class="wrap"><main>
 <p id="loading">Opening the island…</p>
@@ -138,7 +152,7 @@ body.notes-open #toast{bottom:calc(62vh + 12px)}
 <div id="tsure" hidden><p>Start a new island from day 1? Your notes are kept.</p><div class="two"><button class="plain" id="tyes">Yes, start fresh</button><button class="plain" id="tno">No, keep mine</button></div></div></section>
 <div id="game" hidden>
 <div id="scene"><header><h1 id="day"></h1><span class="hbtns"><button class="plain" id="notesBtn" aria-expanded="false">Notes</button><button class="plain" id="next-day">Next day</button></span></header>
-<div id="island"></div><ol id="trace" aria-live="polite"></ol><p id="look" aria-live="polite"></p></div>
+<div id="island"></div><p id="look" aria-live="polite"></p><ol id="trace" aria-live="polite"></ol><div id="output" aria-live="polite"></div></div>
 <div id="task"><div id="habit"></div><div><p id="kind"></p><p id="ask"></p><button class="plain" id="skipPlace" hidden>Start from the beginning</button></div><button class="noteit" data-note="ask">Note it</button></div>
 <div id="moveon" class="two"><button class="main" id="go">Move on</button><button class="plain" id="stay">Stay a while</button></div>
 <div id="answer" aria-live="polite"></div>
@@ -953,7 +967,7 @@ function quiet(sql, res) { // queries that run without complaint but probably do
   }
   return '';
 }
-let busy = false, outs = [], trace = null, ranks = {};
+let busy = false, outs = [], trace = null, ranks = {}, win = null;
 const pause = ms => new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
 function traceOf(sql) { // the clauses of a simple query, in the order the database really works through them
   const t = tok(sql), U = t.map(x => x.toUpperCase()), f = U.indexOf('FROM'), w = U.indexOf('WHERE'), o = U.indexOf('ORDER'), l = U.indexOf('LIMIT');
@@ -1029,7 +1043,9 @@ async function runInner() {
   if (t.restock && res.rows.length) t.thenRun = [`UPDATE stores SET amount = amount + 10 WHERE item IN (${res.rows.map(r => `'${r[0]}'`).join(', ')})`];
   if (t.thenRun) { t.thenRun.forEach(q => db.run(q)); msg.wrote = t.thenRun; delete t.thenRun; }
   if (t.then) { t.then.forEach(q => db.run(q)); msg.wrote = t.then; thanks = t.thanks; }
-  S.passed = true; save(); done();
+  S.passed = true; win = levelOf(t) === 0 && !t.place ? 'Nicely done!' : 'Solved!'; setTimeout(() => { win = null; const w = document.querySelector('#island .win'); if (w) w.remove(); }, 2600);
+  try { navigator.vibrate && navigator.vibrate(40); } catch (e) {}
+  save(); done();
 }
 function learned(t) { // the help shrinks as she succeeds, and grows back only if she asks for the whole answer
   S.m = S.m || {select:0, where:0};
@@ -1039,8 +1055,8 @@ function learned(t) { // the help shrinks as she succeeds, and grows back only i
   else if (used < 2 && tries <= 1) S.m[t.concept] = Math.min(3, L + 1);
 }
 function done() { if (document.activeElement) document.activeElement.blur(); save(); draw(); scrollTo({top:0, behavior:'smooth'}); }
-function setText(s) { S.text = s; sel = null; ptab = 'clauses'; const t = tok(s), g = t.indexOf('___'); cur = t.length; if (g >= 0) sel = g; }
-function fresh_quest() { msg = rows = thanks = look = trace = null; picked = []; outs = []; ranks = {}; hints = 0; tries = 0; if ($('trace')) $('trace').innerHTML = ''; setText(startOf(task())); }
+function setText(s) { S.text = s; sel = null; ptab = 'clauses'; const t = tok(s), g = t.indexOf('___'); cur = t.length; if (g >= 0) sel = g; followGap(); }
+function fresh_quest() { win = null; msg = rows = thanks = look = trace = null; picked = []; outs = []; ranks = {}; hints = 0; tries = 0; if ($('trace')) $('trace').innerHTML = ''; setText(startOf(task())); }
 function advance() { // marks the current task finished and moves to whatever is next
   const i = taskId(); if (i >= 0) S.done.push(i);
   S.passed = false; S.rest = false; fresh_quest();
@@ -1183,12 +1199,28 @@ function drawIsland() {
   v.forEach(([n, job, hu], i) => { const [k, r] = SPOTS[n] || [3, 3], [x, y] = hc(k, r);
     h += `<button class="v${picked.includes(n) ? ' on' : ''}${look === n ? ' sel' : ''}${outs.includes(n) ? ' out' : ''}" data-look="${n}" style="${pos(x, y)};animation-delay:${-i * .37}s" aria-label="${n}, ${job || 'no job'}, hunger ${hu}">${thanks && picked.includes(n) ? `<em>${thanks}</em>` : ''}<i>${folkSVG(n, n === 'Boogaloo')}</i><span>${n}<small${job === null ? ' class="nul"' : ''}>${job === null ? 'NULL' : esc(job)}</small></span><u><s style="width:${hu}%"></s></u>${ranks[n] ? `<b class="rank">${ranks[n]}</b>` : ''}</button>`; });
   $('island').style.aspectRatio = `${ISLAND_W.toFixed(0)} / ${ISLAND_H.toFixed(0)}`;
+  if (win) h += `<div class="win" role="status"><span>✓</span>${win}</div>`;
   $('island').innerHTML = h;
   $('look').innerHTML = lookHTML() + (look ? '<button class="noteit" data-note="look">Note it</button>' : '');
 }
 
 const chip = (s, cls = '') => `<button class="chip ${cls}" data-add="${esc(s)}">${esc(s)}</button>`;
 let ptab = 'clauses';
+const TAB_WORD = {tables:'a table', columns:'a column', values:'a value', clauses:'a clause or sign'};
+function catOf(x) {
+  const l = String(x).toLowerCase();
+  if (tables().some(n => n.toLowerCase() === l)) return 'tables';
+  if (allCols().some(n => n.toLowerCase() === l)) return 'columns';
+  if (/^'|^\d/.test(x)) return 'values';
+  return 'clauses';
+}
+function gapTab() { // which drawer holds the piece this gap wants
+  const t = task(); if (!t || sel === null) return null;
+  const now = tok(S.text), ref = tok(t.ref);
+  if (now[sel] !== '___' || now.length !== ref.length) return null;
+  return catOf(ref[sel]);
+}
+function followGap() { const g = gapTab(); if (g && guide() !== 'off') ptab = g; }
 const fastOn = () => (S.fast || []).includes(taskId());
 const canFast = () => { const t = task(); return !!(t && !t.place && levelOf(t) < 3 && !S.passed); };
 const locked = () => { const t = task(); return !!(t && levelOf(t) === 0 && !S.passed); };
@@ -1218,7 +1250,7 @@ function drawDoor() {
   const t = tok(S.text), C = '<span class="caret"></span>';
   $('pieces').innerHTML = lock ? t.map(x => `<span class="piece${KW.includes(x.toUpperCase()) ? ' kw' : ''}">${esc(x)}</span>`).join('') :
     (cur === 0 && sel === null ? C : '') + t.map((x, i) => `<button class="piece${x === '___' ? ' gap' : ''}${KW.includes(x.toUpperCase()) ? ' kw' : ''}" aria-pressed="${sel === i}" data-piece="${i}">${x === '___' ? 'fill me' : esc(x)}</button>${sel === null && cur === i + 1 ? C : ''}`).join('') + (t.length ? '' : '<span class="ghost">Tap pieces below to build your query</span>');
-  $('tip').textContent = lock ? '' : sel !== null ? (t[sel] === '___' ? 'Tap a piece below to fill the gap.' : `Swap "${t[sel]}" by tapping a piece below, or remove it.`) : t.length ? 'Tap a piece to swap or remove it.' : '';
+  $('tip').textContent = lock ? '' : sel !== null ? (t[sel] === '___' ? (gapTab() ? `This gap wants ${TAB_WORD[gapTab()]}. Tap one below.` : 'Tap a piece below to fill the gap.') : `Swap "${t[sel]}" by tapping a piece below, or remove it.`) : t.length ? 'Tap a piece to swap or remove it.' : '';
   $('del').disabled = sel === null && cur === 0;
   if (lock) return;
   const tabs = [['clauses','Clauses'],['tables','Tables'],['columns','Columns'],['values','Values']];
@@ -1231,7 +1263,8 @@ function drawDoor() {
     body = `<h3>Numbers</h3><div class="swipe">${[...(S.day >= 3 ? [1,2,3,5] : []),0,10,20,30,40,50,60,70,80,90,100].map(s => chip(s)).join('')}</div>` +
       grp.map(([c, q]) => `<h3>Words in <code>${c}</code></h3><div>${ask(db, q).rows.map(r => chip(`'${r[0]}'`)).join('')}</div>`).join('');
   }
-  $('palette').innerHTML = `<div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${ptab === k}">${l}</button>`).join('')}</div><div class="drawer">${body}</div>`;
+  const want = gapTab();
+  $('palette').innerHTML = `<p class="plabel">Pieces, in four groups. Tap a group to switch.</p><div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${ptab === k}"${want === k && ptab !== k ? ' class="wants"' : ''}>${l}</button>`).join('')}</div><div class="drawer">${body}</div>`;
 }
 function draw() {
   const t = task(); drawIsland();
@@ -1243,12 +1276,13 @@ function draw() {
   $('ask').hidden = S.passed; $('task').hidden = S.passed && !!t; $('habit').innerHTML = folkSVG('Habit'); $('moveon').hidden = !!t || over || S.rest; $('hint').hidden = !t || S.passed || !S.door || guide() === 'off' || levelOf(t) === 0; if (t) $('hint').textContent = nextHint(t); $('skipPlace').hidden = !(t && t.place && !S.passed);
   $('warn').hidden = canSave; drawDoor();
   let h = '';
-  if (msg) { h += `<div class="say${msg.good ? ' good' : ''}"><button class="noteit" data-note="say">Note it</button><b>${ELDER}</b><p>${esc(msg.say)}</p>${msg.raw ? `<details><summary>What the database said</summary><code>${esc(msg.raw)}</code></details>` : ''}${msg.wrote ? `<p class="small">What the helpers wrote to do it:</p><pre>${esc(msg.wrote.join(';\n'))};</pre>` : ''}${S.passed && msg.good ? '<button class="main" id="next">Carry on</button>' : ''}</div>`; }
-  if (rows) h += `<div class="rowshead"><code>${esc(ran)}</code><button class="noteit" data-note="rows">Note it</button></div><div class="scroll"><table><thead><tr>${rows.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.rows.map(r => `<tr>${r.map(c => `<td${typeof c === 'number' ? ' class="n"' : ''}>${c === null ? '<i>NULL</i>' : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small">${rows.rows.length === 200 ? 'First 200 rows' : rows.rows.length + (rows.rows.length === 1 ? ' row' : ' rows')}</p>`;
-  $('answer').innerHTML = h;
+  if (msg) { h += `<div class="say${msg.good ? ' good' : ''}"><button class="noteit" data-note="say">Note it</button>${msg.good ? `<p class="solved"><span>✓</span> ${S.passed && task() && levelOf(task()) === 0 && !task().place ? 'Nicely done!' : 'Solved!'}</p>` : ''}<b>${ELDER}</b><p>${esc(msg.say)}</p>${msg.raw ? `<details><summary>What the database said</summary><code>${esc(msg.raw)}</code></details>` : ''}${msg.wrote ? `<p class="small">What the helpers wrote to do it:</p><pre>${esc(msg.wrote.join(';\n'))};</pre>` : ''}${S.passed && msg.good ? '<button class="main" id="next">Carry on</button>' : ''}</div>`; }
+  let out = '';
+  if (rows) out += `<p class="outlabel">The answer</p><div class="rowshead"><code>${esc(ran)}</code><button class="noteit" data-note="rows">Note it</button></div><div class="scroll"><table><thead><tr>${rows.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.rows.map(r => `<tr>${r.map(c => `<td${typeof c === 'number' ? ' class="n"' : ''}>${c === null ? '<i>NULL</i>' : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small">${rows.rows.length === 200 ? 'First 200 rows' : rows.rows.length + (rows.rows.length === 1 ? ' row' : ' rows')}</p>`;
+  $('answer').innerHTML = h; $('output').innerHTML = out;
   $('tables').innerHTML = tables().map(n => `<p><b>${n}</b><br>${columns(n).join(', ')}</p>`).join('');
 }
-function addPiece(s) { const t = tok(S.text); if (sel !== null) { t[sel] = s; cur = sel + 1; } else { t.splice(cur, 0, s); cur++; } sel = null; S.text = join(t); const g = t.indexOf('___'); if (g >= 0) sel = g; if (guide() === 'guided') ptab = suggestTab(tok(S.text)); save(); drawDoor(); }
+function addPiece(s) { const t = tok(S.text); if (sel !== null) { t[sel] = s; cur = sel + 1; } else { t.splice(cur, 0, s); cur++; } sel = null; S.text = join(t); const g = t.indexOf('___'); if (g >= 0) sel = g; if (gapTab()) followGap(); else if (guide() === 'guided') ptab = suggestTab(tok(S.text)); save(); drawDoor(); }
 function wire() {
   const on = (id, f) => $(id).addEventListener('click', f);
   const door = d => { $('sql').blur(); S.door = d; S.text = clean(S.text); setText(S.text); save(); draw(); };
@@ -1261,7 +1295,7 @@ function wire() {
   on('yes', () => { const d = S.door, g = S.guide; fresh(); S.door = d; S.guide = g || 'guided'; $('sure').hidden = true; fresh_quest(); save(); draw(); scrollTo(0, 0); });
   document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.add !== undefined) addPiece(b.dataset.add);
-    else if (b.dataset.piece !== undefined) { const i = +b.dataset.piece; if (sel === i) { sel = null; cur = i + 1; } else sel = i; drawDoor(); }
+    else if (b.dataset.piece !== undefined) { const i = +b.dataset.piece; if (sel === i) { sel = null; cur = i + 1; } else { sel = i; followGap(); } drawDoor(); }
     else if (b.dataset.guide) { S.guide = b.dataset.guide; save(); draw(); }
     else if (b.id === 'fast') { S.fast = [...(S.fast || []), taskId()]; setText(''); hints = 0; tries = 0; msg = null; save(); draw(); }
     else if (b.id === 'skipPlace') { advance(); save(); draw(); scrollTo(0, 0); }
