@@ -44,3 +44,8 @@ Era 4, Feeding Day: UPDATE ... WHERE, with a preview-then-keep-or-undo step and 
 
 ## Files
 index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-512.png · README.md · progression-tutorial-research.md (research report) · SNAPSHOT.md (this file)
+
+## Round: Habit's personality (Dec 19)
+- Every solve, wrong answer and error now ends with a short italic aside in Habit's voice (HABIT bank in index.html: 10 for solves, 6 for wrong answers, 4 for errors). The lesson stays in the main line, so the asides carry no teaching. Rotates without repeating back to back.
+- A few fixed lines got his voice too (empty Run, changing-query notice, the can't-follow fallback).
+- Service worker cache sqli-10.

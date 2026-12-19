@@ -32,7 +32,7 @@ body.typing #scene{display:none}
 #sql{display:block;width:100%;margin-top:10px;min-height:92px;padding:11px;font-size:17px;line-height:1.5;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);resize:vertical}
 #keys{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:7px}#keys button{min-height:44px;padding:0;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:17px}
 .bar{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.bar .main{flex:1}
-.say{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}.say.good{border-color:var(--go);background:#eaf6ef}.say p{margin:3px 0 8px}
+.say{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}.say.good{border-color:var(--go);background:#eaf6ef}.say p{margin:3px 0 8px}.say .aside{font-style:italic;color:#6b5a3e;margin-top:-2px}
 pre{white-space:pre-wrap;font-size:14px;margin:0 0 12px;overflow-wrap:anywhere}code{font-size:14px}summary{min-height:32px;cursor:pointer}
 .scroll{overflow-x:auto;border:1.5px solid var(--line);border-radius:10px;background:#fff}table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #dde9e7;white-space:nowrap}th{background:#e4f0ee}tr:last-child td{border:0}.n{text-align:right;font-variant-numeric:tabular-nums}td i{color:var(--soft)}
 #build{display:block}#palette .swipe{flex-wrap:nowrap;overflow-x:auto;margin-right:-14px;padding:0 14px 6px 0}.swipe .chip{flex:none}#moveon{margin-bottom:22px}main>div>details{margin-top:18px}#keys button{white-space:nowrap}
@@ -647,6 +647,42 @@ const FOLK = {
   Habit:    'Elder. Looks around first, then asks. Every time.',
   Boogaloo: 'Child. Has been dancing since breakfast. No job yet.'
 };
+// Habit's own asides: a short line of his character after each outcome. They never carry the lesson,
+// which stays in the main line, so they can be cut without losing anything.
+const HABIT = {
+  win: [
+    "Looked first, then asked. That's my whole philosophy, and now it's yours too.",
+    "Clean as a fresh net. Drift would approve, then probably sail into the dock.",
+    "I'd carve that one into the meeting stone, if Towers hadn't already carved two.",
+    "Marigold knew you'd get it. Marigold says that about everything, but this time it's true.",
+    "Boogaloo is dancing about it. To be fair, Boogaloo was already dancing.",
+    "The database didn't even blink. I've known it for years. That's high praise.",
+    "In my day we asked questions by shouting across the beach. This is much better.",
+    "Onion is so pleased a cardigan came off. There are still four on.",
+    "Write that one down. I'm keeping a list of your good ones, and it's getting long.",
+    "That's the sort of query I'd hang above the fireplace.",
+  ],
+  wrong: [
+    "Ah. Close, and close is where every good query starts.",
+    "Hmm. The database did exactly what you said, which isn't quite what you meant. It does that to me too.",
+    "Not yet, and nothing broke. Wrong answers are free on this island. I checked.",
+    "I've made that exact mistake myself. Twice before breakfast, once.",
+    "Let's look around first, then ask again. It's never failed me. Well. Rarely.",
+    "No harm done. The village didn't even notice.",
+  ],
+  error: [
+    "The database is squinting at that one.",
+    "Don't worry. That only puzzled the database, not the village.",
+    "Ah, the database has its fussy hat on.",
+    "Even I've confused it. Once I asked for the moon and it asked me which table.",
+  ],
+};
+let habitLast = '';
+function habitSays(kind, seed) {
+  const a = HABIT[kind]; let i = Math.abs(seed) % a.length;
+  if (a[i] === habitLast) i = (i + 1) % a.length;
+  return (habitLast = a[i]);
+}
 const DAY_DONE = "You've completed the day, would you like to move on?";
 // Each quest teaches one concept. How much of the query is filled in depends on how she has been doing
 // with that concept (S.m), not on the day: 0 = full worked example, 1 = last piece missing,
@@ -943,7 +979,7 @@ function explainError(m, sql) {
   if (/^(FROM|WHERE)$/.test(U[1])) return 'Say which columns you want between SELECT and FROM. Use * for all of them.';
   for (let i = 1; i < t.length; i++) if (t[i] === ',' && /^(FROM|,)$/.test(U[i + 1] || '')) return `There is an extra comma before ${t[i + 1]}.`;
   if ((x = m.match(/near "(.+)": syntax/))) return `I lost the thread at "${x[1]}". Look at that piece, and at the one just before it.`;
-  return "I couldn't follow that one. Try a smaller question first, then add to it.";
+  return "I couldn't follow that one, and I've read Towers' building plans. Try a smaller question first, then add to it.";
 }
 function quiet(sql, res) { // queries that run without complaint but probably don't say what she meant
   const t = tok(sql), U = t.map(x => x.toUpperCase()), C = allCols(), lc = C.map(c => c.toLowerCase());
@@ -1026,18 +1062,18 @@ async function runInner() {
   if (document.activeElement) document.activeElement.blur();
   const sql = clean(S.text).trim(), t = task(); ran = sql; picked = []; thanks = null; rows = null; look = null; trace = null; outs = []; $('trace').innerHTML = '';
   if (S.text !== sql) S.text = sql;
-  if (!sql) { msg = {say:'Nothing to run yet. A question usually starts with SELECT.'}; return done(); }
+  if (!sql) { msg = {say:'Nothing to run yet. Even I need a question before I can answer it. A question usually starts with SELECT.'}; return done(); }
   let res;
-  try { res = ask(db, sql); } catch (e) { tries++; msg = {say: explainError(e.message, sql)}; return done(); }
-  if (!/^(SELECT|WITH|VALUES|PRAGMA|EXPLAIN)$/i.test(tok(sql)[0] || '')) { msg = {say:'That kind of query changes the island. We will learn those on a later day. I kept everything just as it was.'}; return done(); }
+  try { res = ask(db, sql); } catch (e) { tries++; msg = {say: explainError(e.message, sql), aside: habitSays('error', S.day + tries)}; return done(); }
+  if (!/^(SELECT|WITH|VALUES|PRAGMA|EXPLAIN)$/i.test(tok(sql)[0] || '')) { msg = {say:'Ooh, that kind of query changes the island. Patience, we get to those on a later day. I kept everything just as it was.'}; return done(); }
   msg = null; draw(); await showRun(sql, res);
   rows = res;
   if (/\bvillagers\b/i.test(sql)) picked = peopleIn(db, res) || [];
   const odd = quiet(sql, res);
   if (!t || S.passed) { msg = {say: odd || (res.rows.length ? `${res.rows.length} row${res.rows.length === 1 ? '' : 's'}. Ask anything you like.` : 'That ran fine, and nothing matched.')}; return done(); }
   const wrong = judge(t, sql, res);
-  if (wrong) { tries++; msg = {say: odd || wrong}; return done(); }
-  msg = {say: t.ok + (odd ? ' ' + odd : ''), good:true};
+  if (wrong) { tries++; msg = {say: odd || wrong, aside: habitSays('wrong', S.done.length + tries)}; return done(); }
+  msg = {say: t.ok + (odd ? ' ' + odd : ''), good:true, aside: habitSays('win', S.done.length * 3 + S.day)};
   learned(t);
   if (t.keeper && res.rows.length) { const n = res.rows[0][0]; t.thenRun = [`UPDATE villagers SET energy = energy - 30 WHERE name = '${n}'`]; S.lit = true; picked = [n]; thanks = "I'll keep the lamp!"; }
   if (t.restock && res.rows.length) t.thenRun = [`UPDATE stores SET amount = amount + 10 WHERE item IN (${res.rows.map(r => `'${r[0]}'`).join(', ')})`];
@@ -1276,7 +1312,7 @@ function draw() {
   $('ask').hidden = S.passed; $('task').hidden = S.passed && !!t; $('habit').innerHTML = folkSVG('Habit'); $('moveon').hidden = !!t || over || S.rest; $('hint').hidden = !t || S.passed || !S.door || guide() === 'off' || levelOf(t) === 0; if (t) $('hint').textContent = nextHint(t); $('skipPlace').hidden = !(t && t.place && !S.passed);
   $('warn').hidden = canSave; drawDoor();
   let h = '';
-  if (msg) { h += `<div class="say${msg.good ? ' good' : ''}"><button class="noteit" data-note="say">Note it</button>${msg.good ? `<p class="solved"><span>✓</span> ${S.passed && task() && levelOf(task()) === 0 && !task().place ? 'Nicely done!' : 'Solved!'}</p>` : ''}<b>${ELDER}</b><p>${esc(msg.say)}</p>${msg.raw ? `<details><summary>What the database said</summary><code>${esc(msg.raw)}</code></details>` : ''}${msg.wrote ? `<p class="small">What the helpers wrote to do it:</p><pre>${esc(msg.wrote.join(';\n'))};</pre>` : ''}${S.passed && msg.good ? '<button class="main" id="next">Carry on</button>' : ''}</div>`; }
+  if (msg) { h += `<div class="say${msg.good ? ' good' : ''}"><button class="noteit" data-note="say">Note it</button>${msg.good ? `<p class="solved"><span>✓</span> ${S.passed && task() && levelOf(task()) === 0 && !task().place ? 'Nicely done!' : 'Solved!'}</p>` : ''}<b>${ELDER}</b><p>${esc(msg.say)}</p>${msg.aside ? `<p class="aside">${esc(msg.aside)}</p>` : ''}${msg.raw ? `<details><summary>What the database said</summary><code>${esc(msg.raw)}</code></details>` : ''}${msg.wrote ? `<p class="small">What the helpers wrote to do it:</p><pre>${esc(msg.wrote.join(';\n'))};</pre>` : ''}${S.passed && msg.good ? '<button class="main" id="next">Carry on</button>' : ''}</div>`; }
   let out = '';
   if (rows) out += `<p class="outlabel">The answer</p><div class="rowshead"><code>${esc(ran)}</code><button class="noteit" data-note="rows">Note it</button></div><div class="scroll"><table><thead><tr>${rows.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.rows.map(r => `<tr>${r.map(c => `<td${typeof c === 'number' ? ' class="n"' : ''}>${c === null ? '<i>NULL</i>' : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small">${rows.rows.length === 200 ? 'First 200 rows' : rows.rows.length + (rows.rows.length === 1 ? ' row' : ' rows')}</p>`;
   $('answer').innerHTML = h; $('output').innerHTML = out;
@@ -1317,7 +1353,7 @@ const NKEY = 'sqlIslandVillage.notes';
 function noteText(k) {
   const t = task();
   if (k === 'ask') return `${$('kind').textContent}: ${$('ask').textContent}`;
-  if (k === 'say') return `${ELDER}: ${msg.say}` + (msg.wrote ? '\n' + msg.wrote.join(';\n') + ';' : '');
+  if (k === 'say') return `${ELDER}: ${msg.say}` + (msg.aside ? ' ' + msg.aside : '') + (msg.wrote ? '\n' + msg.wrote.join(';\n') + ';' : '');
   if (k === 'query') return clean(S.text).trim();
   if (k === 'look') { const d = document.createElement('div'); d.innerHTML = lookHTML(); d.querySelectorAll('.mini').forEach(m => m.remove());
     const say = d.textContent.replace(/\s+/g, ' ').trim();
