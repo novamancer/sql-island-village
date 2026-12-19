@@ -1,12 +1,12 @@
 # SQL Island: project snapshot
 
-Last refreshed: 2026-12-19 (Pacific), after era 9. The top sections below describe the game as it stands now; the dated rounds at the bottom are the history. Live game: https://novamancer.github.io/sql-island-village/
+Last refreshed: 2026-12-19 (Pacific), after era 10. The top sections below describe the game as it stands now; the dated rounds at the bottom are the history. Live game: https://novamancer.github.io/sql-island-village/
 Repo: https://github.com/novamancer/sql-island-village (main branch, deployed by GitHub Pages)
 
 ## What's playable
 A single-file web game (index.html, SQLite in the browser via sql.js, inlined). Installable as an app (manifest.webmanifest, icon-192/512.png, sw.js offline cache, prefix `sqli-`).
 
-110 quests across 21 village days (eras 0 to 9 built):
+127 quests across 23 village days (eras 0 to 10 built):
 - Placement quest (optional): passing skips the worked examples and sets help to Hints only.
 - Era 0–1, days 1–2: SELECT, columns, WHERE (feed the hungry, blankets), AND, OR, <>.
 - Era 2, The Lighthouse, days 3–5: ORDER BY, DESC, LIMIT (lamp keeper, restock), DISTINCT (a ship's `cargo` table).
@@ -17,7 +17,8 @@ A single-file web game (index.html, SQLite in the browser via sql.js, inlined). 
 - Era 7, Two Tables, One Village, days 16–17: JOIN, nicknames, LEFT JOIN, anti-join, three-table join (foreign keys and normalization explained), self-join.
 - Era 8, The Council Counts, days 18–19: GROUP BY (cargo piles per ship and item, piles over a join), MAX and the other aggregates per pile, WHERE before GROUP BY, ranking by COUNT(*), HAVING, all clauses together, COUNT(DISTINCT).
 - Era 9, Questions Inside Questions, days 20–21: subqueries (one value, IN (SELECT ...), EXISTS), CASE labels (also with GROUP BY), UNION and UNION ALL; plus written practice: a second IN-subquery quest, NOT EXISTS, SUM over CASE.
-- Still to build: era 10 The Open Sea (free play and the repair-the-island capstone).
+- Era 10, The Open Sea, days 22–23: the storm-soaked `ledger` table (16 messy rows). Day 22 starts with written-from-scratch quests (no worked example): look at the ledger, find NULL and negative amounts, find duplicates with GROUP BY and HAVING. Then TRIM, SUBSTR, nested functions, REPLACE, `||` and ABS. Day 23 is the repair capstone, every step a Keep/Undo preview: delete duplicates (NOT IN with MIN(id)), tidy names (UPPER/LOWER/SUBSTR/TRIM), fix spelling (REPLACE and a plain UPDATE), ABS for flipped signs, COALESCE for blanks. Then a check with GROUP BY, CREATE VIEW tidy_ledger (a saved question, previewed and judged by what it shows), and a query on the view.
+- Still to build: small follow-ups (ALTER TABLE, DROP TABLE, DEFAULT, date functions) and whatever Lia and Amelia decide from the open design calls.
 
 ## Tables on the island
 villagers (id, name, job, hunger, energy) · stores (id, item, amount) · buildings (id, name, kind, built_day) · cargo (id, item, ship; arrives on day 5) · jobs (id, title, tool; she builds it on day 12) · workplaces (id, job, building; arrives on day 17).
@@ -48,7 +49,7 @@ Game-design or taste calls only (how-to-teach-SQL questions are settled by mains
 5. Per-concept "I know this" dismissal: build from era 3 on?
 
 ## Next
-Follow-ups folded into built eras: ALTER TABLE, DROP TABLE, DEFAULT (era 5); SUBSTR, REPLACE, date functions, || (era 6). Then era 10, The Open Sea: free play and the repair-the-island capstone.
+Follow-ups still owed: ALTER TABLE, DROP TABLE, DEFAULT (era 5); date functions (era 6). Era 10 is built; the `ledger` table (id, who, item, amount) arrives on day 22.
 
 ## Files
 index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-512.png · README.md · progression-tutorial-research.md (research report) · COVERAGE.md (SQL 101/102 topic map) · SNAPSHOT.md (this file)
@@ -153,3 +154,11 @@ From the six-tester playtest (report in /mnt/project-files/sql-island/playtest-e
 - Three written practice quests: IN with a subquery (Lighthouse), NOT EXISTS, SUM over CASE.
 - A returning player whose save is older than the quest list sees "Habit has news: N new quests arrived" (S.seenTotal).
 - Not done (design calls for Lia, or later): hunger is a dead meter after day 9; a real ending with credits and stats; signs for workplaces/jobs/buildings on the island; relationships/friends table (storyteller idea); a few lucky answers still slip past the hidden island (`>=` average, `name = 'Towers'` on the LIKE quest, `DELETE ... WHERE amount = 12`).
+
+## Round: era 10, The Open Sea (Dec 19, sw sqli-26)
+- Days 22-23, 17 new quests (127 in all). New table `ledger` (not in the hidden check island). New quest field `blank:true` forces help level 3, so the written-from-scratch quests have no worked example.
+- New tools: TRIM, SUBSTR, REPLACE, ABS, `||` (one token) and CREATE VIEW. Pieces appear from day 22 (day 23 for CREATE VIEW).
+- Views: judged by their columns and rows on copies (judgeView), previewed as the rows a view would show, Keep or Undo like any change. A view whose question refers to a missing table gets the plain table error plus "Nothing has been made yet."
+- Quest `must` now also applies to change quests, so the repair steps insist on the tool the lesson is about.
+- Ending text now recaps the ledger repair.
+- A DELETE or CREATE quest shown a SELECT now says "start with DELETE" (it used to always say UPDATE).

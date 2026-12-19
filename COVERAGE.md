@@ -37,10 +37,13 @@ Checked 2026-12-19 against a standard intro curriculum. Status: **Built** = play
 | Foreign keys (named), how tables link, normalization (explained) | Built (days 16-17, era 7); FOREIGN KEY syntax not typed | Era 7 |
 | ALTER TABLE, DROP TABLE | Folded in, not built yet | (Era 5, a later day) |
 | Transactions (BEGIN, COMMIT, ROLLBACK) | Built (Dec 19): every change is Keep (COMMIT) or Undo (ROLLBACK) | Era 4 onward |
-| Exploring a schema (sqlite_master, PRAGMA table_info) | Folded in | (Era 6 onward, then Era 10) |
-| Views, indexes | Folded in | (Era 10 sandbox) |
+| Exploring a schema (sqlite_master, PRAGMA table_info) | Built (day 15, era 6) | Era 6 |
+| Views | Built (day 23, era 10): CREATE VIEW tidy_ledger and a query on it | Era 10 |
+| Indexes | Explained only if a later round adds it | (Era 10 follow-up) |
 | CTEs (WITH), window functions | Open question for Amelia | (Era 10 sandbox suggested) |
-| String and date functions (LOWER, LENGTH, SUBSTR, date) | Folded in | (Era 6) |
+| String functions (UPPER, LOWER, LENGTH, TRIM, SUBSTR, REPLACE, ||) and ABS | Built (days 14 and 22) | Eras 6 and 10 |
+| Date functions | Folded in, not built yet | (Era 6 follow-up) |
+| Data cleaning (duplicates, NULLs, typos, case) | Built (days 22-23, era 10) | Era 10 |
 
 ## Decision (Dec 19)
 Chosen: fold every gap into the existing eras, no new era.
