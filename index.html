@@ -719,7 +719,28 @@ const TASKS = [
   teach:"Let's thank whoever built the lighthouse. This finds the villager whose job is builder. Tap Run.",
   goal:"Let's thank whoever built the lighthouse. Find the name of the villager whose job is builder.",
   ok:"Towers, of course. Asked for one tower, built one this time.",
-  hint:"WHERE job = 'builder', with the word in single quotes."}
+  hint:"WHERE job = 'builder', with the word in single quotes."},
+ {day:5, concept:'limit', ref:'SELECT * FROM cargo LIMIT 3',
+  teach:"The lighthouse worked: a supply ship came in overnight and left crates on the dock. They're written in a new table called cargo. Before reading all of it, peek. This shows the first 3 rows. Tap Run.",
+  goal:"The lighthouse worked: a supply ship came in overnight and left crates on the dock. They're written in a new table called cargo. Before reading all of it, peek: show every column of the first 3 rows.",
+  ok:'Each crate is a row: what is inside, and which ship brought it. The same ship and the same goods turn up more than once.',
+  hint:'SELECT * FROM cargo, then LIMIT 3.'},
+ {day:5, concept:'distinct', ref:'SELECT DISTINCT ship FROM cargo',
+  teach:'Several crates came off the same ship, so a list of ships would repeat itself. DISTINCT, right after SELECT, removes repeated rows. This lists each ship once. Tap Run.',
+  goal:'Several crates came off the same ship, so a list of ships would repeat itself. DISTINCT, right after SELECT, removes repeated rows. Show each ship that visited, once.',
+  ok:'Three ships, each named once. Without DISTINCT you would see a name for every crate.',
+  hint:'SELECT DISTINCT, then the column ship, then FROM cargo.'},
+ {day:5, concept:'distinct', ref:'SELECT DISTINCT item FROM cargo',
+  teach:'Onion wants to know which kinds of goods arrived, not every crate. This shows each item once. Tap Run.',
+  goal:'Onion wants to know which kinds of goods arrived, not every crate. Show each item once.',
+  ok:'Three kinds of goods.',
+  hint:'Like the ships, but the column is item.'},
+ {day:5, concept:'distinct', ref:'SELECT DISTINCT item FROM cargo ORDER BY item', shelve:true,
+  teach:'Onion is labelling a shelf for each new kind of good, in alphabetical order. This lists each item once, sorted A to Z. Tap Run.',
+  goal:'Onion is labelling a shelf for each new kind of good, in alphabetical order. Show each item once, sorted A to Z.',
+  ok:'Shelves labelled, A to Z. Words sort alphabetically, the same way numbers sort smallest first.',
+  hint:'Your last query, with ORDER BY item at the end.',
+  then:["INSERT INTO stores (item, amount) VALUES ('flour', 2), ('nails', 2), ('rope', 3)"], thanks:null}
 
 ];
 const KINDS = ['Watch one', 'Finish one', 'Fill the shape', 'Write one'];
@@ -735,7 +756,11 @@ INSERT INTO buildings VALUES (1,'Campfire','fire',1),(2,'Storehouse','storage',1
 // A second village she never sees. A query must be right there too, so a lucky answer doesn't pass.
 const HIDDEN = SCHEMA + `INSERT INTO villagers VALUES (1,'Ash','farmer',51,39),(2,'Bryn','fisher',50,40),(3,'Cole','fisher',49,41),(4,'Dot',NULL,90,5),(5,'Elm','elder',5,95),(6,'Fig','builder',100,70),(7,'Gale','gatherer',30,12);
 INSERT INTO stores VALUES (1,'rope',3),(2,'fish',70);
-INSERT INTO buildings VALUES (1,'Hearth','fire',1),(2,'Shed','storage',1),(3,'Dock',NULL,2);`;
+INSERT INTO buildings VALUES (1,'Hearth','fire',1),(2,'Shed','storage',1),(3,'Dock',NULL,2);
+CREATE TABLE IF NOT EXISTS cargo (id INTEGER PRIMARY KEY, item TEXT, ship TEXT);
+INSERT INTO cargo VALUES (1,'tea','Skua'),(2,'tea','Skua'),(3,'salt','Tern'),(4,'tea','Tern');`;
+const CARGO = `CREATE TABLE IF NOT EXISTS cargo (id INTEGER PRIMARY KEY, item TEXT, ship TEXT);
+INSERT INTO cargo VALUES (1,'rope','Gull'),(2,'nails','Gull'),(3,'rope','Heron'),(4,'flour','Heron'),(5,'flour','Heron'),(6,'rope','Puffin'),(7,'nails','Puffin');`;
 
 /* ===== SAVE ===== */
 const KEY = 'sqlIslandVillage.prototype3'; // tasks are only ever appended, so saves carry over
@@ -826,6 +851,7 @@ function judge(t, sql, res) { // '' means right; otherwise what the elder says
   if (missing.length) return `That runs, but I don't see ${list(missing)} in the answer yet.`;
   if (extra.length) return `Everything I need is there, along with ${list(extra)}. Can you show only ${list(w)}?`;
   if (g.length !== w.length) return 'A column appears more than once. I only need each one a single time.';
+  if (/DISTINCT/i.test(t.ref) && !/DISTINCT/i.test(sql) && bag([...new Set(res.rows.map(r => JSON.stringify(r)))].map(x => JSON.parse(x))) === bag(want.rows)) return 'Everything I asked for is there, but some rows appear more than once. DISTINCT, right after SELECT, keeps each one just once.';
   if (res.rows.length < want.rows.length) return `The columns are right. I asked for ${want.rows.length} rows and this shows ${res.rows.length}, so something is leaving rows out.`;
   return `The columns are right, but I hoped for ${want.rows.length} row${want.rows.length === 1 ? '' : 's'} and this shows ${res.rows.length}.`;
 }
@@ -907,6 +933,8 @@ async function showRun(sql, res) { // let her watch the query work on the island
   }
   steps.push([`SELECT ${tr.cols}`, tr.cols === '*' ? 'Show every column of the rows that are left.' : `Show only ${tr.cols.split(',').length === 1 ? 'that column' : 'those columns'} for the rows that are left.`]); say();
   await pause(800);
+  if (/^DISTINCT\b/i.test(tr.cols)) { const before = (() => { try { return ask(db, `SELECT ${tr.cols.replace(/^DISTINCT\s+/i, '')} FROM ${tr.table} ${tr.where ? 'WHERE ' + tr.where : ''}`).rows.length; } catch (e) { return '?'; } })();
+    steps.push(['DISTINCT', `Remove repeated rows: ${before} became ${res.rows.length}.`]); say(); await pause(900); }
   let order = null;
   if (tr.order) {
     const desc = /\bDESC\b/i.test(tr.order), col = tr.order.replace(/\s+(ASC|DESC)\b/ig, '');
@@ -970,6 +998,7 @@ function nextDay() {
   const before = taskId();
   if (S.passed) advance();
   db.run('UPDATE villagers SET hunger = MIN(100, hunger + 5)'); S.day++; S.rest = false;
+  if (S.day >= 5 && !hasTable('cargo')) db.run(CARGO);
   if (S.day >= 3 && !hasBuilding('Lighthouse')) db.run("INSERT INTO buildings (name, kind, built_day) VALUES ('Lighthouse', 'tower', 3)");
   if (taskId() !== before) fresh_quest();
   save(); draw(); scrollTo(0, 0);
@@ -1017,7 +1046,8 @@ const MAP = [
 const SPOTS = {Marigold:[2,1], Onion:[4,1], Habit:[1,3], Boogaloo:[5,3], Towers:[2,5], Drift:[4,5]};
 const LOOKS = {Drift:['#5aa9d6','fisher'], Marigold:['#f0a24b','farmer'], Towers:['#e86f5a','builder'],
   Onion:['#b48ad8','gatherer'], Habit:['#8fbf86','elder'], Boogaloo:['#ff8fb1',null]};
-const SPOTS_OF = {f:'@Campfire', h:'@Storehouse', L:'@Lighthouse'};
+const SPOTS_OF = {f:'@Campfire', h:'@Storehouse', L:'@Lighthouse', d:'@cargo'};
+const hasTable = n => tables().includes(n);
 const hasBuilding = n => { try { return ask(db, `SELECT 1 FROM buildings WHERE name = '${n}'`).rows.length > 0; } catch (e) { return false; } };
 const hc = (c, r) => [PADX + HW * (c + 0.5 + 0.5 * (r & 1)), PADY + HEX + ROWH * r];
 const hexPts = (x, y, s = HEX) => [0,1,2,3,4,5].map(i => { const a = Math.PI / 180 * (60 * i - 30); return (x + s * Math.cos(a)).toFixed(1) + ',' + (y + s * Math.sin(a)).toFixed(1); }).join(' ');
@@ -1029,6 +1059,7 @@ const PROPS = {
   h: `<ellipse cx="1" cy="6" rx="17" ry="4.5" fill="#0002"/><rect x="-13" y="-10" width="26" height="16" rx="2" fill="#d9a46b"/><path d="M-17 -9 L0 -22 L17 -9 Z" fill="#b5533c"/><path d="M-17 -9 L0 -22 L17 -9" stroke="#8e3f2d" stroke-width="2" fill="none" stroke-linejoin="round"/><rect x="-4" y="-4" width="8" height="10" rx="1.5" fill="#7a4a2e"/><g transform="translate(-10 0)"><rect x="-4" y="-1" width="7" height="7" rx="1" fill="#c98f52" stroke="#8a5a3b"/></g>`,
   p: `<g transform="scale(1,.62)"><rect x="-15" y="-15" width="30" height="30" rx="4" fill="#9b6b45" transform="rotate(45)"/></g><path d="M-10 -1 L10 -1 M-6 -6 L6 -6 M-6 4 L6 4" stroke="#7e5434" stroke-width="2.4" stroke-linecap="round"/><g fill="#6fbf5a"><circle cx="-7" cy="-3" r="2.4"/><circle cx="0" cy="-3" r="2.4"/><circle cx="7" cy="-3" r="2.4"/><circle cx="-3" cy="2" r="2.4"/><circle cx="4" cy="2" r="2.4"/></g>`,
   d: `<rect x="-16" y="-8" width="30" height="13" rx="2" fill="#b98754"/><path d="M-10 -8 V5 M-4 -8 V5 M2 -8 V5 M8 -8 V5" stroke="#946a40" stroke-width="1.4"/><rect x="-15" y="5" width="3" height="7" fill="#7a5532"/><rect x="10" y="5" width="3" height="7" fill="#7a5532"/><path d="M14 2 q8 -10 16 0 z" fill="#e8f2f0" stroke="#7a5532" stroke-width="1.2"/>`};
+const CRATES = `<g transform="translate(-4 -8)"><rect x="-10" y="-9" width="10" height="9" rx="1" fill="#c98f52" stroke="#7a5532"/><rect x="1" y="-9" width="10" height="9" rx="1" fill="#d9a46b" stroke="#7a5532"/><rect x="-5" y="-18" width="10" height="9" rx="1" fill="#c98f52" stroke="#7a5532"/></g>`;
 const LIGHTHOUSE = `<path class="beam" d="M0 -40 L70 -58 L70 -22 Z M0 -40 L-70 -58 L-70 -22 Z" fill="#fff3b0" opacity="0"/><ellipse cx="1" cy="5" rx="12" ry="4" fill="#0002"/><path d="M-9 5 L-6 -32 L6 -32 L9 5 Z" fill="#fff"/><path d="M-8.2 -6 L8.2 -6 L7.6 -14 L-7.6 -14 Z M-6.9 -22 L6.9 -22 L6.5 -29 L-6.5 -29 Z" fill="#d9534f"/><path d="M-9 5 L-6 -32 L6 -32 L9 5 Z" fill="none" stroke="#17323a" stroke-width="1.4" stroke-linejoin="round"/><rect x="-6" y="-42" width="12" height="10" rx="2" fill="#7d8a8c" stroke="#17323a" stroke-width="1.2"/><circle class="lamp" cx="0" cy="-37" r="3.4" fill="#cfd6d4"/><path d="M-8 -42 L0 -49 L8 -42 Z" fill="#b5533c" stroke="#17323a" stroke-width="1.2" stroke-linejoin="round"/><rect x="-3" y="-2" width="6" height="7" rx="1" fill="#7a4a2e"/>`;
 const sign = (x, y, text, sub) => { const w = text.length * 7.6 + 16;
   return `<g data-sign="${text}" class="sign" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-2" y="-2" width="4" height="16" fill="#7a5532"/><rect x="${-w / 2}" y="-17" width="${w}" height="${sub ? 24 : 17}" rx="4" fill="#fff7e6" stroke="#7a5532" stroke-width="2"/><text y="-5" text-anchor="middle" class="signt">${text}</text>${sub ? `<text y="4" text-anchor="middle" class="signs">${sub}</text>` : ''}</g>`; };
@@ -1047,7 +1078,7 @@ function islandSVG() {
       if (c === 'g' && (k + r) % 2 === 0) tiles += `<g fill="#7fb85d"><path d="M${x - 9} ${y + 6} l2 -5 l2 5z"/><path d="M${x + 7} ${y - 7} l2 -5 l2 5z"/></g>`;
     }
     if (c === 'L') { if (hasBuilding('Lighthouse')) props += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" class="${S.lit ? 'lit-lh' : ''}">${LIGHTHOUSE}</g>`; }
-    else if (PROPS[c]) props += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${PROPS[c]}</g>`;
+    else if (PROPS[c]) props += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${PROPS[c]}${c === 'd' && hasTable('cargo') ? CRATES : ''}</g>`;
   }));
   // a dashed fence line around the village square, so it reads as one place
   MAP.forEach((row, r) => [...row].forEach((c, k) => { if (c !== 'v' && c !== 'f') return; const [x, y] = hc(k, r);
@@ -1061,7 +1092,7 @@ function islandSVG() {
 <defs><radialGradient id="sea" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#9fdbe2"/><stop offset="1" stop-color="#5fb4c9"/></radialGradient></defs>
 <rect width="100%" height="100%" fill="url(#sea)"/><g fill="none" stroke="#e6f7f7" stroke-width="2" stroke-linecap="round" opacity=".7">${waves}</g>
 <g fill="#bfeae9" opacity=".75">${shallow}</g>${tiles}<path d="${edge}" fill="none" stroke="#a5834f" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round"/>${props}
-${sign(vx + HW / 2, vy - 22, 'villagers', 'table')}${sign(hx + 2, hy - 30, 'stores', 'table')}</svg>`;
+${sign(vx + HW / 2, vy - 22, 'villagers', 'table')}${sign(hx + 2, hy - 30, 'stores', 'table')}${hasTable('cargo') ? (() => { const [dx, dy] = hc(7, 4); return sign(dx - 4, dy - 34, 'cargo', 'table'); })() : ''}</svg>`;
 }
 function folkSVG(n, small) {
   const [col, job] = LOOKS[n], S = small ? .8 : 1;
@@ -1087,6 +1118,7 @@ const cell = c => c === null ? '<i>NULL</i>' : esc(c);
 const miniTable = r => `<div class="scroll mini"><table><thead><tr>${r.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(x => `<tr>${x.map(c => `<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 function lookHTML() {
   if (!look) return 'Everyone in the village is one row of the <code>villagers</code> table. The red bar is hunger. Tap anyone, or the fire or the storehouse, to see their row.';
+  if (look === '@cargo') return `The crates on the dock are the <code>cargo</code> table:${miniTable(ask(db, 'SELECT * FROM cargo'))}`;
   if (look[0] === '@') { const b = look.slice(1), r = ask(db, `SELECT * FROM buildings WHERE name = '${b}'`);
     return `The ${b} is a row in the <code>buildings</code> table:${miniTable(r)}${b === 'Storehouse' ? `What's inside it is the <code>stores</code> table:${miniTable(ask(db, 'SELECT * FROM stores'))}` : ''}`; }
   const r = ask(db, `SELECT * FROM villagers WHERE name = '${look}'`);
@@ -1095,7 +1127,7 @@ function lookHTML() {
 function drawIsland() {
   const v = ask(db, 'SELECT name, job, hunger FROM villagers').rows; let h = islandSVG();
   const pos = (x, y) => `left:${(x / ISLAND_W * 100).toFixed(2)}%;top:${(y / ISLAND_H * 100).toFixed(2)}%`;
-  MAP.forEach((row, r) => [...row].forEach((c, k) => { if (SPOTS_OF[c] && (c !== 'L' || hasBuilding('Lighthouse'))) { const [x, y] = hc(k, r); h += `<button class="spot${look === SPOTS_OF[c] ? ' sel' : ''}" data-look="${SPOTS_OF[c]}" style="${pos(x, y)}" aria-label="${SPOTS_OF[c].slice(1)}"></button>`; } }));
+  MAP.forEach((row, r) => [...row].forEach((c, k) => { if (SPOTS_OF[c] && (c !== 'L' || hasBuilding('Lighthouse')) && (c !== 'd' || hasTable('cargo'))) { const [x, y] = hc(k, r); h += `<button class="spot${look === SPOTS_OF[c] ? ' sel' : ''}" data-look="${SPOTS_OF[c]}" style="${pos(x, y)}" aria-label="${SPOTS_OF[c].slice(1)}"></button>`; } }));
   v.forEach(([n, job, hu], i) => { const [k, r] = SPOTS[n] || [3, 3], [x, y] = hc(k, r);
     h += `<button class="v${picked.includes(n) ? ' on' : ''}${look === n ? ' sel' : ''}${outs.includes(n) ? ' out' : ''}" data-look="${n}" style="${pos(x, y)};animation-delay:${-i * .37}s" aria-label="${n}, ${job || 'no job'}, hunger ${hu}">${thanks && picked.includes(n) ? `<em>${thanks}</em>` : ''}<i>${folkSVG(n, n === 'Boogaloo')}</i><span>${n}<small${job === null ? ' class="nul"' : ''}>${job === null ? 'NULL' : esc(job)}</small></span><u><s style="width:${hu}%"></s></u>${ranks[n] ? `<b class="rank">${ranks[n]}</b>` : ''}</button>`; });
   $('island').style.aspectRatio = `${ISLAND_W.toFixed(0)} / ${ISLAND_H.toFixed(0)}`;
@@ -1112,7 +1144,7 @@ const guide = () => S.guide || 'guided';
 const CMP = ['=','>','<','>=','<=','<>'];
 function suggestTab(t) { // after a piece is added, open the drawer most likely needed next
   const x = (t[cur - 1] || '').toUpperCase(), T = tables().map(s => s.toUpperCase()), C = allCols().map(s => s.toUpperCase());
-  if (x === 'SELECT' || x === ',' || x === 'WHERE' || x === 'AND' || x === 'OR') return 'columns';
+  if (x === 'SELECT' || x === 'DISTINCT' || x === ',' || x === 'WHERE' || x === 'AND' || x === 'OR') return 'columns';
   if (x === 'FROM') return 'tables';
   if (x === 'BY') return 'columns';
   if (x === 'LIMIT') return 'values';
@@ -1137,11 +1169,11 @@ function drawDoor() {
   if (lock) return;
   const tabs = [['clauses','Clauses'],['tables','Tables'],['columns','Columns'],['values','Values']];
   let body = '';
-  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR', ...(S.day >= 3 ? ['ORDER BY','ASC','DESC','LIMIT'] : [])].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div><h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>`;
+  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR', ...(S.day >= 3 ? ['ORDER BY','ASC','DESC','LIMIT'] : []), ...(S.day >= 5 ? ['DISTINCT'] : [])].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div><h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>`;
   if (ptab === 'tables') body = `<div>${tables().map(s => chip(s, 'tbl')).join('')}</div>`;
   if (ptab === 'columns') body = tables().map(n => `<h3>in <code>${n}</code></h3><div>${columns(n).map(s => chip(s)).join('')}</div>`).join('');
   if (ptab === 'values') {
-    const grp = [['job', 'SELECT DISTINCT job FROM villagers WHERE job IS NOT NULL'], ['name', 'SELECT name FROM villagers'], ['item', 'SELECT item FROM stores']];
+    const grp = [['job', 'SELECT DISTINCT job FROM villagers WHERE job IS NOT NULL'], ['name', 'SELECT name FROM villagers'], ['item', 'SELECT item FROM stores'], ...(hasTable('cargo') ? [['ship', 'SELECT DISTINCT ship FROM cargo']] : [])];
     body = `<h3>Numbers</h3><div class="swipe">${[...(S.day >= 3 ? [1,2,3,5] : []),0,10,20,30,40,50,60,70,80,90,100].map(s => chip(s)).join('')}</div>` +
       grp.map(([c, q]) => `<h3>Words in <code>${c}</code></h3><div>${ask(db, q).rows.map(r => chip(`'${r[0]}'`)).join('')}</div>`).join('');
   }
@@ -1201,6 +1233,7 @@ function noteText(k) {
   if (k === 'query') return clean(S.text).trim();
   if (k === 'look') { const d = document.createElement('div'); d.innerHTML = lookHTML(); d.querySelectorAll('.mini').forEach(m => m.remove());
     const say = d.textContent.replace(/\s+/g, ' ').trim();
+    if (look === '@cargo') return 'The crates on the dock are the cargo table:\n' + plain(ask(db, 'SELECT * FROM cargo'));
     if (look[0] === '@') { const b = look.slice(1); return `The ${b} is a row in the buildings table:\n` + plain(ask(db, `SELECT * FROM buildings WHERE name = '${b}'`)) + (b === 'Storehouse' ? "\nWhat's inside it is the stores table:\n" + plain(ask(db, 'SELECT * FROM stores')) : ''); }
     return say + '\n' + plain(ask(db, `SELECT * FROM villagers WHERE name = '${look}'`)); }
   if (k === 'rows') return ran + '\n' + plain(rows);
