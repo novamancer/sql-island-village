@@ -1,12 +1,12 @@
 # SQL Island: project snapshot
 
-Last refreshed: 2026-12-19 (Pacific), after era 8. The top sections below describe the game as it stands now; the dated rounds at the bottom are the history. Live game: https://novamancer.github.io/sql-island-village/
+Last refreshed: 2026-12-19 (Pacific), after era 9. The top sections below describe the game as it stands now; the dated rounds at the bottom are the history. Live game: https://novamancer.github.io/sql-island-village/
 Repo: https://github.com/novamancer/sql-island-village (main branch, deployed by GitHub Pages)
 
 ## What's playable
 A single-file web game (index.html, SQLite in the browser via sql.js, inlined). Installable as an app (manifest.webmanifest, icon-192/512.png, sw.js offline cache, prefix `sqli-`).
 
-98 quests across 19 village days (eras 0 to 8 built):
+107 quests across 21 village days (eras 0 to 9 built):
 - Placement quest (optional): passing skips the worked examples and sets help to Hints only.
 - Era 0–1, days 1–2: SELECT, columns, WHERE (feed the hungry, blankets), AND, OR, <>.
 - Era 2, The Lighthouse, days 3–5: ORDER BY, DESC, LIMIT (lamp keeper, restock), DISTINCT (a ship's `cargo` table).
@@ -16,7 +16,8 @@ A single-file web game (index.html, SQLite in the browser via sql.js, inlined). 
 - Era 6, Many Baskets, days 13–15: IN, NOT IN, BETWEEN, LIKE, LENGTH, UPPER, IS NULL, COUNT(column), COALESCE, and exploring an unknown database (sqlite_master, PRAGMA table_info).
 - Era 7, Two Tables, One Village, days 16–17: JOIN, nicknames, LEFT JOIN, anti-join, three-table join (foreign keys and normalization explained), self-join.
 - Era 8, The Council Counts, days 18–19: GROUP BY (cargo piles per ship and item, piles over a join), MAX and the other aggregates per pile, WHERE before GROUP BY, ranking by COUNT(*), HAVING, all clauses together, COUNT(DISTINCT).
-- Still to build: era 9 Questions Inside Questions (subqueries, CASE, UNION), era 10 The Open Sea (free play and the repair-the-island capstone).
+- Era 9, Questions Inside Questions, days 20–21: subqueries (one value, IN (SELECT ...), EXISTS), CASE labels (also with GROUP BY), UNION and UNION ALL.
+- Still to build: era 10 The Open Sea (free play and the repair-the-island capstone).
 
 ## Tables on the island
 villagers (id, name, job, hunger, energy) · stores (id, item, amount) · buildings (id, name, kind, built_day) · cargo (id, item, ship; arrives on day 5) · jobs (id, title, tool; she builds it on day 12) · workplaces (id, job, building; arrives on day 17).
@@ -47,7 +48,7 @@ Game-design or taste calls only (how-to-teach-SQL questions are settled by mains
 5. Per-concept "I know this" dismissal: build from era 3 on?
 
 ## Next
-Follow-ups folded into built eras: ALTER TABLE, DROP TABLE, DEFAULT (era 5); SUBSTR, REPLACE, date functions, || (era 6). Then era 9, Questions Inside Questions: subqueries, CASE and UNION.
+Follow-ups folded into built eras: ALTER TABLE, DROP TABLE, DEFAULT (era 5); SUBSTR, REPLACE, date functions, || (era 6). Then era 10, The Open Sea: free play and the repair-the-island capstone.
 
 ## Files
 index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-512.png · README.md · progression-tutorial-research.md (research report) · COVERAGE.md (SQL 101/102 topic map) · SNAPSHOT.md (this file)
@@ -136,3 +137,9 @@ index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-5
 - Help: an aggregate in WHERE explains why and points to HAVING; HAVING with no GROUP BY is explained; a column missing from GROUP BY gets a quiet() warning; COUNT/SUM with a plain column and no GROUP BY now suggests GROUP BY from day 18.
 - orderNote now finds the real ORDER BY (it used the first BY, which was GROUP BY) and can check sorting by COUNT/SUM/AVG/MIN/MAX and by joined columns.
 - Pieces: GROUP BY and HAVING from day 18. sw cache sqli-23.
+
+## Round: era 9, Questions Inside Questions (Dec 19)
+- Days 20-21, 9 new quests (107 in all): subquery for one value (average, MAX), IN with a subquery, EXISTS, CASE with AS, CASE with GROUP BY, UNION, UNION ALL.
+- Run steps show the bracketed question running first and what it answered ("answers 54", "a list: farmer, gatherer"). CASE gets a "work out a label" step. UNION queries skip the animation.
+- Help: UNION column mismatch, a subquery giving two columns, a subquery with several answers after = or > (quiet warning), CASE without END or without ELSE, a missing bracket before SELECT. clauseNote no longer reads clauses inside brackets and understands UNION.
+- Pieces: EXISTS from day 20; CASE, WHEN, THEN, ELSE, END, UNION, UNION ALL from day 21; the tray moves on after WHEN/THEN/ELSE. sw cache sqli-24.

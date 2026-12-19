@@ -28,10 +28,10 @@ Checked 2026-12-19 against a standard intro curriculum. Status: **Built** = play
 ## SQL 102
 | Topic | Status | Where |
 |---|---|---|
-| Subqueries (in WHERE, IN (SELECT ...)) | Planned | Era 9 |
-| CASE | Planned | Era 9 |
+| Subqueries (one value, IN (SELECT ...), EXISTS) | Built (day 20, era 9) | Era 9 |
+| CASE (labels, with GROUP BY) | Built (day 21, era 9) | Era 9 |
 | Joining three tables; self-join | Built (day 17, era 7) | Era 7 |
-| UNION | Folded in | (Era 9) |
+| UNION, UNION ALL | Built (day 21, era 9) | Era 9 |
 | CREATE TABLE, data types | Built (Dec 19) | Era 5, day 12 |
 | PRIMARY KEY, NOT NULL, UNIQUE | Built (Dec 19); DEFAULT still to come | Era 5, day 12 |
 | Foreign keys (named), how tables link, normalization (explained) | Built (days 16-17, era 7); FOREIGN KEY syntax not typed | Era 7 |
