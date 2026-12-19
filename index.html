@@ -127,6 +127,9 @@ body.notes-open #toast{bottom:calc(62vh + 12px)}
 #tart .tf:nth-child(3){animation-delay:-.8s}#tart .tf:nth-child(4){animation-delay:-1.6s}
 #tname{font-size:30px;line-height:1.15;margin:14px 0 0;letter-spacing:-.01em}.tsub{margin:0 0 8px;color:var(--soft)}
 .tbtns{display:flex;flex-direction:column;gap:8px}.tbtns .main{min-height:56px;font-size:19px}
+.v .rank{position:absolute;top:10px;left:0;width:20px;height:20px;border-radius:50%;background:var(--kw);color:#fff;font:700 12px/20px system-ui;text-align:center;animation:pop .3s ease-out;z-index:2}
+#island .lit-lh .beam{animation:beam 2.4s ease-in-out infinite}#island .lit-lh .lamp{fill:#ffd35c}
+@keyframes beam{0%,100%{opacity:.15}50%{opacity:.7}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style></head><body><div class="wrap"><main>
 <p id="loading">Opening the island…</p>
@@ -675,7 +678,49 @@ const TASKS = [
   teach:'One from yesterday, in a new place. The storehouse has its own table, called stores. This reads all of it. Tap Run.',
   goal:'One from yesterday, in a new place. The storehouse has its own table, called stores. Show me everything in it.',
   ok:'You opened a table you had never seen and read it. If you fed people and gave out blankets, the fish and blankets are lower now.',
-  hint:'Your very first query read a whole table. Use the same shape with a different table name.'}
+  hint:'Your very first query read a whole table. Use the same shape with a different table name.'},
+ {day:3, concept:'order', ref:'SELECT name, energy FROM villagers ORDER BY energy',
+  teach:"Ships pass SQL Island at night, so Towers has started a lighthouse on the shore. It will need a keeper who is well rested. ORDER BY sorts the answer, smallest first. This lists everyone by energy. Tap Run.",
+  goal:"Ships pass SQL Island at night, so Towers has started a lighthouse on the shore. It will need a keeper who is well rested. ORDER BY sorts the answer, smallest first. Show everyone's name and energy, sorted by energy.",
+  ok:"Smallest at the top, biggest at the bottom. The table itself hasn't moved. ORDER BY only sorts the answer.",
+  hint:'After FROM villagers, add ORDER BY and the column to sort by: energy.'},
+ {day:3, concept:'order', ref:'SELECT name, energy FROM villagers ORDER BY energy DESC',
+  teach:'Smallest first puts the most tired at the top. DESC after the column flips it, so the biggest comes first. Tap Run.',
+  goal:'Smallest first puts the most tired at the top. Write DESC after the column to flip it, biggest first. Show names and energy, most rested first.',
+  ok:'Most rested at the top. DESC means descending, biggest first. Without it, SQL sorts ascending, smallest first.',
+  hint:'Same as the last one, with DESC at the very end.'},
+ {day:3, concept:'order', ref:'SELECT item, amount FROM stores ORDER BY amount',
+  teach:"Before a long night, Onion wants to know what we're short of. This lists the storehouse, smallest amount first. Tap Run.",
+  goal:"Before a long night, Onion wants to know what we're short of. Show each item and amount in the storehouse, smallest amount first.",
+  ok:"The items at the top are the ones we're shortest of. Same ORDER BY, different table.",
+  hint:'The storehouse table is stores. Sort it by amount, smallest first, so no DESC.'},
+ {day:3, concept:'order', ref:'SELECT name, hunger FROM villagers WHERE hunger > 30 ORDER BY hunger DESC',
+  teach:'Supper again. This finds everyone with hunger above 30, hungriest first, so the helpers serve them in that order. WHERE comes before ORDER BY. Tap Run.',
+  goal:'Supper again. Show the name and hunger of everyone with hunger above 30, hungriest first, so the helpers know who to serve first. WHERE comes before ORDER BY.',
+  ok:'Served in order, hungriest first.',
+  hint:'WHERE hunger > 30 picks the rows, then ORDER BY hunger DESC sorts them.',
+  then:["UPDATE villagers SET hunger = 10 WHERE hunger > 30","UPDATE stores SET amount = amount - 2 WHERE item = 'yams'"], thanks:'Thank you!'},
+ {day:4, concept:'limit', ref:'SELECT name, energy FROM villagers ORDER BY energy DESC LIMIT 1', keeper:true,
+  teach:'The lighthouse is finished! Tonight it needs one keeper: the most rested villager. LIMIT keeps only the first rows of the answer, so LIMIT 1 keeps just the top one. Whoever comes back climbs the tower. Tap Run.',
+  goal:'The lighthouse is finished! Tonight it needs one keeper: the most rested villager. LIMIT keeps only the first rows of the answer. Sort by energy, most rested first, and keep just one row. Whoever comes back climbs the tower.',
+  ok:'The lamp is lit. Sort first, then LIMIT keeps the top of the list.',
+  hint:'Your most-rested-first query from yesterday, with LIMIT 1 at the very end.'},
+ {day:4, concept:'limit', ref:'SELECT item, amount FROM stores ORDER BY amount LIMIT 2', restock:true,
+  teach:"Onion will gather more of whatever we're shortest of. This finds the two items with the smallest amounts. Tap Run.",
+  goal:"Onion will gather more of whatever we're shortest of. Show the two items with the smallest amounts, and she'll bring back ten of each.",
+  ok:"Onion's back with full baskets.",
+  hint:'Sort stores by amount, smallest first, then LIMIT 2.'},
+ {day:4, concept:'limit', ref:'SELECT * FROM buildings LIMIT 2',
+  teach:"A habit worth keeping: when you meet a table, peek at a few rows before asking for all of them. This shows the first 2 rows of the buildings table. Tap Run.",
+  goal:"A habit worth keeping: when you meet a table, peek at a few rows before asking for all of them. Show every column of just the first 2 rows of the buildings table.",
+  ok:"A quick peek. On a huge table, LIMIT saves you from a wall of rows.",
+  hint:'SELECT * FROM the table, then LIMIT 2. No sorting needed for a peek.'},
+ {day:4, concept:'where', ref:"SELECT name FROM villagers WHERE job = 'builder'",
+  teach:"Let's thank whoever built the lighthouse. This finds the villager whose job is builder. Tap Run.",
+  goal:"Let's thank whoever built the lighthouse. Find the name of the villager whose job is builder.",
+  ok:"Towers, of course. Asked for one tower, built one this time.",
+  hint:"WHERE job = 'builder', with the word in single quotes."}
+
 ];
 const KINDS = ['Watch one', 'Finish one', 'Fill the shape', 'Write one'];
 const FADE_NOTE = ['', ' I wrote most of it. Fill the gap at the end.', ' I laid out the shape. Fill each gap.', ''];
@@ -693,7 +738,7 @@ INSERT INTO stores VALUES (1,'rope',3),(2,'fish',70);
 INSERT INTO buildings VALUES (1,'Hearth','fire',1),(2,'Shed','storage',1),(3,'Dock',NULL,2);`;
 
 /* ===== SAVE ===== */
-const KEY = 'sqlIslandVillage.prototype3';
+const KEY = 'sqlIslandVillage.prototype3'; // tasks are only ever appended, so saves carry over
 let ran = '', SQL, db, hidden, S, msg = null, rows = null, picked = [], thanks = null, sel = null, cur = 0, hints = 0, look = null, canSave = true;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -749,6 +794,15 @@ function peopleIn(source, res) { // names of the villagers a result points at, o
   return null;
 }
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+function orderNote(t, res, want) { // right rows; are they in the order asked for? ties may come either way
+  const by = tok(t.ref)[tok(t.ref).findIndex(x => x.toUpperCase() === 'BY') + 1].toLowerCase();
+  const gi = res.cols.findIndex(c => c.toLowerCase() === by), wi = want.cols.findIndex(c => c.toLowerCase() === by);
+  if (gi < 0 || wi < 0) return '';
+  const g = res.rows.map(r => r[gi]), w = want.rows.map(r => r[wi]);
+  if (String(g) === String(w)) return '';
+  if (String(g) === String([...w].reverse())) return /DESC/i.test(t.ref) ? `The right rows, but upside down: smallest ${by} first. Add DESC after ${by} to put the biggest first.` : `The right rows, but upside down: biggest ${by} first. I asked for smallest first, so leave out DESC.`;
+  return `The right rows, but not sorted by ${by} yet. ORDER BY ${by} puts them in order.`;
+}
 function judge(t, sql, res) { // '' means right; otherwise what the elder says
   const want = ask(db, t.ref);
   let other = null; try { other = ask(hidden, sql); } catch (e) {}
@@ -762,7 +816,11 @@ function judge(t, sql, res) { // '' means right; otherwise what the elder says
     if (extra.length || missing.length) return [extra.length ? `That also found ${tell(extra)}.` : '', missing.length ? `It missed ${tell(missing)}.` : '', 'The helpers are waiting, so nothing has changed.'].filter(Boolean).join(' ');
     return other && String(peopleIn(hidden, other)) === String(peopleIn(hidden, ask(hidden, t.ref))) ? '' : lucky;
   }
-  if (sameAnswer(res, want)) return other && sameAnswer(other, ask(hidden, t.ref)) ? '' : lucky;
+  const sorted = /ORDER\s+BY/i.test(t.ref);
+  if (sameAnswer(res, want)) {
+    if (sorted) { const o = orderNote(t, res, want); if (o) return o; }
+    return other && sameAnswer(other, ask(hidden, t.ref)) && (!sorted || !orderNote(t, other, ask(hidden, t.ref))) ? '' : lucky;
+  }
   const low = a => a.map(c => c.toLowerCase()), g = low(res.cols), w = low(want.cols);
   const missing = w.filter(c => !g.includes(c)), extra = g.filter(c => !w.includes(c));
   if (missing.length) return `That runs, but I don't see ${list(missing)} in the answer yet.`;
@@ -821,17 +879,19 @@ function quiet(sql, res) { // queries that run without complaint but probably do
   }
   return '';
 }
-let busy = false, outs = [], trace = null;
+let busy = false, outs = [], trace = null, ranks = {};
 const pause = ms => new Promise(r => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
 function traceOf(sql) { // the clauses of a simple query, in the order the database really works through them
-  const t = tok(sql), U = t.map(x => x.toUpperCase()), f = U.indexOf('FROM'), w = U.indexOf('WHERE');
+  const t = tok(sql), U = t.map(x => x.toUpperCase()), f = U.indexOf('FROM'), w = U.indexOf('WHERE'), o = U.indexOf('ORDER'), l = U.indexOf('LIMIT');
   if (U[0] !== 'SELECT' || f < 0) return null;
-  return {cols: join(t.slice(1, f)), table: t[f + 1], where: w > 0 ? join(t.slice(w + 1)) : ''};
+  const end = i => [w, o, l, t.length].filter(x => x > i).sort((a, b) => a - b)[0];
+  return {cols: join(t.slice(1, f)), table: t[f + 1], where: w > 0 ? join(t.slice(w + 1, end(w))) : '',
+    order: o > 0 && U[o + 1] === 'BY' ? join(t.slice(o + 2, end(o))) : '', limit: l > 0 ? join(t.slice(l + 1)) : ''};
 }
 async function showRun(sql, res) { // let her watch the query work on the island before the answer appears
   const tr = traceOf(sql); if (!tr) return;
   const table = tr.table.toLowerCase(), steps = [];
-  scrollTo({top:0, behavior:'smooth'}); outs = []; look = null; picked = []; thanks = null; drawIsland();
+  scrollTo({top:0, behavior:'smooth'}); outs = []; ranks = {}; look = null; picked = []; thanks = null; drawIsland();
   const say = () => { $('trace').innerHTML = steps.map((s, i) => `<li${i === steps.length - 1 ? ' class="now"' : ''}><code>${esc(s[0])}</code> ${esc(s[1])}</li>`).join(''); };
   const sign = document.querySelector(`#island [data-sign="${table}"]`);
   const n = (() => { try { return ask(db, `SELECT COUNT(*) FROM ${tr.table}`).rows[0][0]; } catch (e) { return '?'; } })();
@@ -847,6 +907,21 @@ async function showRun(sql, res) { // let her watch the query work on the island
   }
   steps.push([`SELECT ${tr.cols}`, tr.cols === '*' ? 'Show every column of the rows that are left.' : `Show only ${tr.cols.split(',').length === 1 ? 'that column' : 'those columns'} for the rows that are left.`]); say();
   await pause(800);
+  let order = null;
+  if (tr.order) {
+    const desc = /\bDESC\b/i.test(tr.order), col = tr.order.replace(/\s+(ASC|DESC)\b/ig, '');
+    steps.push([`ORDER BY ${tr.order}`, `Sort what's left by ${col}, ${desc ? 'biggest' : 'smallest'} first.`]); say();
+    if (table === 'villagers') try { order = ask(db, `SELECT name FROM villagers ${tr.where ? 'WHERE ' + tr.where : ''} ORDER BY ${tr.order}`).rows.map(r => r[0]); } catch (e) {}
+    if (order) for (const [i, n] of order.entries()) { const v = document.querySelector(`#island .v[data-look="${n}"]`); if (v) { v.insertAdjacentHTML('beforeend', `<b class="rank">${i + 1}</b>`); ranks[n] = i + 1; await pause(260); } }
+    await pause(700);
+  }
+  if (tr.limit) {
+    const k = parseInt(tr.limit, 10);
+    steps.push([`LIMIT ${tr.limit}`, (k === 1 ? 'Keep only the first row.' : `Keep only the first ${k} rows.`)]); say();
+    if (table === 'villagers') { const list = order || ask(db, `SELECT name FROM villagers ${tr.where ? 'WHERE ' + tr.where : ''}`).rows.map(r => r[0]);
+      for (const n of list.slice(k)) { const v = document.querySelector(`#island .v[data-look="${n}"]`); if (v) { v.classList.add('out'); outs.push(n); await pause(200); } } }
+    await pause(700);
+  }
   if (sign) sign.classList.remove('lit');
   trace = steps;
 }
@@ -871,6 +946,9 @@ async function runInner() {
   if (wrong) { tries++; msg = {say: odd || wrong}; return done(); }
   msg = {say: t.ok + (odd ? ' ' + odd : ''), good:true};
   learned(t);
+  if (t.keeper && res.rows.length) { const n = res.rows[0][0]; t.thenRun = [`UPDATE villagers SET energy = energy - 30 WHERE name = '${n}'`]; S.lit = true; picked = [n]; thanks = "I'll keep the lamp!"; }
+  if (t.restock && res.rows.length) t.thenRun = [`UPDATE stores SET amount = amount + 10 WHERE item IN (${res.rows.map(r => `'${r[0]}'`).join(', ')})`];
+  if (t.thenRun) { t.thenRun.forEach(q => db.run(q)); msg.wrote = t.thenRun; delete t.thenRun; }
   if (t.then) { t.then.forEach(q => db.run(q)); msg.wrote = t.then; thanks = t.thanks; }
   S.passed = true; save(); done();
 }
@@ -883,7 +961,7 @@ function learned(t) { // the help shrinks as she succeeds, and grows back only i
 }
 function done() { if (document.activeElement) document.activeElement.blur(); save(); draw(); scrollTo({top:0, behavior:'smooth'}); }
 function setText(s) { S.text = s; sel = null; ptab = 'clauses'; const t = tok(s), g = t.indexOf('___'); cur = t.length; if (g >= 0) sel = g; }
-function fresh_quest() { msg = rows = thanks = look = trace = null; picked = []; outs = []; hints = 0; tries = 0; if ($('trace')) $('trace').innerHTML = ''; setText(startOf(task())); }
+function fresh_quest() { msg = rows = thanks = look = trace = null; picked = []; outs = []; ranks = {}; hints = 0; tries = 0; if ($('trace')) $('trace').innerHTML = ''; setText(startOf(task())); }
 function advance() { // marks the current task finished and moves to whatever is next
   const i = taskId(); if (i >= 0) S.done.push(i);
   S.passed = false; S.rest = false; fresh_quest();
@@ -892,6 +970,7 @@ function nextDay() {
   const before = taskId();
   if (S.passed) advance();
   db.run('UPDATE villagers SET hunger = MIN(100, hunger + 5)'); S.day++; S.rest = false;
+  if (S.day >= 3 && !hasBuilding('Lighthouse')) db.run("INSERT INTO buildings (name, kind, built_day) VALUES ('Lighthouse', 'tower', 3)");
   if (taskId() !== before) fresh_quest();
   save(); draw(); scrollTo(0, 0);
 }
@@ -933,12 +1012,13 @@ const MAP = [
   'svvvvvsh',
   'tvvfvvgs',
   'svvvvvps',
-  '~svvvbsd',
+  '~svvvbLd',
   '~~ssss~~'];
 const SPOTS = {Marigold:[2,1], Onion:[4,1], Habit:[1,3], Boogaloo:[5,3], Towers:[2,5], Drift:[4,5]};
 const LOOKS = {Drift:['#5aa9d6','fisher'], Marigold:['#f0a24b','farmer'], Towers:['#e86f5a','builder'],
   Onion:['#b48ad8','gatherer'], Habit:['#8fbf86','elder'], Boogaloo:['#ff8fb1',null]};
-const SPOTS_OF = {f:'@Campfire', h:'@Storehouse'};
+const SPOTS_OF = {f:'@Campfire', h:'@Storehouse', L:'@Lighthouse'};
+const hasBuilding = n => { try { return ask(db, `SELECT 1 FROM buildings WHERE name = '${n}'`).rows.length > 0; } catch (e) { return false; } };
 const hc = (c, r) => [PADX + HW * (c + 0.5 + 0.5 * (r & 1)), PADY + HEX + ROWH * r];
 const hexPts = (x, y, s = HEX) => [0,1,2,3,4,5].map(i => { const a = Math.PI / 180 * (60 * i - 30); return (x + s * Math.cos(a)).toFixed(1) + ',' + (y + s * Math.sin(a)).toFixed(1); }).join(' ');
 const ISLAND_W = PADX * 2 + HW * (MAP[0].length + 0.5), ISLAND_H = PADY + HEX * 2 + ROWH * (MAP.length - 1) + 14;
@@ -949,6 +1029,7 @@ const PROPS = {
   h: `<ellipse cx="1" cy="6" rx="17" ry="4.5" fill="#0002"/><rect x="-13" y="-10" width="26" height="16" rx="2" fill="#d9a46b"/><path d="M-17 -9 L0 -22 L17 -9 Z" fill="#b5533c"/><path d="M-17 -9 L0 -22 L17 -9" stroke="#8e3f2d" stroke-width="2" fill="none" stroke-linejoin="round"/><rect x="-4" y="-4" width="8" height="10" rx="1.5" fill="#7a4a2e"/><g transform="translate(-10 0)"><rect x="-4" y="-1" width="7" height="7" rx="1" fill="#c98f52" stroke="#8a5a3b"/></g>`,
   p: `<g transform="scale(1,.62)"><rect x="-15" y="-15" width="30" height="30" rx="4" fill="#9b6b45" transform="rotate(45)"/></g><path d="M-10 -1 L10 -1 M-6 -6 L6 -6 M-6 4 L6 4" stroke="#7e5434" stroke-width="2.4" stroke-linecap="round"/><g fill="#6fbf5a"><circle cx="-7" cy="-3" r="2.4"/><circle cx="0" cy="-3" r="2.4"/><circle cx="7" cy="-3" r="2.4"/><circle cx="-3" cy="2" r="2.4"/><circle cx="4" cy="2" r="2.4"/></g>`,
   d: `<rect x="-16" y="-8" width="30" height="13" rx="2" fill="#b98754"/><path d="M-10 -8 V5 M-4 -8 V5 M2 -8 V5 M8 -8 V5" stroke="#946a40" stroke-width="1.4"/><rect x="-15" y="5" width="3" height="7" fill="#7a5532"/><rect x="10" y="5" width="3" height="7" fill="#7a5532"/><path d="M14 2 q8 -10 16 0 z" fill="#e8f2f0" stroke="#7a5532" stroke-width="1.2"/>`};
+const LIGHTHOUSE = `<path class="beam" d="M0 -40 L70 -58 L70 -22 Z M0 -40 L-70 -58 L-70 -22 Z" fill="#fff3b0" opacity="0"/><ellipse cx="1" cy="5" rx="12" ry="4" fill="#0002"/><path d="M-9 5 L-6 -32 L6 -32 L9 5 Z" fill="#fff"/><path d="M-8.2 -6 L8.2 -6 L7.6 -14 L-7.6 -14 Z M-6.9 -22 L6.9 -22 L6.5 -29 L-6.5 -29 Z" fill="#d9534f"/><path d="M-9 5 L-6 -32 L6 -32 L9 5 Z" fill="none" stroke="#17323a" stroke-width="1.4" stroke-linejoin="round"/><rect x="-6" y="-42" width="12" height="10" rx="2" fill="#7d8a8c" stroke="#17323a" stroke-width="1.2"/><circle class="lamp" cx="0" cy="-37" r="3.4" fill="#cfd6d4"/><path d="M-8 -42 L0 -49 L8 -42 Z" fill="#b5533c" stroke="#17323a" stroke-width="1.2" stroke-linejoin="round"/><rect x="-3" y="-2" width="6" height="7" rx="1" fill="#7a4a2e"/>`;
 const sign = (x, y, text, sub) => { const w = text.length * 7.6 + 16;
   return `<g data-sign="${text}" class="sign" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-2" y="-2" width="4" height="16" fill="#7a5532"/><rect x="${-w / 2}" y="-17" width="${w}" height="${sub ? 24 : 17}" rx="4" fill="#fff7e6" stroke="#7a5532" stroke-width="2"/><text y="-5" text-anchor="middle" class="signt">${text}</text>${sub ? `<text y="4" text-anchor="middle" class="signs">${sub}</text>` : ''}</g>`; };
 function islandSVG() {
@@ -958,14 +1039,15 @@ function islandSVG() {
   MAP.forEach((row, r) => [...row].forEach((c, k) => {
     const [x, y] = hc(k, r);
     if (land(c)) {
-      const sand = c === 's', vil = c === 'v' || c === 'f', alt = (k * 7 + r * 3) % 3 === 0;
+      const sand = c === 's' || c === 'L', vil = c === 'v' || c === 'f', alt = (k * 7 + r * 3) % 3 === 0;
       const top = sand ? (alt ? '#f4e2b0' : '#efd9a2') : vil ? (alt ? '#f3e3bf' : '#eedcb3') : (alt ? '#a8d67f' : '#9acd74');
       const side = sand ? '#d2b077' : vil ? '#c9ad7c' : '#6f9e4f', dirt = sand ? '#c29d63' : '#8a6a48';
       tiles += `<polygon points="${hexPts(x, y + 9)}" fill="${dirt}"/><polygon points="${hexPts(x, y + 5)}" fill="${side}"/><polygon points="${hexPts(x, y)}" fill="${top}" stroke="${sand ? '#e3c98d' : vil ? '#d8c08f' : '#8cc066'}" stroke-width="1.2"/>`;
       if (vil) tiles += `<g fill="#d9c398"><ellipse cx="${x - 8}" cy="${y - 4}" rx="4" ry="2.4"/><ellipse cx="${x + 6}" cy="${y + 5}" rx="4.5" ry="2.6"/><ellipse cx="${x + 9}" cy="${y - 8}" rx="3" ry="2"/></g>`;
       if (c === 'g' && (k + r) % 2 === 0) tiles += `<g fill="#7fb85d"><path d="M${x - 9} ${y + 6} l2 -5 l2 5z"/><path d="M${x + 7} ${y - 7} l2 -5 l2 5z"/></g>`;
     }
-    if (PROPS[c]) props += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${PROPS[c]}</g>`;
+    if (c === 'L') { if (hasBuilding('Lighthouse')) props += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" class="${S.lit ? 'lit-lh' : ''}">${LIGHTHOUSE}</g>`; }
+    else if (PROPS[c]) props += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${PROPS[c]}</g>`;
   }));
   // a dashed fence line around the village square, so it reads as one place
   MAP.forEach((row, r) => [...row].forEach((c, k) => { if (c !== 'v' && c !== 'f') return; const [x, y] = hc(k, r);
@@ -1013,9 +1095,9 @@ function lookHTML() {
 function drawIsland() {
   const v = ask(db, 'SELECT name, job, hunger FROM villagers').rows; let h = islandSVG();
   const pos = (x, y) => `left:${(x / ISLAND_W * 100).toFixed(2)}%;top:${(y / ISLAND_H * 100).toFixed(2)}%`;
-  MAP.forEach((row, r) => [...row].forEach((c, k) => { if (SPOTS_OF[c]) { const [x, y] = hc(k, r); h += `<button class="spot${look === SPOTS_OF[c] ? ' sel' : ''}" data-look="${SPOTS_OF[c]}" style="${pos(x, y)}" aria-label="${SPOTS_OF[c].slice(1)}"></button>`; } }));
+  MAP.forEach((row, r) => [...row].forEach((c, k) => { if (SPOTS_OF[c] && (c !== 'L' || hasBuilding('Lighthouse'))) { const [x, y] = hc(k, r); h += `<button class="spot${look === SPOTS_OF[c] ? ' sel' : ''}" data-look="${SPOTS_OF[c]}" style="${pos(x, y)}" aria-label="${SPOTS_OF[c].slice(1)}"></button>`; } }));
   v.forEach(([n, job, hu], i) => { const [k, r] = SPOTS[n] || [3, 3], [x, y] = hc(k, r);
-    h += `<button class="v${picked.includes(n) ? ' on' : ''}${look === n ? ' sel' : ''}${outs.includes(n) ? ' out' : ''}" data-look="${n}" style="${pos(x, y)};animation-delay:${-i * .37}s" aria-label="${n}, ${job || 'no job'}, hunger ${hu}">${thanks && picked.includes(n) ? `<em>${thanks}</em>` : ''}<i>${folkSVG(n, n === 'Boogaloo')}</i><span>${n}<small${job === null ? ' class="nul"' : ''}>${job === null ? 'NULL' : esc(job)}</small></span><u><s style="width:${hu}%"></s></u></button>`; });
+    h += `<button class="v${picked.includes(n) ? ' on' : ''}${look === n ? ' sel' : ''}${outs.includes(n) ? ' out' : ''}" data-look="${n}" style="${pos(x, y)};animation-delay:${-i * .37}s" aria-label="${n}, ${job || 'no job'}, hunger ${hu}">${thanks && picked.includes(n) ? `<em>${thanks}</em>` : ''}<i>${folkSVG(n, n === 'Boogaloo')}</i><span>${n}<small${job === null ? ' class="nul"' : ''}>${job === null ? 'NULL' : esc(job)}</small></span><u><s style="width:${hu}%"></s></u>${ranks[n] ? `<b class="rank">${ranks[n]}</b>` : ''}</button>`; });
   $('island').style.aspectRatio = `${ISLAND_W.toFixed(0)} / ${ISLAND_H.toFixed(0)}`;
   $('island').innerHTML = h;
   $('look').innerHTML = lookHTML() + (look ? '<button class="noteit" data-note="look">Note it</button>' : '');
@@ -1032,6 +1114,8 @@ function suggestTab(t) { // after a piece is added, open the drawer most likely 
   const x = (t[cur - 1] || '').toUpperCase(), T = tables().map(s => s.toUpperCase()), C = allCols().map(s => s.toUpperCase());
   if (x === 'SELECT' || x === ',' || x === 'WHERE' || x === 'AND' || x === 'OR') return 'columns';
   if (x === 'FROM') return 'tables';
+  if (x === 'BY') return 'columns';
+  if (x === 'LIMIT') return 'values';
   if (CMP.includes(x)) return 'values';
   if (C.includes(x) && t.slice(0, cur).some(y => /^(WHERE|AND|OR)$/i.test(y))) return 'clauses';
   return 'clauses';
@@ -1053,12 +1137,12 @@ function drawDoor() {
   if (lock) return;
   const tabs = [['clauses','Clauses'],['tables','Tables'],['columns','Columns'],['values','Values']];
   let body = '';
-  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR'].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div><h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>`;
+  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR', ...(S.day >= 3 ? ['ORDER BY','ASC','DESC','LIMIT'] : [])].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div><h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>`;
   if (ptab === 'tables') body = `<div>${tables().map(s => chip(s, 'tbl')).join('')}</div>`;
   if (ptab === 'columns') body = tables().map(n => `<h3>in <code>${n}</code></h3><div>${columns(n).map(s => chip(s)).join('')}</div>`).join('');
   if (ptab === 'values') {
     const grp = [['job', 'SELECT DISTINCT job FROM villagers WHERE job IS NOT NULL'], ['name', 'SELECT name FROM villagers'], ['item', 'SELECT item FROM stores']];
-    body = `<h3>Numbers</h3><div class="swipe">${[0,10,20,30,40,50,60,70,80,90,100].map(s => chip(s)).join('')}</div>` +
+    body = `<h3>Numbers</h3><div class="swipe">${[...(S.day >= 3 ? [1,2,3,5] : []),0,10,20,30,40,50,60,70,80,90,100].map(s => chip(s)).join('')}</div>` +
       grp.map(([c, q]) => `<h3>Words in <code>${c}</code></h3><div>${ask(db, q).rows.map(r => chip(`'${r[0]}'`)).join('')}</div>`).join('');
   }
   $('palette').innerHTML = `<div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${ptab === k}">${l}</button>`).join('')}</div><div class="drawer">${body}</div>`;
@@ -1068,7 +1152,7 @@ function draw() {
   $('day').textContent = 'Day ' + S.day;
   const over = !t && S.done.length === TASKS.length;
   $('kind').textContent = t ? (t.place ? 'Quick check (optional)' : KINDS[levelOf(t)]) : over ? 'End of the prototype' : 'Day complete';
-  $('ask').textContent = t ? (t.place ? t.goal : levelOf(t) === 0 ? t.teach : t.goal + (guide() === 'guided' ? FADE_NOTE[levelOf(t)] : '')) : over ? 'That is everything in this first test. The island is yours: run any SELECT you like.' : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
+  $('ask').textContent = t ? (t.place ? t.goal : levelOf(t) === 0 ? t.teach : t.goal + (guide() === 'guided' ? FADE_NOTE[levelOf(t)] : '')) : over ? 'That is everything so far, through the Lighthouse. The island is yours: run any SELECT you like.' : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
     document.querySelectorAll('#guide button').forEach(b => b.setAttribute('aria-pressed', b.dataset.guide === guide()));
   $('ask').hidden = S.passed; $('task').hidden = S.passed && !!t; $('habit').innerHTML = folkSVG('Habit'); $('moveon').hidden = !!t || over || S.rest; $('hint').hidden = !t || S.passed || !S.door || guide() === 'off' || levelOf(t) === 0; if (t) $('hint').textContent = nextHint(t); $('skipPlace').hidden = !(t && t.place && !S.passed);
   $('warn').hidden = canSave; drawDoor();
