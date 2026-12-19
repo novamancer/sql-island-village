@@ -16,7 +16,7 @@ Checked 2026-12-19 against a standard intro curriculum. Status: **Built** = play
 | UPDATE ... WHERE (and without WHERE) | Planned | Era 4 |
 | INSERT, DELETE | Planned | Era 5 |
 | LIKE, IN, BETWEEN, IS NULL / IS NOT NULL | Planned | Era 6 |
-| NOT, and NULL traps (NULL in <>, COUNT(col) vs COUNT(*)), COALESCE | Gap | (Era 6) |
+| NOT, and NULL traps (NULL in <>, COUNT(col) vs COUNT(*)), COALESCE | Folded in | (Era 6) |
 | INNER JOIN, table aliases | Planned | Era 7 |
 | LEFT JOIN ("who has no job?") | Proposed Dec 18 | Era 7 |
 | GROUP BY, HAVING | Planned | Era 8 |
@@ -26,17 +26,19 @@ Checked 2026-12-19 against a standard intro curriculum. Status: **Built** = play
 |---|---|---|
 | Subqueries (in WHERE, IN (SELECT ...)) | Planned | Era 9 |
 | CASE | Planned | Era 9 |
-| Joining three tables; self-join | Gap | (Era 7 / Era 9) |
-| UNION | Gap | (Era 9) |
-| CREATE TABLE, data types | Gap | (Era 5) |
-| PRIMARY KEY, NOT NULL, UNIQUE, DEFAULT | Gap | (Era 5) |
-| FOREIGN KEY, how tables link, basic normalization | Gap | (Era 7) |
-| ALTER TABLE, DROP TABLE | Gap | (Era 5) |
+| Joining three tables; self-join | Folded in | (Era 7 / Era 9) |
+| UNION | Folded in | (Era 9) |
+| CREATE TABLE, data types | Folded in | (Era 5) |
+| PRIMARY KEY, NOT NULL, UNIQUE, DEFAULT | Folded in | (Era 5) |
+| FOREIGN KEY, how tables link, basic normalization | Folded in | (Era 7) |
+| ALTER TABLE, DROP TABLE | Folded in | (Era 5) |
 | Transactions (BEGIN, COMMIT, ROLLBACK) | Partly planned (Era 4 preview uses ROLLBACK) | (Era 4, made explicit) |
-| Exploring a schema (sqlite_master, PRAGMA table_info) | Gap | (Era 6 onward, then Era 10) |
-| Views, indexes | Gap | (Era 10 sandbox) |
+| Exploring a schema (sqlite_master, PRAGMA table_info) | Folded in | (Era 6 onward, then Era 10) |
+| Views, indexes | Folded in | (Era 10 sandbox) |
 | CTEs (WITH), window functions | Open question for Amelia | (Era 10 sandbox suggested) |
-| String and date functions (LOWER, LENGTH, SUBSTR, date) | Gap | (Era 6) |
+| String and date functions (LOWER, LENGTH, SUBSTR, date) | Folded in | (Era 6) |
 
-## Proposal
+## Decision (Dec 19)
+Chosen: fold every gap into the existing eras, no new era.
+
 Fold every gap into the era where the village already needs it, with no new eras, so her ladder and order stay as they are. Era 5 grows a new table (a jobs board) the way real ones are made, era 7 explains the keys that make joins work, and era 10 asks for all of it on an unfamiliar island.
