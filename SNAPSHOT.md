@@ -11,6 +11,7 @@ A single-file web game (index.html, SQLite in the browser via sql.js, inlined). 
 - Era 0–1, days 1–2: SELECT, columns, WHERE (feed the hungry, blankets), AND, OR, <>.
 - Era 2, The Lighthouse, days 3–5: ORDER BY, DESC, LIMIT (lamp keeper, restock), DISTINCT (a ship's `cargo` table).
 - Era 3, The Storehouse, days 6–7: COUNT, SUM, AVG, MIN, MAX (storehouse wing), AS aliases, arithmetic.
+- Era 4, Feeding Day, days 8–9: UPDATE ... SET ... WHERE, sums in SET, two columns at once, the UPDATE-without-WHERE lesson (Undo is the right answer), transactions: every change is a preview, then Keep (COMMIT) or Undo (ROLLBACK).
 
 ## Tables on the island
 villagers (id, name, job, hunger, energy) · stores (id, item, amount) · buildings (id, name, kind, built_day) · cargo (id, item, ship; arrives on day 5).
@@ -40,7 +41,7 @@ Hex-tile art; SELECT results send the helpers; time moves on "Next day" plus the
 5. Per-concept "I know this" dismissal: build from era 3 on?
 
 ## Next
-Era 4, Feeding Day: UPDATE ... WHERE, with a preview-then-keep-or-undo step and the memorable UPDATE-without-WHERE lesson.
+Era 5, New Arrivals: INSERT and DELETE with care, plus CREATE TABLE, data types and constraints (folded in per Amelia).
 
 ## Files
 index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-512.png · README.md · progression-tutorial-research.md (research report) · SNAPSHOT.md (this file)
@@ -66,3 +67,8 @@ index.html (the game) · manifest.webmanifest · sw.js · icon-192.png · icon-5
 - The WHERE step counts the kept rows correctly for every table (was showing the answer's row count on COUNT puzzles).
 - A proper ending card ("The end, for now") recaps what she has learned.
 - Habit's asides come from a shuffled bag saved with the game, so every line is used before any repeats; 20 celebration lines. sw cache sqli-13.
+
+## Round: Era 4, Feeding Day (Dec 19)
+- Days 8–9, 8 quests (40 in all). UPDATE runs on a preview copy inside a real transaction: the steps show UPDATE, WHERE (rows picked; villagers not picked dim on the map), SET; the preview table highlights changed rows with their old values. Keep runs the change as BEGIN/COMMIT on the island; Undo is a ROLLBACK of the preview. A preview is never saved, so a reload equals Undo.
+- Changes are judged by the table they leave behind (and on the hidden island), with village-language messages: without WHERE, extra/missed rows, wrong value.
+- UPDATE and SET pieces from day 8. Fed villagers say thank you after Keep. sw cache sqli-14.

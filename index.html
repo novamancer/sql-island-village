@@ -70,6 +70,7 @@ footer{border-top:1.5px solid var(--line);margin-top:28px;padding-top:12px}#load
 .spot.sel{box-shadow:0 0 0 3px var(--lamp)}
 #task{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin:12px 0}
 #habit{flex:none;width:44px;height:44px;background:#eaf6ef;border-radius:50%;display:grid;place-items:center;overflow:hidden}#habit svg{width:40px;height:40px;margin-top:6px}
+tr.hi td{background:#fff1bf;font-weight:600}td small.was{display:block;font-weight:400;font-size:11px;color:#8a6d1f}
 .reft{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin:-4px 0 12px}.reft summary{font-weight:600;cursor:pointer}.reft table{margin-top:6px}.reft th,.reft td{padding:5px 6px;font-size:13.5px}
 #task #kind{margin:0 0 2px;font-size:14px;text-transform:uppercase;letter-spacing:.04em}#task #ask{margin:0}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#e4efed;border-radius:12px;padding:4px;gap:4px}
@@ -868,7 +869,48 @@ const TASKS = [
   teach:"SQL can do sums on each row. 100 - hunger turns hunger into how full someone is, and AS names that new column fullness. Nothing is written to the table. Tap Run.",
   goal:"Show each villager's name and how full they are: 100 - hunger, named fullness with AS.",
   ok:"A brand new column, worked out on the spot. You can use +, -, * and / like this on any number column.",
-  hint:"After name and a comma: 100 - hunger AS fullness."}
+  hint:"After name and a comma: 100 - hunger AS fullness."},
+ {day:8, concept:'update', change:true, ref:"UPDATE villagers SET hunger = 0 WHERE name = 'Drift'", thanks:'Delicious!',
+  teach:"It's Feeding Day! Until now the helpers changed the island for you. Today you change it yourself. UPDATE names a table, SET says what changes, and WHERE says which rows. Drift just ate a whole fish on the boat. Tap Run, look at the preview, then Keep it.",
+  goal:"Drift just ate a whole fish on the boat. Set Drift's hunger to 0.",
+  ok:"Drift's hunger is 0 now, for real. Keep ran a COMMIT, which saved the change into the table.",
+  hint:"UPDATE villagers SET hunger = 0 WHERE name = 'Drift'."},
+ {day:8, concept:'update', change:true, ref:"UPDATE stores SET amount = amount + 5 WHERE item = 'yams'",
+  teach:"Marigold dug up five more yams. SET can do sums: amount + 5 adds five to whatever is there already. Tap Run, then Keep it.",
+  goal:"Marigold dug up five more yams. Add 5 to the amount of yams.",
+  ok:"Five more yams on the shelf. amount + 5 starts from the old value, so you never needed to know it.",
+  hint:"SET amount = amount + 5, and WHERE picks the yams."},
+ {day:8, concept:'nowhere', change:true, undo:true, ref:'UPDATE villagers SET energy = 100',
+  teach:"Watch closely. I want to give Towers a good rest, so I wrote this. But I forgot something. Tap Run, then read the preview carefully before you decide.",
+  goal:"I want to give Towers a good rest, so I wrote this. But I forgot something. Tap Run, then read the preview carefully before you decide.",
+  ok:"Phew. Without WHERE, UPDATE changes every single row. That's why we look before we keep. Undo ran a ROLLBACK, and the database forgot the whole thing.",
+  keptOk:"Well, everyone on the island is very well rested now! It worked, but it changed all 6 rows. Without WHERE, UPDATE changes every row. That's why we look before we keep.",
+  hint:"Look at how many rows the preview says it would change."},
+ {day:8, concept:'update', change:true, ref:"UPDATE villagers SET energy = 100 WHERE name = 'Towers'", thanks:'Zzz… thank you!',
+  teach:"Now properly. This sets Towers' energy to 100, and only Towers'. Tap Run, check the preview, then Keep it.",
+  goal:"Now do it properly: set Towers' energy to 100, and only Towers'.",
+  ok:"Only Towers. One WHERE makes all the difference.",
+  hint:"The same UPDATE, with WHERE name = 'Towers' on the end."},
+ {day:9, concept:'update', change:true, ref:'UPDATE villagers SET hunger = 10 WHERE hunger > 20', thanks:'Thank you!',
+  teach:"The big feast! Everyone hungrier than 20 gets a full bowl, which brings their hunger down to 10. WHERE can compare numbers here too. Tap Run, then Keep it.",
+  goal:"The big feast! Everyone with hunger above 20 gets a full bowl: set their hunger to 10.",
+  ok:"Everyone who was hungry is fed. The ones already full were left alone, because WHERE skipped them.",
+  hint:"SET hunger = 10 WHERE hunger > 20."},
+ {day:9, concept:'update', change:true, ref:"UPDATE villagers SET hunger = 0, energy = 100 WHERE name = 'Boogaloo'", thanks:'Best. Day. Ever!',
+  teach:"Boogaloo danced all night. A big breakfast and a nap, in one go: SET can change two columns at once, with a comma between them. Tap Run, then Keep it.",
+  goal:"Boogaloo danced all night. Set Boogaloo's hunger to 0 and energy to 100, in one UPDATE.",
+  ok:"Two changes, one comma. SET can change as many columns as you like.",
+  hint:"SET hunger = 0, energy = 100 WHERE name = 'Boogaloo'."},
+ {day:9, concept:'order', ref:'SELECT name, hunger, energy FROM villagers ORDER BY hunger',
+  teach:"An old habit: after changing things, look. This shows everyone's name, hunger and energy, least hungry first. Tap Run.",
+  goal:"An old habit: after changing things, look. Show everyone's name, hunger and energy, least hungry first.",
+  ok:"Everything you changed today is really there. Checking your work with a SELECT is what careful people do.",
+  hint:"SELECT three columns FROM villagers ORDER BY hunger."},
+ {day:9, concept:'update', change:true, ref:"UPDATE stores SET amount = amount - 2 WHERE item = 'fish' OR item = 'yams'",
+  teach:"The feast used up food. This takes 2 off the fish and the yams. Tap Run, then Keep it.",
+  goal:"The feast used up food. Take 2 off the amount of fish and of yams.",
+  ok:"Done. Keep is a COMMIT and Undo is a ROLLBACK. Together they make a transaction: a change that either happens completely or not at all.",
+  hint:"SET amount = amount - 2, then WHERE with OR for the two items."}
 ];
 const KINDS = ['Watch one', 'Finish one', 'Fill the shape', 'Write one'];
 const FADE_NOTE = ['', ' I wrote most of it. Fill the gap at the end.', ' I laid out the shape. Fill each gap.', ''];
@@ -895,6 +937,7 @@ let ran = '', SQL, db, hidden, S, msg = null, rows = null, picked = [], thanks =
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function save() {
+  if (pending) return; // a preview is never saved; reloading is the same as Undo
   S.db = btoa(String.fromCharCode(...db.export()));
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { canSave = false; }
 }
@@ -994,7 +1037,7 @@ function judge(t, sql, res) { // '' means right; otherwise what the elder says
 function dist(a, b) { const d = [...Array(a.length + 1)].map((_, i) => [i, ...Array(b.length).fill(0)]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
   for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) { d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); if (i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2] + 1); } return d[a.length][b.length]; }
 const near = (w, opts) => { const s = opts.map(o => [dist(w.toLowerCase(), o.toLowerCase()), o]).sort((a, b) => a[0] - b[0])[0]; return s && s[0] > 0 && s[0] <= (w.length < 5 ? 1 : 2) ? s[1] : null; };
-const KW = ['SELECT','FROM','WHERE','AND','OR','NOT','NULL','IS','IN','LIKE','BETWEEN','AS','ORDER','BY','LIMIT','DISTINCT','COUNT','SUM','AVG','MIN','MAX','GROUP','HAVING','JOIN','ON','ASC','DESC','LEFT','CASE','WHEN','THEN','ELSE','END','UNION'];
+const KW = ['SELECT','FROM','WHERE','UPDATE','SET','AND','OR','NOT','NULL','IS','IN','LIKE','BETWEEN','AS','ORDER','BY','LIMIT','DISTINCT','COUNT','SUM','AVG','MIN','MAX','GROUP','HAVING','JOIN','ON','ASC','DESC','LEFT','CASE','WHEN','THEN','ELSE','END','UNION'];
 const isWord = t => /^[\p{L}_]/u.test(t), bare = t => t.replace(/^['"]|['"]$/g, '');
 function explainError(m, sql) {
   const t = tok(sql), U = t.map(x => x.toUpperCase()), T = tables(), C = allCols(), known = new Set([...T, ...C].map(x => x.toLowerCase()));
@@ -1013,7 +1056,8 @@ function explainError(m, sql) {
     const tb = T.find(q => U.includes(q.toUpperCase())); return `There is no column called "${w}"${tb ? ` in ${tb}. It has ${list(columns(tb))}` : ''}. If you meant a word rather than a column, put single quotes around it.`;
   }
   if (/incomplete input/.test(m)) return `The query stops too early. Something should come after "${t[t.length - 1] || ''}".`;
-  if (U[0] !== 'SELECT') return 'Our questions start with SELECT.';
+  if (U[0] === 'UPDATE') { if (!U.includes('SET')) return 'After UPDATE and the table name comes SET, then what to change, like SET hunger = 0.'; if (U.includes('FROM')) return 'UPDATE names its table straight after the word UPDATE, so it needs no FROM.'; }
+  if (U[0] !== 'SELECT' && U[0] !== 'UPDATE') return 'Our questions start with SELECT.';
   if (/^(FROM|WHERE)$/.test(U[1])) return 'Say which columns you want between SELECT and FROM. Use * for all of them.';
   for (let i = 1; i < t.length; i++) if (t[i] === ',' && /^(FROM|,)$/.test(U[i + 1] || '')) return `There is an extra comma before ${t[i + 1]}.`;
   if ((x = m.match(/near "(.+)": syntax/))) return `I lost the thread at "${x[1]}". Look at that piece, and at the one just before it.`;
@@ -1097,13 +1141,80 @@ async function run() {
   if (busy) return; busy = true; $('run').disabled = true;
   try { await runInner(); } finally { busy = false; $('run').disabled = false; }
 }
+/* ===== CHANGING THE ISLAND (UPDATE): preview first, then Keep (COMMIT) or Undo (ROLLBACK) ===== */
+let pending = null; // {sql, table, pdb, ids, t}
+function tableNow(src, table, sql) { // the whole table, sorted by id, after an optional change, on a throwaway copy
+  const c = new SQL.Database(src.export());
+  try { if (sql) c.run(sql); const st = c.prepare(`SELECT * FROM ${table} ORDER BY id`), out = {cols: st.getColumnNames(), rows: []}; while (st.step()) out.rows.push(st.get()); st.free(); return out; }
+  finally { c.close(); }
+}
+const changedIds = (a, b) => b.rows.filter((r, i) => JSON.stringify(r) !== JSON.stringify(a.rows[i])).map(r => r[0]);
+function rowLabel(table, before, id) { const r = before.rows.find(r => r[0] === id); if (!r) return `row ${id}`; const i = before.cols.findIndex(c => /^(name|item)$/i.test(c)); return i >= 0 ? r[i] : `row ${id}`; }
+function dropPending() { if (pending) { try { pending.pdb.run('ROLLBACK'); } catch (e) {} pending.pdb.close(); pending = null; } }
+function judgeChange(t, sql, table, before, mine) {
+  const rt = (t.ref.match(/^UPDATE\s+(\w+)/i) || [])[1];
+  if (rt.toLowerCase() !== table.toLowerCase()) return `This one changes the ${rt} table, not ${table}. Nothing has changed.`;
+  const want = tableNow(db, table, t.ref), ids = changedIds(before, mine), wids = changedIds(before, want), L = id => rowLabel(table, before, id);
+  if (JSON.stringify(mine.rows) === JSON.stringify(want.rows)) {
+    if (!hasTableIn(hidden, table)) return '';
+    try { return JSON.stringify(tableNow(hidden, table, sql).rows) === JSON.stringify(tableNow(hidden, table, t.ref).rows) ? '' : "That would change the right rows today, but your rule isn't quite the one I asked for, so on another day it could change the wrong ones. Read the request again. Nothing has changed."; } catch (e) { return ''; }
+  }
+  if (!/\bWHERE\b/i.test(sql) && ids.length === before.rows.length && wids.length < ids.length) return `Without WHERE, that would change all ${ids.length} rows. Add WHERE to pick just the ones I asked for. Nothing has changed.`;
+  const extra = ids.filter(i => !wids.includes(i)), missing = wids.filter(i => !ids.includes(i));
+  if (extra.length || missing.length) return [extra.length ? `That would also change ${list(extra.map(L))}.` : '', missing.length ? `It would leave ${list(missing.map(L))} unchanged.` : '', 'Nothing has changed yet.'].filter(Boolean).join(' ');
+  for (const id of wids) { const a = mine.rows.find(r => r[0] === id), b = want.rows.find(r => r[0] === id), k = a.findIndex((v, i) => v !== b[i]);
+    if (k >= 0) return `Right rows, but ${L(id)}'s ${mine.cols[k]} would become ${a[k] === null ? 'NULL' : a[k]}, and I asked for ${b[k] === null ? 'NULL' : b[k]}. Nothing has changed yet.`; }
+  return "That isn't quite the change I asked for. Nothing has changed yet.";
+}
+const hasTableIn = (src, n) => ask(src, `SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = '${n}'`).rows[0][0] > 0;
+async function change(sql, t) {
+  const table = (sql.match(/^UPDATE\s+(\w+)/i) || [])[1];
+  const real = tables().find(n => n.toLowerCase() === (table || '').toLowerCase()) || table;
+  const before = tableNow(db, real), mine = tableNow(db, real, sql), ids = changedIds(before, mine);
+  const quest = t && t.change && !S.passed ? t : null;
+  if (quest && !quest.undo) { const wrong = judgeChange(quest, sql, real, before, mine); if (wrong) { tries++; msg = {say: wrong, aside: habitSays('wrong')}; return done(); } }
+  // let her watch it on the island
+  const steps = [], say = () => { $('trace').innerHTML = steps.map((s, i) => `<li${i === steps.length - 1 ? ' class="now"' : ''}><code>${esc(s[0])}</code> ${esc(s[1])}</li>`).join(''); };
+  msg = null; draw(); scrollTo({top:0, behavior:'smooth'});
+  const sign = document.querySelector(`#island [data-sign="${real.toLowerCase()}"]`); if (sign) sign.classList.add('lit');
+  const tk = tok(sql), U = tk.map(x => x.toUpperCase()), si = U.indexOf('SET'), wi = U.indexOf('WHERE');
+  steps.push([`UPDATE ${real}`, `Open the ${real} table: ${before.rows.length} rows.`]); say(); await pause(800);
+  steps.push([wi > 0 ? `WHERE ${join(tk.slice(wi + 1))}` : 'No WHERE', wi > 0 ? `Pick the rows where that's true: ${ids.length} picked.` : `No WHERE, so every row is picked: all ${before.rows.length}.`]); say();
+  if (real.toLowerCase() === 'villagers') { const names = ids.map(id => rowLabel(real, before, id)); for (const v of document.querySelectorAll('#island .v')) if (!names.includes(v.dataset.look)) { v.classList.add('out'); outs.push(v.dataset.look); await pause(200); } picked = names; }
+  await pause(700);
+  steps.push([`SET ${join(tk.slice(si + 1, wi > 0 ? wi : tk.length))}`, `Change ${ids.length === 1 ? 'that row' : `those ${ids.length} rows`}, but only as a preview for now.`]); say(); await pause(800);
+  if (sign) sign.classList.remove('lit');
+  trace = steps;
+  const pdb = new SQL.Database(db.export()); pdb.run('BEGIN'); pdb.run(sql);
+  pending = {sql, table: real, pdb, ids, t: quest};
+  rows = {cols: mine.cols, rows: mine.rows, hi: mine.rows.map((r, i) => ids.includes(r[0]) ? i : -1).filter(i => i >= 0), label: `Preview: the ${real} table if you keep this`, was: before.rows};
+  msg = {say: `This would change ${ids.length} of the ${before.rows.length} rows in ${real}. They're highlighted in the preview table above.${quest && quest.undo ? ' Hmm. Is that what I wanted?' : ''} Keep it, or undo it?`, preview: true};
+  done();
+}
+function keepChange() {
+  if (!pending) return; const {sql, pdb, t, table, ids} = pending;
+  const names = table.toLowerCase() === 'villagers' ? ids.map(id => rowLabel(table, tableNow(db, table), id)) : [];
+  try { pdb.run('ROLLBACK'); } catch (e) {} pdb.close(); pending = null;
+  db.exec(`BEGIN; ${sql}; COMMIT;`); rows = {...tableNow(db, table), label: `The ${table} table, kept`};
+  outs = []; picked = names;
+  if (t) return solve(t, null, {say: t.undo ? t.keptOk : t.ok, kept: true});
+  msg = {say: 'Kept. That was a COMMIT, so the change is saved in the table.'}; done();
+}
+function undoChange() {
+  if (!pending) return; const {t} = pending; dropPending(); outs = []; picked = []; rows = null; trace = null; $('trace').innerHTML = '';
+  if (t && t.undo) return solve(t, null, {say: t.ok});
+  msg = {say: t ? "Undone. That was a ROLLBACK, so the database forgot the change completely. When you're happy with it, run it again and Keep it." : 'Undone. That was a ROLLBACK, so the database forgot the change completely.'}; done();
+}
 async function runInner() {
   if (document.activeElement) document.activeElement.blur();
+  dropPending();
   const sql = clean(S.text).trim(), t = task(); ran = sql; picked = []; thanks = null; rows = null; look = null; trace = null; outs = []; $('trace').innerHTML = '';
   if (S.text !== sql) S.text = sql;
   if (!sql) { msg = {say:'Nothing to run yet. Even I need a question before I can answer it. A question usually starts with SELECT.'}; return done(); }
   let res;
   try { res = ask(db, sql); } catch (e) { tries++; msg = {say: explainError(e.message, sql), aside: habitSays('error', S.day + tries)}; return done(); }
+  if ((tok(sql)[0] || '').toUpperCase() === 'UPDATE' && S.day >= 8) return change(sql, t);
+  if (t && t.change && !S.passed) { tries++; msg = {say: 'That only looks at the island. This quest changes it, so start with UPDATE.'}; return done(); }
   if (!/^(SELECT|WITH|VALUES|PRAGMA|EXPLAIN)$/i.test(tok(sql)[0] || '')) { msg = {say:'Ooh, that kind of query changes the island. Patience, we get to those on a later day. I kept everything just as it was.'}; return done(); }
   msg = null; draw(); await showRun(sql, res);
   rows = res;
@@ -1112,10 +1223,14 @@ async function runInner() {
   if (!t || S.passed) { msg = {say: odd || (res.rows.length ? `${res.rows.length} row${res.rows.length === 1 ? '' : 's'}. Ask anything you like.` : 'That ran fine, and nothing matched.')}; return done(); }
   const wrong = judge(t, sql, res);
   if (wrong) { tries++; msg = {say: odd || wrong, aside: habitSays('wrong', S.done.length + tries)}; return done(); }
-  msg = {say: t.ok + (odd ? ' ' + odd : ''), good:true, aside: habitSays('win', S.done.length * 3 + S.day)};
+  solve(t, res, {say: t.ok + (odd ? ' ' + odd : '')});
+}
+function solve(t, res, m) {
+  msg = {say: m.say, good:true, aside: habitSays('win')};
   learned(t);
-  if (t.keeper && res.rows.length) { const n = res.rows[0][0]; t.thenRun = [`UPDATE villagers SET energy = energy - 30 WHERE name = '${n}'`]; S.lit = true; picked = [n]; thanks = "I'll keep the lamp!"; }
-  if (t.restock && res.rows.length) t.thenRun = [`UPDATE stores SET amount = amount + 10 WHERE item IN (${res.rows.map(r => `'${r[0]}'`).join(', ')})`];
+  if (m.kept && t.thanks && picked.length) thanks = t.thanks;
+  if (t.keeper && res && res.rows.length) { const n = res.rows[0][0]; t.thenRun = [`UPDATE villagers SET energy = energy - 30 WHERE name = '${n}'`]; S.lit = true; picked = [n]; thanks = "I'll keep the lamp!"; }
+  if (t.restock && res && res.rows.length) t.thenRun = [`UPDATE stores SET amount = amount + 10 WHERE item IN (${res.rows.map(r => `'${r[0]}'`).join(', ')})`];
   if (t.thenRun) { t.thenRun.forEach(q => db.run(q)); msg.wrote = t.thenRun; delete t.thenRun; }
   if (t.then) { t.then.forEach(q => db.run(q)); msg.wrote = t.then; thanks = t.thanks; }
   S.passed = true; win = levelOf(t) === 0 && !t.place ? 'Nicely done!' : 'Solved!'; setTimeout(() => { win = null; const w = document.querySelector('#island .win'); if (w) w.remove(); }, 2600);
@@ -1133,13 +1248,14 @@ function learned(t) { // the help shrinks as she succeeds, and grows back only i
 }
 function done() { if (document.activeElement) document.activeElement.blur(); save(); draw(); const to = rows ? $('trace') : $('answer'); if (to) to.scrollIntoView({block:'start', behavior:'smooth'}); }
 function setText(s) { S.text = s; sel = null; ptab = 'clauses'; const t = tok(s), g = t.indexOf('___'); cur = t.length; if (g >= 0) sel = g; followGap(); }
-function fresh_quest() { win = null; msg = rows = thanks = look = trace = null; picked = []; outs = []; ranks = {}; hints = 0; tries = 0; if ($('trace')) $('trace').innerHTML = ''; setText(startOf(task())); }
+function fresh_quest() { dropPending(); win = null; msg = rows = thanks = look = trace = null; picked = []; outs = []; ranks = {}; hints = 0; tries = 0; if ($('trace')) $('trace').innerHTML = ''; setText(startOf(task())); }
 function advance() { // marks the current task finished and moves to whatever is next
   const i = taskId(); if (i >= 0) S.done.push(i);
   if (S.mNext) { S.m = S.mNext; delete S.mNext; }
   S.passed = false; S.rest = false; fresh_quest();
 }
 function nextDay() {
+  dropPending();
   if (S.passed) advance();
   if (task()) { msg = {say: `There's still a quest waiting today. Next day opens once today's quests are done. Days only move when you're ready.`}; draw(); $('answer').scrollIntoView({block:'center', behavior:'smooth'}); return; }
   if (S.done.length === TASKS.length) { draw(); return; }
@@ -1160,7 +1276,7 @@ function shape(ref, L) { // backward fading: the last piece goes first
   if (L === 1) { for (let i = t.length - 1; i >= 0; i--) if (blankable(t[i])) { t[i] = '___'; break; } return join(t); }
   return join(t.map(x => blankable(x) ? '___' : x));
 }
-const levelOf = t => !t ? 3 : t.place ? 3 : (S.fast || []).includes(TASKS.indexOf(t)) ? 3 : Math.min(3, (S.m || {})[t.concept] || 0);
+const levelOf = t => !t ? 3 : t.place ? 3 : t.undo ? 0 : (S.fast || []).includes(TASKS.indexOf(t)) ? 3 : Math.min(3, (S.m || {})[t.concept] || 0);
 const startOf = t => t ? shape(t.ref, levelOf(t)) : '';
 let tries = 0;
 function hintPlan(t) { // which help steps make sense at this level: never offer less than she already has
@@ -1335,7 +1451,7 @@ function drawDoor() {
   if (lock) return;
   const tabs = [['clauses','Clauses'],['tables','Tables'],['columns','Columns'],['values','Values']];
   let body = '';
-  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR', ...(S.day >= 3 ? ['ORDER BY','ASC','DESC','LIMIT'] : []), ...(S.day >= 5 ? ['DISTINCT'] : [])].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>${S.day >= 6 ? `<h3>Count and add up</h3><div>${['COUNT','SUM','AVG','MIN','MAX','(',')'].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>` : ''}<h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>${S.day >= 7 ? `<h3>Work out and name</h3><div>${['AS','-','+','crates','fullness'].map(s => chip(s, /^[A-Z]+$/.test(s) ? 'kw' : '')).join('')}</div>` : ''}`;
+  if (ptab === 'clauses') body = `<div>${['SELECT','*',',','FROM','WHERE','AND','OR', ...(S.day >= 3 ? ['ORDER BY','ASC','DESC','LIMIT'] : []), ...(S.day >= 5 ? ['DISTINCT'] : []), ...(S.day >= 8 ? ['UPDATE','SET'] : [])].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>${S.day >= 6 ? `<h3>Count and add up</h3><div>${['COUNT','SUM','AVG','MIN','MAX','(',')'].map(s => chip(s, /[A-Z]/.test(s) ? 'kw' : '')).join('')}</div>` : ''}<h3>Compare</h3><div>${CMP.map(s => chip(s)).join('')}</div>${S.day >= 7 ? `<h3>Work out and name</h3><div>${['AS','-','+','crates','fullness'].map(s => chip(s, /^[A-Z]+$/.test(s) ? 'kw' : '')).join('')}</div>` : ''}`;
   if (ptab === 'tables') body = `<div>${tables().map(s => chip(s, 'tbl')).join('')}</div>`;
   if (ptab === 'columns') body = tables().map(n => `<h3>in <code>${n}</code></h3><div>${columns(n).map(s => chip(s)).join('')}</div>`).join('');
   if (ptab === 'values') {
@@ -1352,14 +1468,14 @@ function draw() {
   const over = !t && S.done.length === TASKS.length;
   $('next-day').hidden = over;
   $('kind').textContent = t ? (t.place ? 'Quick check (optional)' : KINDS[levelOf(t)]) : over ? 'The end, for now' : 'Day complete';
-  $('ask').textContent = t ? (t.place ? t.goal : levelOf(t) === 0 ? t.teach : t.goal + (guide() === 'guided' ? FADE_NOTE[levelOf(t)] : '')) : over ? "That's every quest on the island so far, and you did all of them. You can now pick columns, filter with WHERE, AND and OR, sort, LIMIT, DISTINCT, count and add up, and name answers with AS. Next comes Feeding Day, when your queries start changing the island itself. Until it arrives the island is yours: ask it anything. I'll be by the fire." : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
+  $('ask').textContent = t ? (t.place ? t.goal : levelOf(t) === 0 ? t.teach : t.goal + (guide() === 'guided' ? FADE_NOTE[levelOf(t)] : '')) : over ? "That's every quest on the island so far, and you did all of them. You can now pick columns, filter with WHERE, AND and OR, sort, LIMIT, DISTINCT, count and add up, name answers with AS, and change the island with UPDATE, keeping or undoing each change. Next come the New Arrivals: INSERT and DELETE. Until it arrives the island is yours: ask it anything. I'll be by the fire." : S.rest ? 'Stay as long as you like. Ask the island anything.' : DAY_DONE;
     document.querySelectorAll('#guide button').forEach(b => b.setAttribute('aria-pressed', b.dataset.guide === guide()));
   $('ask').hidden = S.passed; $('task').hidden = S.passed && !!t; $('habit').innerHTML = folkSVG('Habit'); $('moveon').hidden = !!t || over || S.rest; $('hint').hidden = !t || S.passed || !S.door || guide() === 'off' || levelOf(t) === 0; if (t) $('hint').textContent = nextHint(t); $('skipPlace').hidden = !(t && t.place && !S.passed);
   $('warn').hidden = canSave; drawDoor();
   let h = '';
-  if (msg) { h += `<div class="say${msg.good ? ' good' : ''}"><button class="noteit" data-note="say">Note it</button>${msg.good ? `<p class="solved"><span>✓</span> ${S.passed && task() && levelOf(task()) === 0 && !task().place ? 'Nicely done!' : 'Solved!'}</p>` : ''}<b>${ELDER}</b><p>${esc(msg.say)}</p>${msg.aside ? `<p class="aside">${esc(msg.aside)}</p>` : ''}${msg.raw ? `<details><summary>What the database said</summary><code>${esc(msg.raw)}</code></details>` : ''}${msg.wrote ? `<p class="small">What the helpers wrote to do it:</p><pre>${esc(msg.wrote.join(';\n'))};</pre>` : ''}${S.passed && msg.good ? '<button class="main" id="next">Carry on</button>' : ''}</div>`; }
+  if (msg) { h += `<div class="say${msg.good ? ' good' : ''}"><button class="noteit" data-note="say">Note it</button>${msg.good ? `<p class="solved"><span>✓</span> ${S.passed && task() && levelOf(task()) === 0 && !task().place ? 'Nicely done!' : 'Solved!'}</p>` : ''}<b>${ELDER}</b><p>${esc(msg.say)}</p>${msg.aside ? `<p class="aside">${esc(msg.aside)}</p>` : ''}${msg.raw ? `<details><summary>What the database said</summary><code>${esc(msg.raw)}</code></details>` : ''}${msg.wrote ? `<p class="small">What the helpers wrote to do it:</p><pre>${esc(msg.wrote.join(';\n'))};</pre>` : ''}${msg.preview ? '<div class="two"><button class="main" id="keep">Keep it (COMMIT)</button><button class="plain" id="undo">Undo (ROLLBACK)</button></div>' : ''}${S.passed && msg.good ? '<button class="main" id="next">Carry on</button>' : ''}</div>`; }
   let out = '';
-  if (rows) out += `<p class="outlabel">The answer</p><div class="rowshead"><code>${esc(ran)}</code><button class="noteit" data-note="rows">Note it</button></div><div class="scroll"><table><thead><tr>${rows.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.rows.map(r => `<tr>${r.map(c => `<td${typeof c === 'number' ? ' class="n"' : ''}>${c === null ? '<i>NULL</i>' : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small">${rows.rows.length === 200 ? 'First 200 rows' : rows.rows.length + (rows.rows.length === 1 ? ' row' : ' rows')}</p>`;
+  if (rows) out += `<p class="outlabel">${esc(rows.label || 'The answer')}</p><div class="rowshead"><code>${esc(ran)}</code><button class="noteit" data-note="rows">Note it</button></div><div class="scroll"><table><thead><tr>${rows.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.rows.map((r, ri) => `<tr${rows.hi && rows.hi.includes(ri) ? ' class="hi"' : ''}>${r.map((c, ci) => { const w = rows.was && rows.hi.includes(ri) ? rows.was[ri][ci] : c; return `<td${typeof c === 'number' ? ' class="n"' : ''}>${c === null ? '<i>NULL</i>' : esc(c)}${w !== c ? `<small class="was">was ${w === null ? 'NULL' : esc(w)}</small>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div><p class="small">${rows.rows.length === 200 ? 'First 200 rows' : rows.rows.length + (rows.rows.length === 1 ? ' row' : ' rows')}</p>`;
   $('answer').innerHTML = h; $('output').innerHTML = out;
   { // the table(s) this lesson asks about, in full, as they are right now
     const tt = task(), names = tt ? tables().filter(n => new RegExp(`\\b${n}\\b`, 'i').test(tt.ref)) : [];
@@ -1388,6 +1504,8 @@ function wire() {
     else if (b.id === 'skipPlace') { advance(); save(); draw(); scrollTo(0, 0); }
     else if (b.dataset.tab) { ptab = b.dataset.tab; drawDoor(); }
     else if (b.dataset.look) { look = look === b.dataset.look ? null : b.dataset.look; drawIsland(); }
+    else if (b.id === 'keep') keepChange();
+    else if (b.id === 'undo') undoChange();
     else if (b.id === 'next') { advance(); save(); draw(); scrollTo(0, 0); } });
   const q = $('sql');
   q.addEventListener('input', () => { S.text = q.value; save(); });
